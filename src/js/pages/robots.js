@@ -64,11 +64,11 @@ function ruleRow(rule, remove, i) {
 function groupRow(group, remove, i) {
   const rules = h('div', { className: 'stack' });
   repeat(rules, group.rules, { row: ruleRow, blank: () => ({ type: 'disallow', path: '' }), addLabel: 'Add rule', itemLabel: 'rule', change });
-  const delay = bound(group, 'delay', { label: `Crawl-delay for group ${i + 1}, in seconds`, className: 'in m num', inputmode: 'numeric', placeholder: 'none', change });
+  const delay = bound(group, 'delay', { label: `Crawl-delay for group ${i + 1}, in seconds`, className: 'in m num', inputmode: 'numeric', placeholder: 'seconds', change });
   return h('div', { className: 'grp' },
     h('div', { className: 'line' }, h('span', { className: 'pre' }, 'User-agent'), bound(group, 'agents', { label: `User-agents of group ${i + 1}, comma separated`, placeholder: '* or Googlebot, Bingbot', change }), remove),
     rules,
-    h('label', { className: 'line dl' }, h('span', { className: 'hint' }, 'Crawl-delay, seconds'), delay));
+    h('label', { className: 'line dl' }, h('span', { className: 'hint' }, 'Crawl-delay'), delay));
 }
 
 function paintBots() {

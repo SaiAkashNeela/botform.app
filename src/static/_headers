@@ -1,0 +1,16 @@
+# script-src names the one PilotFox file, not the whole host, so nothing else from there can run.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://pilotfox.app/api/s.js; connect-src 'self' https://pilotfox.app; img-src 'self' data:; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
+# Pages end in a slash. Kept apart from /assets/* because Pages joins headers from overlapping rules.
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -2,7 +2,7 @@ import crawlers from '../data.js';
 import { blockFor } from '../lib/robots.js';
 import { $, $$, copy, encodeState } from '../lib/ui.js';
 
-const PER_PAGE = 12;
+const PER_PAGE = matchMedia('(max-width: 45.99rem)').matches ? 8 : 12;
 const rows = $$('tr[data-t]');
 const info = Object.fromEntries(crawlers.map((c) => [c.token, c]));
 const text = Object.fromEntries(crawlers.map((c) => [c.token, `${c.token} ${c.operator} ${c.purpose}`.toLowerCase()]));

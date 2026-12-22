@@ -14,11 +14,11 @@
 <div class="tool">
 <div class="tool-h"><div><h1>robots.txt generator</h1><p>Say which crawlers may fetch what. Tick AI agents by purpose, or write your own groups.</p></div>{{acts}}</div>
 <div class="form">
-<div class="row" role="group" aria-label="Start from"><span class="lab">Start from</span><div class="seg">
-<label><input type="radio" name="preset" value="allow"><span>Allow everything</span></label>
+<div class="row" role="group" aria-label="Start from"><span class="lab">Start from</span><div class="seg quad">
+<label><input type="radio" name="preset" value="allow"><span>Allow all</span></label>
 <label><input type="radio" name="preset" value="training"><span>Block AI training</span></label>
 <label><input type="radio" name="preset" value="ai"><span>Block all AI</span></label>
-<label><input type="radio" name="preset" value="staging"><span>Staging, block all</span></label>
+<label><input type="radio" name="preset" value="staging"><span>Staging site</span></label>
 </div></div>
 <div class="row" role="group" aria-label="AI crawlers"><span class="lab">AI crawlers<small>Open a purpose to pick one by one. <a href="/ai-crawlers/">Who they are</a></small></span><div id="bots"></div></div>
 <div class="row" role="group" aria-label="Groups"><span class="lab">Groups<small>Everyone else, and exceptions</small></span><div class="stack" id="groups"></div></div>

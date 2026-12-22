@@ -182,11 +182,11 @@ const macros = {
     }).join('');
   },
   crawlerCount: () => String(crawlers.length),
-  crawlerRows: () => crawlers.map((c) => macros.crawlerRow(c)).join('\n'),
-  crawlerRow: (c) => {
+  crawlerRows: () => crawlers.map((c, i) => macros.crawlerRow(c, i >= 12)).join('\n'),
+  crawlerRow: (c, hidden) => {
     const cat = { training: 'AI training', search: 'AI search', user: 'User-triggered', other: 'Other' }[c.category];
     const hon = { yes: 'Yes', no: 'No', partial: 'Partly', unstated: 'Not stated' }[c.honours];
-    return `<tr data-t="${esc(c.token)}"><td class="c-k"><label class="ck"><input type="checkbox" name="pick" value="${esc(c.token)}"><span class="vh">Select ${esc(c.token)}</span></label></td><td class="c-t"><code>${esc(c.token)}</code><small>${esc(c.operator)}</small></td><td class="c-c">${cat}</td><td class="c-p">${esc(c.purpose)}${c.ua ? `<details class="ua"><summary>User-agent string</summary><code>${esc(c.ua)}</code></details>` : ''}</td><td class="c-h"><b data-h="${c.honours}">${hon}</b>${c.honoursNote ? `<small>${esc(c.honoursNote)}</small>` : ''}</td><td class="c-d"><a href="${esc(c.docs)}">Docs<span class="vh"> for ${esc(c.token)}</span></a><small>${c.verified}</small></td></tr>`;
+    return `<tr data-t="${esc(c.token)}"${hidden ? ' hidden' : ''}><td class="c-k"><label class="ck"><input type="checkbox" name="pick" value="${esc(c.token)}"><span class="vh">Select ${esc(c.token)}</span></label></td><td class="c-t"><code>${esc(c.token)}</code><small>${esc(c.operator)}</small></td><td class="c-c">${cat}</td><td class="c-p">${esc(c.purpose)}${c.ua ? `<details class="ua"><summary>User-agent string</summary><code>${esc(c.ua)}</code></details>` : ''}</td><td class="c-h"><b data-h="${c.honours}">${hon}</b>${c.honoursNote ? `<small>${esc(c.honoursNote)}</small>` : ''}</td><td class="c-d"><a href="${esc(c.docs)}">Docs<span class="vh"> for ${esc(c.token)}</span></a><small>${c.verified}</small></td></tr>`;
   },
 };
 
