@@ -8,7 +8,7 @@ export function h(tag, props = {}, ...children) {
   for (const [k, v] of Object.entries(props)) {
     if (v === undefined || v === null || v === false) continue;
     if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else if (k in el && k !== 'list' && k !== 'form') el[k] = v;
+    else if (k in el && k !== 'spellcheck') el[k] = v;
     else el.setAttribute(k, v === true ? '' : v);
   }
   el.append(...children.flat().filter((c) => c !== null && c !== undefined && c !== false));
@@ -70,8 +70,9 @@ function marksOf(issues) {
 export function verdictOf(issues) {
   const errors = issues.filter((i) => i.level === 'error').length;
   const warns = issues.filter((i) => i.level === 'warn').length;
-  const words = [errors && plural(errors, 'error'), warns && plural(warns, 'warning')].filter(Boolean).join(', ');
-  return { level: errors ? 'error' : warns ? 'warn' : 'ok', words: words || 'Valid' };
+  const notes = issues.length - errors - warns;
+  const words = [errors && plural(errors, 'error'), warns && plural(warns, 'warning')].filter(Boolean).join(', ') || 'Valid';
+  return { level: errors ? 'error' : warns ? 'warn' : 'ok', words: notes ? `${words}, ${plural(notes, 'note')}` : words };
 }
 
 const issueItem = (i) => h('li', { className: i.level }, h('b', {}, i.line ? `L${i.line}` : '–'), h('span', {}, i.msg));
@@ -81,6 +82,19 @@ export function filePanel(root, { tint, ghost = '', type } = {}) {
   const at = (name) => $(`[data-${name}]`, root);
   const [name, verdict, sizeEl, body, list, copyBtn, dlBtn, expand] = ['name', 'verdict', 'size', 'body', 'issues', 'copy', 'dl', 'expand'].map(at);
   let current = { name: name.textContent, text: '', type };
+  let shown = null;
+  /** Bring the first line that changed into view: the phone dock only has room for three. */
+  const follow = (lines) => {
+    if (shown) {
+      const i = lines.findIndex((l, n) => l !== shown[n]);
+      const row = body.children[i];
+      if (row) {
+        const top = row.offsetTop - body.offsetTop;
+        if (top < body.scrollTop || top + row.offsetHeight > body.scrollTop + body.clientHeight) body.scrollTop = top - row.offsetHeight;
+      }
+    }
+    shown = lines;
+  };
 
   copyBtn.addEventListener('click', () => copy(current.text, copyBtn));
   dlBtn.addEventListener('click', () => download(current.name, current.text, current.type));
@@ -118,6 +132,7 @@ export function filePanel(root, { tint, ghost = '', type } = {}) {
         if (marks[i + 1]) row.dataset.m = marks[i + 1];
         return row;
       }), ...(more ? [h('p', { className: 'file-w' }, `Preview stops at line ${MAX_LINES}. Copy and Download give you the whole file.`)] : []));
+      follow(lines);
       copyBtn.disabled = dlBtn.disabled = empty;
       copyBtn.hidden = dlBtn.hidden = false;
       const v = verdictOf(issues);
@@ -126,6 +141,12 @@ export function filePanel(root, { tint, ghost = '', type } = {}) {
       const count = empty ? 0 : text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
       sizeEl.textContent = empty ? '' : note ?? `${plural(count, 'line')}, ${size(text)}`;
       list.replaceChildren(...(empty ? [] : issues.map(issueItem)));
+    },
+    /** Nothing usable came out, but there is something to say about the input. */
+    fail(issues) {
+      const v = verdictOf(issues);
+      setVerdict(v.level, v.words);
+      list.replaceChildren(...issues.map(issueItem));
     },
     /** Show what was understood from a pasted file. */
     report({ name: file = current.name, text, issues, facts }) {
@@ -204,22 +225,22 @@ export function removeButton(label, onclick) {
 let uid = 0;
 /** Input bound to obj[key]. */
 export function bound(obj, key, { label, change, tag = 'input', options, className = 'in m', ...rest }) {
-  const el = h(tag, { className, name: `f${uid++}`, 'aria-label': label, autocomplete: 'off', spellcheck: false, autocapitalize: 'off', ...rest },
+  const el = h(tag, { className, name: `f${uid++}`, 'aria-label': label, autocomplete: 'off', spellcheck: 'false', autocapitalize: 'off', ...rest },
     options?.map(([v, t]) => h('option', { value: v }, t)));
   el.value = obj[key];
   el.addEventListener('input', () => { obj[key] = el.value; change(); });
   return el;
 }
 
-/** Keep a box in step with an array. row(item, removeBtn, index) returns an element. */
+/** Keep a box in step with an array. row(item, removeButton, index) returns an element. */
 export function repeat(box, items, { row, blank, addLabel, itemLabel, change, max = 200 }) {
   const paint = (focus) => {
-    const rows = items.map((item, i) => row(item, items.length > 1 || !isBlank(item, blank()) ? removeButton(`Remove ${itemLabel} ${i + 1}`, () => {
+    if (!items.length) items.push(blank());
+    const rows = items.map((item, i) => row(item, removeButton(`Remove ${itemLabel} ${i + 1}`, () => {
       items.splice(i, 1);
-      if (!items.length) items.push(blank());
       paint(Math.max(0, i - 1));
       change();
-    }) : null, i));
+    }), i));
     const add = h('button', { type: 'button', className: 'btn bare add', disabled: items.length >= max, onclick: () => {
       items.push(blank());
       paint(items.length - 1);
@@ -229,9 +250,8 @@ export function repeat(box, items, { row, blank, addLabel, itemLabel, change, ma
     if (focus !== undefined) rows[focus]?.querySelector('input, select, textarea')?.focus();
   };
   paint();
-  return paint;
 }
-const isBlank = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 /** A repeating list of single text values. */
 export function repeatText(box, items, { label, addLabel, placeholder, change, type = 'text', inputmode }) {
@@ -247,13 +267,39 @@ export function repeatText(box, items, { label, addLabel, placeholder, change, t
   });
 }
 
-/** Radio group helper. */
-export function radios(root, name, value, change) {
-  for (const input of $$(`input[name="${name}"]`, root)) {
-    input.checked = input.value === value;
-    input.onchange = () => change(input.value);
+/**
+ * Two-way binding for inputs written in the page: data-k="key" holds a value,
+ * data-on="word" puts the word in state.on. Returns a function that copies state to the inputs.
+ */
+export function fields(st, change) {
+  const els = $$('[data-k], [data-on]');
+  for (const el of els) {
+    el.addEventListener('input', () => {
+      const { k, on } = el.dataset;
+      if (on) st.state.on = el.checked ? [...st.state.on, on] : st.state.on.filter((x) => x !== on);
+      else st.state[k] = el.type === 'checkbox' ? el.checked : el.value;
+      change();
+    });
   }
+  return () => {
+    for (const el of els) {
+      const value = st.state[el.dataset.k];
+      if (el.dataset.on) el.checked = st.state.on.includes(el.dataset.on);
+      else if (el.type === 'checkbox') el.checked = value;
+      else if (el.type === 'radio') el.checked = el.value === value;
+      else {
+        el.value = value;
+        if (el.tagName === 'SELECT' && el.selectedIndex < 0) { // a link can carry a value that is not on the list
+          el.selectedIndex = 0;
+          st.state[el.dataset.k] = el.value;
+        }
+      }
+    }
+  };
 }
+
+/** Show the parts of the page that belong to the current mode. */
+export const showMode = (mode) => $$('[data-mode]').forEach((el) => { el.hidden = el.dataset.mode !== mode; });
 
 // ── State in the URL hash ───────────────────────────────────────
 
@@ -295,7 +341,7 @@ export function store(shape, defaults) {
   addEventListener('hashchange', () => { if (location.hash.startsWith(PREFIX)) location.reload(); });
   const write = () => {
     clearTimeout(timer);
-    const code = isBlank(state, defaults()) ? '' : PREFIX + encodeState(state);
+    const code = same(state, defaults()) ? '' : PREFIX + encodeState(state);
     const fits = code.length <= MAX_HASH;
     history.replaceState(null, '', location.pathname + (fits ? code : ''));
     return fits;
@@ -308,10 +354,24 @@ export function store(shape, defaults) {
   };
 }
 
-/** Wire the Example / Reset / Copy link buttons above a form. */
+/** Wire the Example, Reset and Copy link buttons above a form. Reset can be undone until the next edit. */
 export function actions(st, { example, defaults, paint }) {
   $('[data-act="example"]')?.addEventListener('click', () => { st.replace(example()); paint(); });
-  $('[data-act="reset"]')?.addEventListener('click', () => { st.replace(defaults()); paint(); });
+  const reset = $('[data-act="reset"]');
+  let before = null;
+  const settle = () => { before = null; reset.textContent = 'Reset'; };
+  reset.addEventListener('click', () => {
+    if (before) {
+      st.replace(before);
+      settle();
+    } else if (!same(st.state, defaults())) {
+      before = st.state;
+      st.replace(defaults());
+      reset.textContent = 'Undo reset';
+    }
+    paint();
+  });
+  $('.form').addEventListener('input', () => { if (before) settle(); });
   const link = $('[data-act="link"]');
-  link?.addEventListener('click', () => (st.write() ? copy(location.href, link) : flash(link, 'Too long')));
+  link.addEventListener('click', () => (st.write() ? copy(location.href, link) : flash(link, 'Too long')));
 }

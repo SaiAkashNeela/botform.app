@@ -15,7 +15,7 @@ export function productToken(value) {
 
 /** Split a file into typed lines and groups. Line numbers are 1-based. */
 export function parse(text) {
-  const lines = text.replace(/^﻿/, '').split(/\r\n|\r|\n/).map((raw, i) => {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/).map((raw, i) => {
     const body = raw.replace(/#.*$/, '').trim();
     if (!body) return { n: i + 1, raw, type: raw.trim() ? 'comment' : 'blank' };
     const colon = body.indexOf(':');
@@ -145,6 +145,18 @@ export function check(parsed, agent, urlOrPath) {
   }
   if (!best) return { allowed: true, reason: 'no-match', rule: null, via, path };
   return { allowed: best.type === 'allow', reason: 'rule', rule: best, via, path };
+}
+
+/** Apple documents that Applebot follows Googlebot's rules when a file names Googlebot but not Applebot. */
+const FALLBACK = { applebot: 'googlebot' };
+
+/** check(), plus the fallbacks that operators document on top of the RFC. */
+export function checkCrawler(parsed, agent, urlOrPath) {
+  const other = FALLBACK[productToken(agent)];
+  if (other && selectGroups(parsed, agent).via !== 'named' && selectGroups(parsed, other).via === 'named') {
+    return { ...check(parsed, other, urlOrPath), follows: 'Googlebot' };
+  }
+  return check(parsed, agent, urlOrPath);
 }
 
 const TYPOS = {

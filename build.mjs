@@ -63,7 +63,9 @@ function moduleGraph(entry, seen = new Set()) {
   return seen;
 }
 
-const LOGO = '<svg viewBox="0 0 27 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 1.5H1.5v17H7M20 1.5h5.500v17H20"/><path d="M9.700 7.500v5M17.300 7.500v5" stroke-width="3.200"/></svg>'.replace(/(\.\d)00/g, '$1');
+const LOGO = '<svg viewBox="0 0 27 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 1.5H1.5v17H7M20 1.5h5.5v17H20"/><path d="M9.7 7.5v5M17.3 7.5v5" stroke-width="3.2"/></svg>';
+
+const ACTS = '<div class="acts"><button type="button" class="btn bare" data-act="example">Example</button><button type="button" class="btn bare" data-act="reset">Reset</button><button type="button" class="btn bare" data-act="link">Copy link</button></div>';
 
 const panel = (args) => {
   const { file, where, dock = 'dock', label = 'File preview', formats = '' } = args;
@@ -168,6 +170,7 @@ ${notes}
 
 // ── Pages: a JSON head between --- lines, then HTML with {{macro {...json}}} calls.
 const macros = {
+  acts: () => ACTS,
   panel,
   editor,
   robotsFile: () => {
@@ -218,7 +221,7 @@ ${pages.filter((p) => p.app).map(link).join('\n')}
 
 - [AI crawler data](${SITE}/data/ai-crawlers.json): The crawler directory as JSON: token, operator, purpose, robots.txt policy, official docs URL, date checked.
 
-## Optional
+## About
 
 ${pages.filter((p) => !p.app && p.path !== '/').map(link).join('\n')}
 - [Source code](${REPO}): MIT licensed.
