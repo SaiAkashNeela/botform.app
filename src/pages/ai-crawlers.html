@@ -1,0 +1,23 @@
+---
+{"path":"/ai-crawlers/","title":"AI crawler list: tokens, purpose, robots.txt | BotForm","description":"AI crawlers and fetchers from their operators' own docs: robots.txt token, purpose, user-agent string, and whether they say they obey robots.txt.","app":"AI crawler directory","js":"crawlers","order":4,
+"faq":[
+["What gets listed?","<p>Only agents described on a page the operator publishes, checked on the date shown. Names that circulate on blocklists without an official page are left out. So are ordinary search crawlers such as Googlebot, Bingbot, Kagibot and PetalBot, even where their index also feeds AI answers.</p>"],
+["What does “obeys robots.txt” mean here?","<p>What the operator says, not what we measured. “Partly” means the operator describes exceptions. “Not stated” means the page does not say.</p>"],
+["Why do some rows have no user-agent string?","<p>Either the operator's page does not give one, or the published string contains an e-mail address, which this site does not reprint. Google-Extended and Applebot-Extended have none because they never crawl: they are tokens that control how already crawled pages are used.</p>"],
+["Can I use the data?","<p>Yes. The list is <a href='/data/ai-crawlers.json'>a JSON file</a> under the MIT licence. To correct an entry, see <a href='/about/'>how to contribute</a>.</p>"]
+]}
+---
+<div class="tool-h dir-h"><div><h1>AI crawlers</h1><p>{{crawlerCount}} agents, each checked against its operator's own page. Tick some to get a robots.txt block.</p></div></div>
+<div class="dir">
+<div class="dir-f"><input class="in" id="q" type="search" aria-label="Filter by name, operator or purpose" placeholder="Filter: OpenAI, search, training" autocomplete="off" spellcheck="false">
+<div class="seg" role="group" aria-label="Purpose"><label><input type="radio" name="cat" value="" checked><span>All</span></label><label><input type="radio" name="cat" value="training"><span>Training</span></label><label><input type="radio" name="cat" value="search"><span>Search</span></label><label><input type="radio" name="cat" value="user"><span>User-triggered</span></label><label><input type="radio" name="cat" value="other"><span>Other</span></label></div></div>
+<table class="tbl">
+<thead><tr><th class="c-k"><label class="ck"><input type="checkbox" id="pick-all" name="pick-all"><span class="vh">Select all matches</span></label></th><th>Token</th><th>Purpose</th><th>What it does</th><th>Obeys robots.txt</th><th>Source</th></tr></thead>
+<tbody>
+{{crawlerRows}}
+</tbody>
+</table>
+<p id="none" class="none" hidden>Nothing matches. Try the operator's name.</p>
+<div class="pager"><button type="button" class="btn" id="prev">Previous</button><button type="button" class="btn" id="next">Next</button><span id="pageno" role="status" aria-live="polite"></span></div>
+</div>
+<div class="bar" id="bar" role="region" aria-label="Selected crawlers" hidden><div class="wrap"><b id="count" role="status" aria-live="polite"></b><span id="names"></span><button type="button" class="btn go" id="copy">Copy robots.txt block</button><a class="btn" id="open" href="/robots-txt-generator/">Open in generator</a><button type="button" class="btn bare" id="clear">Clear</button></div></div>

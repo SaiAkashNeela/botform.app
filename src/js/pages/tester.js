@@ -34,6 +34,7 @@ const operators = Object.fromEntries(crawlers.map((c) => [productToken(c.token),
 function why(r) {
   const group = r.follows ? `follows the ${r.follows} group` : { named: 'own group', wildcard: 'falls back to *', none: '' }[r.via];
   if (r.reason === 'robots-file') return ['/robots.txt itself is always allowed', ''];
+  if (r.reason === 'named-only') return ['Ignores the * group', 'has to be named'];
   if (r.reason === 'no-group') return ['No group applies', ''];
   if (r.reason === 'no-match') return ['No rule matches', group];
   return [`L${r.rule.n}  ${r.rule.type === 'allow' ? 'Allow' : 'Disallow'}: ${r.rule.path}`, group];

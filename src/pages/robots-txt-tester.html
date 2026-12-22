@@ -1,0 +1,29 @@
+---
+{"path":"/robots-txt-tester/","title":"robots.txt tester for AI and search crawlers | BotForm","description":"Paste a robots.txt and a URL to see which crawlers are allowed or blocked, and the exact line that decides it. Matching follows RFC 9309.","app":"robots.txt tester","js":"tester","order":3,"checked":"22 December 2026",
+"sources":[["RFC 9309","https://www.rfc-editor.org/rfc/rfc9309.html"],["Google","https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec"],["Apple","https://support.apple.com/en-us/119829"],["Yandex","https://yandex.com/support/webmaster/en/robot-workings/check-yandex-robots"]],
+"faq":[
+["How is the winning line chosen?","<p>First the group: every group that names the crawler is merged, and <code>*</code> is used only when none does. Then the rule: the longest matching path wins, and Allow wins a tie. No match means allowed.</p>"],
+["Why can't it fetch my live robots.txt?","<p>Browsers do not let one site read another's files without permission, and this site has no server to do it for you. Open <code>/robots.txt</code> on your site and paste it in.</p>"],
+["What do * and $ mean in a path?","<p><code>*</code> matches any run of characters. <code>$</code> at the end pins the rule to the end of the URL, so <code>/*.pdf$</code> matches <code>/a.pdf</code> but not <code>/a.pdf?v=2</code>.</p>"],
+["Does “blocked” mean the crawler stays away?","<p>It means the file asks it to. Some fetchers that act on a user's request say they ignore robots.txt. The <a href='/ai-crawlers/'>crawler directory</a> lists what each operator says.</p>"],
+["What if robots.txt is missing or broken?","<p>Under RFC 9309 a 4xx answer means crawlers may fetch anything, and a server error means they must assume everything is off limits. Google treats 429 like a server error.</p>"],
+["Are there exceptions to the RFC here?","<p>Three agents, as their operators document them. Applebot follows Googlebot's group when it is not named itself. YandexAdditional and YandexAdditionalBot ignore <code>*</code> and must be named.</p>"]
+]}
+---
+<div class="tool">
+<div class="tool-h"><div><h1>robots.txt tester</h1><p>Paste a file, enter a URL, and see who gets in and which line decides.</p></div>{{acts}}</div>
+<div class="form tester">
+<div class="row"><label for="url">URL or path</label><input class="in m" id="url" name="url" data-k="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="/page"></div>
+<div class="row" role="group" aria-label="Crawlers to test"><span class="lab">Test as</span><div class="stack"><div class="seg join">
+<label><input type="radio" name="who" data-k="who" value="ai"><span>All {{crawlerCount}} AI crawlers</span></label>
+<label><input type="radio" name="who" data-k="who" value="custom"><span>Names I type</span></label>
+</div><div id="custom" hidden><input class="in m" name="custom" data-k="custom" aria-label="Crawler names, comma separated" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Googlebot, Bingbot"></div></div></div>
+<div class="edbox">{{editor {"id":"file","label":"robots.txt contents","placeholder":"Paste your robots.txt here"}}}</div>
+<ul class="issues" id="lint" aria-label="Problems in the file"></ul>
+</div>
+<section class="file pane" aria-label="Results">
+<div class="file-s"><span class="verdict" id="sum" data-v="idle" role="status" aria-live="polite"></span><code id="path"></code></div>
+<ul class="results" id="results" aria-label="Result per crawler"></ul>
+<div class="pager" id="pager" hidden><button type="button" class="btn" id="prev">Previous</button><button type="button" class="btn" id="next">Next</button><span id="pageno"></span></div>
+</section>
+</div>

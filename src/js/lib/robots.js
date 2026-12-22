@@ -149,6 +149,8 @@ export function check(parsed, agent, urlOrPath) {
 
 /** Apple documents that Applebot follows Googlebot's rules when a file names Googlebot but not Applebot. */
 const FALLBACK = { applebot: 'googlebot' };
+/** Yandex says these two only obey a group that names them, never the * group. */
+const NAMED_ONLY = ['yandexadditional', 'yandexadditionalbot'];
 
 /** check(), plus the fallbacks that operators document on top of the RFC. */
 export function checkCrawler(parsed, agent, urlOrPath) {
@@ -156,7 +158,9 @@ export function checkCrawler(parsed, agent, urlOrPath) {
   if (other && selectGroups(parsed, agent).via !== 'named' && selectGroups(parsed, other).via === 'named') {
     return { ...check(parsed, other, urlOrPath), follows: 'Googlebot' };
   }
-  return check(parsed, agent, urlOrPath);
+  const result = check(parsed, agent, urlOrPath);
+  if (result.via === 'wildcard' && NAMED_ONLY.includes(productToken(agent))) return { ...result, allowed: true, reason: 'named-only', rule: null };
+  return result;
 }
 
 const TYPOS = {

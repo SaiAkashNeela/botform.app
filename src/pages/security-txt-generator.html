@@ -1,0 +1,34 @@
+---
+{"path":"/security-txt-generator/","title":"security.txt generator and checker (RFC 9116) | BotForm","description":"Tell security researchers how to reach you. Write a valid security.txt from a form, or check an existing one for missing or expired fields.","app":"security.txt generator","js":"security","order":6,"checked":"22 December 2026",
+"sources":[["RFC 9116","https://www.rfc-editor.org/rfc/rfc9116.html"],["the IANA field registry","https://www.iana.org/assignments/security-txt-fields/security-txt-fields.xhtml"],["CSAF 2.0","https://docs.oasis-open.org/csaf/csaf/v2.0/os/csaf-v2.0-os.html"]],
+"faq":[
+["Which fields are required?","<p>Two: at least one <code>Contact</code> and exactly one <code>Expires</code>. List contacts in order of preference.</p>"],
+["How far ahead should it expire?","<p>RFC 9116 recommends less than a year. The date tells readers when to stop trusting the file, so set a reminder to renew it.</p>"],
+["Should I sign the file?","<p>The RFC recommends an OpenPGP cleartext signature, along with a <code>Canonical</code> field. BotForm does not sign: that needs your private key, which should not go near a web page. Download the file and sign it on your own machine.</p>"],
+["Does it cover my subdomains?","<p>No. The file applies only to the domain it was fetched from. Publish one on each host that needs it.</p>"],
+["Does it invite people to attack my site?","<p>No. The RFC says researchers should not take the file, or its absence, as permission to test. Put what you do allow in your <code>Policy</code> page.</p>"],
+["What are CSAF and Bug-Bounty?","<p>Two fields added to the IANA registry after the RFC. <code>CSAF</code> links to a <code>provider-metadata.json</code> for machine-readable advisories. <code>Bug-Bounty</code> says whether you run a bounty programme: True or False.</p>"]
+]}
+---
+<div class="tool">
+<div class="tool-h"><div><h1>security.txt generator</h1><p>Tell people who find a vulnerability how to reach you, in the format RFC 9116 defines.</p></div>{{acts}}</div>
+<div class="form">
+<div class="row" role="group" aria-label="Mode"><span class="lab">Mode</span><div class="seg join"><label><input type="radio" name="mode" data-k="mode" value="build"><span>Write a file</span></label><label><input type="radio" name="mode" data-k="mode" value="check"><span>Check a file</span></label></div></div>
+<div data-mode="build">
+<div class="row" role="group" aria-label="Contact"><span class="lab req">Contact<small>Email, phone or https URL, preferred first</small></span><div class="stack" id="contact"></div></div>
+<div class="row"><label for="expires" class="req">Expires</label><div class="line wrapline"><input class="in" type="date" id="expires" name="expires" data-k="expires"><button type="button" class="btn" data-days="90">90 days</button><button type="button" class="btn" data-days="180">180 days</button><button type="button" class="btn" data-days="364">364 days</button></div></div>
+<div class="row" role="group" aria-label="Policy"><span class="lab">Policy<small>Your disclosure rules</small></span><div class="stack" id="policy"></div></div>
+<div class="row" role="group" aria-label="Canonical"><span class="lab">Canonical<small>Where this file lives</small></span><div class="stack" id="canonical"></div></div>
+<div class="row"><label for="languages">Languages<small>Codes, any order</small></label><input class="in m" id="languages" name="languages" data-k="languages" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="en, de"></div>
+<details class="bot-g more" id="more"><summary><span>More fields</span><small>Encryption, Acknowledgments, Hiring, CSAF, Bug-Bounty</small></summary>
+<div class="row" role="group" aria-label="Encryption"><span class="lab">Encryption<small>Link to a key, not the key</small></span><div class="stack" id="encryption"></div></div>
+<div class="row" role="group" aria-label="Acknowledgments"><span class="lab">Acknowledgments<small>Page thanking reporters</small></span><div class="stack" id="acknowledgments"></div></div>
+<div class="row" role="group" aria-label="Hiring"><span class="lab">Hiring<small>Security jobs</small></span><div class="stack" id="hiring"></div></div>
+<div class="row" role="group" aria-label="CSAF"><span class="lab">CSAF<small>provider-metadata.json</small></span><div class="stack" id="csaf"></div></div>
+<div class="row"><label for="bounty">Bug-Bounty</label><select class="sel" id="bounty" name="bounty" data-k="bounty"><option value="">Leave out</option><option value="True">True, we run a programme</option><option value="False">False, we do not</option></select></div>
+</details>
+</div>
+<div data-mode="check" class="edbox" hidden>{{editor {"id":"paste","label":"security.txt to check","placeholder":"Paste a security.txt here"}}}</div>
+</div>
+{{panel {"file":"security.txt","where":"Goes at <code>/.well-known/security.txt</code>, over https, served as text/plain. BotForm does not sign it."}}}
+</div>

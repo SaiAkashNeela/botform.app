@@ -1,0 +1,25 @@
+---
+{"path":"/ads-txt-generator/","title":"ads.txt and app-ads.txt generator and checker | BotForm","description":"List who may sell your ad space. Write ads.txt or app-ads.txt from a form, or check an existing file against the IAB Tech Lab 1.1 spec.","app":"ads.txt generator","js":"ads","order":8,"checked":"22 December 2026",
+"sources":[["ads.txt 1.1","https://github.com/InteractiveAdvertisingBureau/Supply-Chain-Validation/blob/main/ads.txt%20v1.1.md"],["app-ads.txt","https://github.com/InteractiveAdvertisingBureau/Supply-Chain-Validation/blob/main/app-ads.txt.md"],["IAB Tech Lab","https://iabtechlab.com/ads-txt/"]],
+"faq":[
+["DIRECT or RESELLER?","<p><code>DIRECT</code> means you control the account in the second field yourself. <code>RESELLER</code> means you have authorised someone else to sell through theirs. Your ad partner tells you which line to add.</p>"],
+["Where do the IDs come from?","<p>The account ID is the one your ad system uses for you in transactions. The last field identifies the ad system with a certification authority such as TAG. It is optional.</p>"],
+["I sell no ads. Do I need a file?","<p>You can say so. The spec defines one placeholder record that means nobody is authorised to sell. Tick “No authorised sellers”. An empty file no longer means that.</p>"],
+["What are OWNERDOMAIN and MANAGERDOMAIN?","<p><code>OWNERDOMAIN</code> is the domain of the business that owns the site, without <code>www</code>. <code>MANAGERDOMAIN</code> names a company that manages the ad inventory for you, if there is one, with an optional country code.</p>"],
+["How is app-ads.txt different?","<p>Same format, for apps. It goes on the developer website listed in the app store, at <code>/app-ads.txt</code>. The <code>SUBDOMAIN</code> variable is not used there.</p>"]
+]}
+---
+<div class="tool">
+<div class="tool-h"><div><h1>ads.txt generator</h1><p>Name every company allowed to sell your ad space, one line per account.</p></div>{{acts}}</div>
+<div class="form">
+<div class="row" role="group" aria-label="File and mode"><span class="lab">File</span><div class="segs"><div class="seg join"><label><input type="radio" name="kind" data-k="kind" value="ads.txt"><span>ads.txt</span></label><label><input type="radio" name="kind" data-k="kind" value="app-ads.txt"><span>app-ads.txt</span></label></div>
+<div class="seg join"><label><input type="radio" name="mode" data-k="mode" value="build"><span>Write</span></label><label><input type="radio" name="mode" data-k="mode" value="check"><span>Check</span></label></div></div></div>
+<div data-mode="build">
+<div class="row wide" role="group" aria-label="Sellers"><span class="lab">Sellers<small>Ad system domain, your account ID there, relationship, certification ID</small></span><div class="stack" id="rows"></div></div>
+<div class="row"><span class="lab">No sellers</span><label class="ck"><input type="checkbox" id="none" name="none" data-k="none"><span>No authorised sellers, write the placeholder record</span></label></div>
+<div class="row" role="group" aria-label="Variables"><span class="lab">Variables<small>OWNERDOMAIN is recommended</small></span><div class="stack" id="vars"></div></div>
+</div>
+<div data-mode="check" class="edbox" hidden>{{editor {"id":"paste","label":"File to check","placeholder":"Paste an ads.txt or app-ads.txt here"}}}</div>
+</div>
+{{panel {"file":"ads.txt","where":"Goes at the root of your domain as <code id='kind-where'>/ads.txt</code>, served as text/plain."}}}
+</div>

@@ -1,0 +1,30 @@
+---
+{"path":"/","title":"Forms for robots.txt, llms.txt and security.txt | BotForm","description":"Fill in a form, get the file bots read: robots.txt, llms.txt, security.txt, sitemap.xml, ads.txt and robots meta tags. Free, and it runs in your browser.","order":1}
+---
+<div class="home">
+<div class="home-l">
+<h1>Fill in a form, get the file bots read.</h1>
+<p class="lede">Crawlers, AI bots, ad exchanges and security researchers all look for small text files with strict syntax. Pick the file; the form writes it and checks it against the spec.</p>
+<ul class="idx">
+<li><a href="/robots-txt-generator/"><code>robots.txt</code><span>Which crawlers may fetch what, with {{crawlerCount}} AI agents as checkboxes</span></a></li>
+<li><a href="/robots-txt-tester/"><code>robots.txt tester</code><span>Paste a file and a URL, see who is blocked and by which line</span></a></li>
+<li><a href="/ai-crawlers/"><code>AI crawlers</code><span>Who runs each one, what it is for, whether it obeys robots.txt</span></a></li>
+<li><a href="/llms-txt-generator/"><code>llms.txt</code><span>A short map of your site for language models</span></a></li>
+<li><a href="/security-txt-generator/"><code>security.txt</code><span>Where to report a vulnerability, per RFC 9116</span></a></li>
+<li><a href="/sitemap-xml-generator/"><code>sitemap.xml</code><span>A list of URLs in, valid XML out, split when it gets too big</span></a></li>
+<li><a href="/ads-txt-generator/"><code>ads.txt</code><span>Who may sell your ad space, plus app-ads.txt</span></a></li>
+<li><a href="/meta-robots-generator/"><code>meta robots</code><span>noindex and friends as a tag, a header or server config</span></a></li>
+</ul>
+</div>
+<section class="file home-r" aria-label="This site's own robots.txt">
+<div class="file-h"><span class="file-n">robots.txt</span><a class="btn" href="/robots.txt">Open</a></div>
+<div class="file-s"><span class="verdict" data-v="ok">Valid</span><span>This site's own file</span></div>
+<div class="file-b">{{robotsFile}}</div>
+<p class="file-w">Served from <code>https://botform.app/robots.txt</code></p>
+</section>
+<dl class="facts">
+<div><dt>In your browser</dt><dd>The site is static files. There is no server to send your input to.</dd></div>
+<div><dt>In the link</dt><dd>Your form is kept after the # in the address, which browsers do not send. Copy the link to share or save it.</dd></div>
+<div><dt>From the source</dt><dd>Rules come from the RFCs, the IAB, sitemaps.org and the crawler operators' own pages.</dd></div>
+</dl>
+</div>

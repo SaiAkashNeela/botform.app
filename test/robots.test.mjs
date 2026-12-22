@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { blockFor, build, check, lint, normalisePath, parse, pathMatches, productToken, toPath } from '../src/js/lib/robots.js';
+import { blockFor, build, check, checkCrawler, lint, normalisePath, parse, pathMatches, productToken, toPath } from '../src/js/lib/robots.js';
 
 const allowed = (file, agent, url) => check(parse(file), agent, url).allowed;
 
@@ -173,4 +173,15 @@ test("botform.app's own robots.txt passes its own tester", () => {
   assert.deepEqual(lint(own), []);
   assert.equal(allowed(own, 'GPTBot', '/ai-crawlers/'), true);
   assert.equal(parse(own).sitemaps[0].url, 'https://botform.app/sitemap.xml');
+});
+
+test('documented fallbacks', () => {
+  const at = (file, agent) => checkCrawler(parse(file), agent, '/x');
+  const google = 'User-agent: Googlebot\nDisallow: /\n';
+  assert.equal(at(google, 'Applebot').allowed, false);
+  assert.equal(at(google, 'Applebot').follows, 'Googlebot');
+  assert.equal(at(`${google}\nUser-agent: Applebot\nAllow: /`, 'Applebot').allowed, true);
+  assert.equal(at('User-agent: *\nDisallow: /', 'YandexAdditional').allowed, true);
+  assert.equal(at('User-agent: YandexAdditional\nDisallow: /', 'YandexAdditional').allowed, false);
+  assert.equal(at('User-agent: *\nDisallow: /', 'GPTBot').allowed, false);
 });

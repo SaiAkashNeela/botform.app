@@ -8,16 +8,18 @@ const defaults = () => ({ groups: everyone('allow'), blocked: [], sitemaps: ['']
 const shape = { ...defaults(), blocked: [''] };
 const example = () => ({
   groups: [{ agents: '*', rules: [{ type: 'disallow', path: '/cart/' }, { type: 'disallow', path: '/*?sort=' }, { type: 'allow', path: '/cart/help' }], delay: '' }],
-  blocked: tokens('training'),
+  blocked: trainers(),
   sitemaps: ['https://example.com/sitemap.xml'],
   comments: true,
 });
 
-const tokens = (...cats) => crawlers.filter((c) => !cats.length || cats.includes(c.category)).map((c) => c.token);
+const tokens = (keep) => crawlers.filter(keep).map((c) => c.token);
+/** Named for training by the operator, or gathers data that others may train on. */
+const trainers = () => tokens((c) => c.category === 'training' || c.trains);
 const PRESETS = {
   allow: () => ({ groups: everyone('allow'), blocked: [] }),
-  training: () => ({ groups: everyone('allow'), blocked: tokens('training') }),
-  ai: () => ({ groups: everyone('allow'), blocked: tokens() }),
+  training: () => ({ groups: everyone('allow'), blocked: trainers() }),
+  ai: () => ({ groups: everyone('allow'), blocked: tokens((c) => !c.general) }),
   staging: () => ({ groups: everyone('disallow'), blocked: [] }),
 };
 

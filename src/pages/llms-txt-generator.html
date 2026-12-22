@@ -1,0 +1,26 @@
+---
+{"path":"/llms-txt-generator/","title":"llms.txt generator and validator | BotForm","description":"Write an llms.txt from a form or check one you already have. Follows version 2.1 of the llmstxt.org format, November 2026.","app":"llms.txt generator","js":"llms","order":5,"checked":"22 December 2026",
+"sources":[["llmstxt.org","https://llmstxt.org/"],["its change log","https://llmstxt.org/changes.md"]],
+"faq":[
+["What is required?","<p>One thing: a first-level heading with the name of the project or site. The summary, the details and the link sections are optional, but a file without links gives a model nowhere to go.</p>"],
+["What happened to the Optional section?","<p>It used to mark links a tool could skip when short on space. Version 2 of the format removed that meaning and 2.1 dropped it from the spec. You can still call a section Optional; it is now an ordinary heading.</p>"],
+["Can links be relative?","<p>Yes, since version 2.1. They resolve against the file's own URL, or against a <code>Base URL:</code> line if you add one.</p>"],
+["Does it have to sit at the root?","<p>No. <code>/docs/llms.txt</code> is allowed too and covers the URLs under that path. Where more than one file applies, agents should use the most specific.</p>"],
+["Does llms.txt block AI crawlers?","<p>No, it only describes your site. To ask crawlers to stay out, use <a href='/robots-txt-generator/'>robots.txt</a>.</p>"]
+]}
+---
+<div class="tool">
+<div class="tool-h"><div><h1>llms.txt generator</h1><p>A short Markdown map of your site for language models: what it is, and where the useful pages are.</p></div>{{acts}}</div>
+<div class="form">
+<div class="row" role="group" aria-label="Mode"><span class="lab">Mode</span><div class="seg join"><label><input type="radio" name="mode" data-k="mode" value="build"><span>Write a file</span></label><label><input type="radio" name="mode" data-k="mode" value="check"><span>Check a file</span></label></div></div>
+<div data-mode="build">
+<div class="row"><label for="name" class="req">Name</label><input class="in" id="name" name="name" data-k="name" autocomplete="off" placeholder="Project or site name"></div>
+<div class="row"><label for="summary">Summary<small>One or two sentences</small></label><textarea class="ta" id="summary" name="summary" data-k="summary" rows="2" placeholder="What it is and who it is for"></textarea></div>
+<div class="row" role="group" aria-label="Link sections"><span class="lab">Links<small>Grouped under headings</small></span><div class="stack" id="sections"></div></div>
+<div class="row"><label for="details">Details<small>Optional Markdown, no # or ## headings</small></label><textarea class="ta" id="details" name="details" data-k="details" rows="2" placeholder="Anything a reader needs before opening the links"></textarea></div>
+<div class="row"><label for="base">Base URL<small>Only for relative links</small></label><input class="in m" id="base" name="base" data-k="base" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/docs/"></div>
+</div>
+<div data-mode="check" class="edbox" hidden>{{editor {"id":"paste","label":"llms.txt to check","placeholder":"Paste an llms.txt here"}}}</div>
+</div>
+{{panel {"file":"llms.txt","where":"Goes at <code>/llms.txt</code>, or under a path it describes, like <code>/docs/llms.txt</code>."}}}
+</div>
