@@ -18,7 +18,7 @@ function render() {
   const shown = new Set(hits.slice(page * PER_PAGE, (page + 1) * PER_PAGE));
   rows.forEach((r) => { r.hidden = !shown.has(r); });
   $('#none').hidden = hits.length > 0;
-  $('#pageno').textContent = hits.length ? `${page * PER_PAGE + 1}–${page * PER_PAGE + shown.size} of ${hits.length}` : 'No matches';
+  $('#pageno').textContent = hits.length ? `${page * PER_PAGE + 1} to ${page * PER_PAGE + shown.size} of ${hits.length}` : 'No matches';
   $('#prev').disabled = page === 0;
   $('#next').disabled = page === pages - 1;
   const all = $('#pick-all');

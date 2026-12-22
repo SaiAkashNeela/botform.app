@@ -27,6 +27,8 @@ const paste = `# Fernwood
 - [Changelog](https://example.com/changes.md) - what moved
 `;
 
+const isBlank = (s) => JSON.stringify({ ...s, mode: '', paste: '' }) === JSON.stringify({ ...defaults(), mode: '', paste: '' });
+
 const st = store(defaults(), defaults);
 const panel = filePanel($('[data-file]'), { tint: markdown, type: 'text/markdown', ghost: '# Your project\n\n> One or two sentences on what it is and who it is for.\n\n## Docs\n\n- [Quick start](https://example.com/start.md): What this page covers\n' });
 const sync = fields(st, change);
@@ -41,8 +43,9 @@ function render() {
     panel.report({ text: state.paste, issues: doc.issues, facts: [['Name', doc.name || 'missing'], ['Summary', doc.summary || 'none'], ['Sections', doc.sections.map((s) => `${s.name} (${s.links})`).join(', ') || 'none'], ['Links', String(doc.links)]] });
     return;
   }
-  const text = build(state);
-  panel.show({ text, issues: [...checkForm(state), ...lint(text)] });
+  // An untouched form shows the sample, not a list of what is missing.
+  const text = isBlank(state) ? '' : build(state);
+  panel.show({ text, issues: text ? [...checkForm(state), ...lint(text)] : [] });
 }
 function change() { render(); st.save(); }
 

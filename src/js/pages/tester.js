@@ -71,7 +71,7 @@ function render() {
       h('span', { className: 'res-r' }, h('code', {}, rule), h('small', {}, group))));
   }));
   $('#pager').hidden = pages < 2;
-  $('#pageno').textContent = `${page * PER_PAGE + 1}–${Math.min(results.length, (page + 1) * PER_PAGE)} of ${results.length}`;
+  $('#pageno').textContent = `${page * PER_PAGE + 1} to ${Math.min(results.length, (page + 1) * PER_PAGE)} of ${results.length}`;
   $('#prev').disabled = page === 0;
   $('#next').disabled = page === pages - 1;
 
