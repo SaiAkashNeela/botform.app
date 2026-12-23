@@ -104,6 +104,9 @@ assert.match((await call('GET', stop)).text, /These emails are stopped[\s\S]*Tur
 assert.match(await press('do=undo'), /Emails are back on/);
 assert.equal((await send({ key: `${key}-5` })).status, 200);
 assert.match(await press(`do=all&x=${'x'.repeat(2000)}`), /too much to send at once/);
+assert.match(await (await fetch(`${BASE}/api/stop`, { method: 'POST', body: new URLSearchParams([...new URL(BASE + stop).searchParams, ['do', 'form']]) })).text(), /Stopped/);
+assert.match(await press('do=undo'), /Emails are back on/);
+assert.equal((await fetch(`${BASE}/api/stop`, { method: 'POST', body: new URLSearchParams({ do: 'all' }) })).status, 400);
 const oneClick = new FormData();
 oneClick.set('List-Unsubscribe', 'One-Click');
 assert.match(await (await fetch(BASE + stop, { method: 'POST', body: oneClick })).text(), /Stopped/);

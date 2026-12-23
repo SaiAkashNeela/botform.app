@@ -85,7 +85,10 @@ const TOKEN = /^[\w-]{43}$/;
  */
 export async function stopPage(request, env) {
   const { searchParams } = new URL(request.url);
-  const [form, owner, token] = ['f', 'o', 't'].map((name) => searchParams.get(name) ?? '');
+  // Our own buttons send the link's parts as form data, see tidy.js. Without JavaScript, or from a mail app, they're in the address.
+  const ours = request.method === 'POST' && /urlencoded/.test(request.headers.get('content-type') ?? '');
+  const sent = new URLSearchParams(ours ? await readText(request, 1000) : '');
+  const [form, owner, token] = ['f', 'o', 't'].map((name) => searchParams.get(name) ?? sent.get(name) ?? '');
   const good = /^[\w-]{22}$/.test(form) && TOKEN.test(owner) && TOKEN.test(token) && same(token, await stopToken(env, owner, form));
   if (!good) {
     return notice(request, env, 400, {
@@ -113,8 +116,7 @@ export async function stopPage(request, env) {
     });
   }
   // Only our own buttons say which one. Anything else is a mail app's unsubscribe button, which means this form.
-  const type = request.headers.get('content-type') ?? '';
-  const what = type.includes('urlencoded') ? new URLSearchParams(await readText(request, 1000)).get('do') : 'form';
+  const what = sent.get('do') ?? 'form';
   if (what === 'undo') {
     await Promise.all([env.STATE.delete(one), env.STATE.delete(all)]);
     return notice(request, env, 200, { title: 'Emails are back on', mood: 'happy', lede: 'New answers will be emailed to you again. It can take a minute.', acts: HOME });
