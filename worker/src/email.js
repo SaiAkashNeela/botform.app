@@ -19,18 +19,31 @@ const REASONS = {
   E_RECIPIENT_PLAN_RESTRICTED: UNREACHABLE,
   E_RECIPIENT_SUPPRESSED: UNREACHABLE,
   E_DELIVERY_FAILED: UNREACHABLE,
+  RECIPIENT_REJECTED: UNREACHABLE,
   E_CONTENT_TOO_LARGE: [413, 'size', `That’s more than one email can hold. ${KEEP}`],
 };
 
-/** Sends one email. Being too fast is the one refusal that passes by itself, so only that one is tried again. */
+/**
+ * What the SENDWIRE binding offers. It answers with a refusal instead of throwing one.
+ * @typedef {{ ok: true, messageId: string } | { ok: false, error: { code: string, message: string, retryable: boolean } }} SendResult
+ * @typedef {{ send(message: object): Promise<SendResult> }} Sendwire
+ */
+
+// A message that isn't right in itself: Cloudflare's code for it, and sendwire's.
+const isMalformed = ({ code }) => code === 'E_VALIDATION_ERROR' || code === 'INVALID_MESSAGE';
+
+/**
+ * Sends one email, or throws an error with the refusal's code. Cloudflare's "too fast" passes within seconds, so only that
+ * one is tried again. Sendwire's own RATE_LIMITED lasts up to a minute, too long to keep someone waiting.
+ * @param {{ SENDWIRE: Sendwire }} env
+ */
 async function mail(env, message) {
   for (let tries = 0; ; tries += 1) {
-    try {
-      return await env.EMAIL.send(message);
-    } catch (error) {
-      if (error.code !== 'E_RATE_LIMIT_EXCEEDED' || tries === 2) throw error;
-      await new Promise((done) => { setTimeout(done, (tries + 1) * 600 * (1 + Math.random())); });
-    }
+    const result = await env.SENDWIRE.send(message);
+    if (result.ok) return;
+    const { code: why } = result.error;
+    if (why !== 'E_RATE_LIMIT_EXCEEDED' || tries === 2) throw Object.assign(new Error('The email was refused'), { code: why });
+    await new Promise((done) => { setTimeout(done, (tries + 1) * 600 * (1 + Math.random())); });
   }
 }
 
@@ -128,7 +141,7 @@ export async function sendAnswers(request, env, now) {
     try {
       await mail(env, message).catch((error) => {
         // Someone's unusual address shouldn't cost the owner the whole answer.
-        if (!message.replyTo || error.code !== 'E_VALIDATION_ERROR') throw error;
+        if (!message.replyTo || !isMalformed(error)) throw error;
         return mail(env, write(false));
       });
       return json({ ok: true });

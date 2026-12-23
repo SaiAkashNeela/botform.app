@@ -28,7 +28,7 @@ There is no linter, type checker or CI. Before you hand over a change, `node bui
 - `src/js/schema.js`: what a valid form is, the limits, and where answers may be sent
 - `src/js/codec.js`: the link format
 - `src/js/engine.js`: the chat's rules, with no DOM. The Worker checks answers with the same code.
-- `src/js/send.js`: delivery from the browser. `worker/src/email.js` and `worker/src/hook.js`: delivery from the Worker.
+- `src/js/send.js`: delivery from the browser. `worker/src/email.js` (through the `SENDWIRE` service binding) and `worker/src/hook.js`: delivery from the Worker.
 - `worker/src/app.js`: every Worker route
 - `src/static/_headers`: security headers and the content security policy
 

@@ -26,9 +26,9 @@ A free form builder where the form is a short chat with a friendly bot, and the 
 - **Short links** (`/f/abc1234`) store the form, not the answers, in Cloudflare KV until its maker deletes the link.
 - **Long links** (`/f/#…`) hold the whole form after the `#`, and aren't saved as a short link. PilotFox drops the part after `#` from page addresses.
 - **Google Sheet and Zapier answers** go from the respondent's browser to the form's owner.
-- **Emailed answers, and other webhooks,** pass through the Worker in [`worker/`](worker), which doesn't store or log them. For email, Cloudflare keeps a delivery log (from, to, subject, status) for 31 days.
+- **Emailed answers, and other webhooks,** pass through the Worker in [`worker/`](worker), which doesn't store or log them. Email then goes through [sendwire](https://github.com/SaiAkashNeela/sendwire), which doesn't either. For email, Cloudflare keeps a delivery log (from, to, subject, status) for 31 days.
 - A short link hides the owner's email address, and webhook addresses the Worker delivers to. Google Sheet and Zapier addresses can be found in the page. A long link shows everything in it.
-- **Email addresses** typed by the owner or a respondent are checked with [checkemail.dev](https://checkemail.dev), which doesn't store or log them.
+- **Email addresses** typed by the owner or a respondent are checked with [checkemail.dev](https://checkemail.dev), which doesn't store or log them. sendwire checks the owner's address there again when it sends, and keeps the result for up to seven days under a hash of the address.
 - Drafts stay in the builder's local storage until you press **Clear draft**. It also keeps short links with their delete keys, confirmed addresses and used webhook addresses, until you clear the site's data.
 - BotForm sets no cookies. [PilotFox](https://pilotfox.app) runs on every page, forms included, with everything on: pages (without the part after `#`), clicks, outbound links, copying, form use, errors, page speed and session replays. Typed input is masked in replays, but text on the screen isn't, and that includes answers once they show as chat bubbles. Click events carry the button's text, so a tapped choice is recorded as it's tapped. It respects Global Privacy Control.
 - The content security policy in [`src/static/_headers`](src/static/_headers) lists every host a page may contact.
@@ -106,7 +106,9 @@ Everything is static except [`worker/`](worker), one Cloudflare Worker on two ro
 
 **Nothing needs a database.** The code is an HMAC of the address and the quarter hour, and the proof of a verified address is an HMAC of the address. Changing `TOKEN_SECRET` therefore breaks email for every form already shared.
 
-**Answers have no limit.** If Cloudflare refuses an email, because its own daily quota is used up for example, the person is told and offered **Copy my answers**.
+**Email goes through [sendwire](https://github.com/SaiAkashNeela/sendwire)**, a Worker in the same account, by the `SENDWIRE` service binding. It checks the recipient and hands the message to Cloudflare Email Service. It answers with an error code instead of throwing one, and `worker/src/email.js` decides what the person is told.
+
+**Answers have no limit.** sendwire does have one, 60 emails a minute for each project unless its `PROJECTS` setting says otherwise, so raise `ratePerMin` for `botform` there. If sendwire or Cloudflare refuses an email, because Cloudflare's daily quota is used up for example, the person is told and offered **Copy my answers**.
 
 What is limited is making codes and links, because otherwise anyone could have BotForm email strangers or fill its storage: 4 codes a minute and 10 a day per visitor, 5 codes a day per address, 5 guesses per address in 15 minutes and 20 in a day, and 10 short links a minute and 200 a day per visitor. Bursts use Workers rate limiting bindings, which are fast but approximate. Daily counts, guesses and "already sent" use small SQLite Durable Objects, one for each visitor, address or form, because KV can't count: two requests at once would read the same number.
 
@@ -114,14 +116,14 @@ Counters are labelled with keyed hashes, not addresses, and are swept within two
 
 ### Run it locally
 
-You need [Wrangler](https://developers.cloudflare.com/workers/wrangler/), and `npm ci` in `worker/` for its one library. Email is written to files, not sent, and the keys are Cloudflare's public test keys. `.dev.vars` is ignored by git.
+You need [Wrangler](https://developers.cloudflare.com/workers/wrangler/), and `npm ci` in `worker/` for its one library. `worker/checks/sendwire.js` stands in for sendwire: email is written to files, not sent. The keys are Cloudflare's public test keys. `.dev.vars` is ignored by git.
 
 ```sh
 TURNSTILE_SITEKEY=1x00000000000000000000AA node build.mjs
 node scripts/serve.mjs 4287
 # in another terminal, from worker/
 cp .dev.vars.example .dev.vars
-wrangler dev --local --ip 127.0.0.1 --port 8797 \
+wrangler dev -c wrangler.jsonc -c checks/sendwire.jsonc --local --ip 127.0.0.1 --port 8797 \
   --local-upstream 127.0.0.1:8797 --upstream-protocol http \
   --var PAGES:http://127.0.0.1:4287 --var SITE:http://127.0.0.1:8797
 # in a third
@@ -138,12 +140,13 @@ If Wrangler says the compatibility date is too new for it, update it or add `--c
 
 **The site first.** The Worker borrows its `/f/` and `/notice/` pages. Any static host works. On Cloudflare Pages, set the build command to `node build.mjs` and the output directory to `dist`. On another host, carry over the rules in `src/static/_headers`: `/f/` must be allowed in frames, and `/f/` and `/build/` must be allowed to reach the hosts listed there.
 
-**Then the Worker**, on Cloudflare, with the site's domain already attached. For your own copy, change the account, routes, KV ids, sender and `SITE` in [`worker/wrangler.jsonc`](worker/wrangler.jsonc), `FROM` in `worker/src/email.js`, the address in `src/js/share.js`, `SITE`, `REPO`, `PILOTFOX` and the Turnstile key in `build.mjs`, and the sitemap address in `src/static/robots.txt`. `PILOTFOX` is this site's own analytics account, so don't leave it as it is.
+**Then the Worker**, on Cloudflare, with the site's domain already attached. For your own copy, change the account, routes, KV ids and `SITE` in [`worker/wrangler.jsonc`](worker/wrangler.jsonc), `FROM` in `worker/src/email.js`, the address in `src/js/share.js`, `SITE`, `REPO`, `PILOTFOX` and the Turnstile key in `build.mjs`, and the sitemap address in `src/static/robots.txt`. `PILOTFOX` is this site's own analytics account, so don't leave it as it is.
 
 1. Onboard the sending domain in Cloudflare Email Service and **turn off Email preview** for it. It's on by default and keeps whole messages for about seven days, which the privacy page says doesn't happen.
-2. From `worker/`, run `npm ci`, then `wrangler deploy`.
-3. Set two secrets with `wrangler secret put`: `TOKEN_SECRET` (long and random) and `TURNSTILE_SECRET`. Until both are set, links and email answer with an error.
-4. Open `/f/`, a new short link, and a made-up one, which should be a 404 page. Verify an address and send a test answer.
+2. Deploy [sendwire](https://github.com/SaiAkashNeela/sendwire) to the same account. In its `PROJECTS`, give `botform` a high `ratePerMin` and only your sending domain in `senderDomains`.
+3. From `worker/`, run `npm ci`, then `wrangler deploy`.
+4. Set two secrets with `wrangler secret put`: `TOKEN_SECRET` (long and random) and `TURNSTILE_SECRET`. Until both are set, links and email answer with an error.
+5. Open `/f/`, a new short link, and a made-up one, which should be a 404 page. Verify an address and send a test answer.
 
 If `/f/` doesn't reach the static site, set the `PAGES` variable to the Pages project's own `pages.dev` address. To go back to a static site, remove the two routes: long links that use a Google Sheet or Zapier keep working. Short links, email and other webhooks stop.
 
