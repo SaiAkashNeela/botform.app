@@ -51,17 +51,19 @@ assert.equal((await call('GET', `/f/${link.id}/`)).status, 200);
 ok('HEAD and a trailing slash work');
 
 // These two look up real mail records, over DNS. Locally, the code is written to a file, not emailed.
+const asker = `check-${run}@cloudflare.com`;
 const verify = (email) => call('POST', '/api/verify', { email, turnstile: 'XXXX.DUMMY.TOKEN.XXXX' });
-const [throwaway, real] = [await verify('someone@mailinator.com'), await verify('hello@cloudflare.com')];
+const [throwaway, real] = [await verify('someone@mailinator.com'), await verify(asker)];
 assert.deepEqual([throwaway.status, throwaway.json.say], [400, 'Use a valid email — disposable addresses aren’t allowed.']);
 assert.equal(real.status, 200, real.text);
 ok('a disposable address gets no code, and a real one does');
 
 const sig = await ownerSig(env, owner);
-const { json: { sig: got } } = await call('POST', '/api/confirm', { email: owner, code: await code(env, owner, Date.now()) });
-assert.equal(got, sig);
-assert.equal((await call('POST', '/api/confirm', { email: owner, code: '12' })).status, 403);
-ok('a code is traded for the signature');
+const confirm = async (email, given) => call('POST', '/api/confirm', { email, code: given ?? await code(env, email, Date.now()) });
+assert.equal((await confirm(asker, '12')).status, 403);
+assert.equal((await confirm(asker)).json.sig, await ownerSig(env, asker));
+assert.equal((await confirm(owner)).status, 403, 'nobody asked for this one');
+ok('a code that was asked for is traded for the signature');
 
 const form = make({ type: 'email', value: owner, sig });
 const { json: mailed } = await call('POST', '/api/links', { payload: await encode(form) });
