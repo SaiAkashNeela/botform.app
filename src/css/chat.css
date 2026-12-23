@@ -1,0 +1,87 @@
+/* The chat panel (js/chat.js). Fills whatever box it is given. */
+.chat { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; height: 100%; background: var(--paper); container-type: inline-size; }
+.chat .top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); height: 46px; padding: 0 var(--s4); font-size: .9375rem; }
+.chat .top b { font-weight: 620; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat .count { color: var(--ink-3); font-size: .875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chat .bar { position: absolute; inset: auto 0 0; height: 2px; background: var(--line); overflow: hidden; }
+.chat .bar i { display: block; height: 100%; background: var(--bot); transform: scaleX(0); transform-origin: 0 50%; transition: transform 480ms var(--out); }
+[dir="rtl"] .chat .bar i { transform-origin: 100% 50%; }
+
+.chat .log { overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.chat .log:focus-visible { outline-offset: -3px; }
+.chat .flow { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 5px; min-height: 100%; padding: var(--s4) var(--s4) var(--s3) 62px; }
+.chat .mate { position: absolute; inset-block-start: 0; inset-inline-start: 12px; width: 42px; height: 42px; transition: transform 420ms var(--spring); will-change: transform; }
+.chat .mate.still { transition: none; }
+.chat .mate svg { width: 100%; height: 100%; }
+
+.bub { max-width: min(100%, 33rem); padding: 9px 14px 10px; border-radius: var(--r3); font-size: 1.0313rem; line-height: 1.42; white-space: pre-wrap; overflow-wrap: anywhere; text-align: start; }
+.bub.bot { align-self: flex-start; background: var(--bot-soft); }
+.bub.bot:not(:has(+ .bub.bot)) { border-end-start-radius: 5px; }
+.bub.me { position: relative; align-self: flex-end; max-width: min(88%, 30rem); margin-block: var(--s2); background: var(--ink); color: var(--paper); border-end-end-radius: 5px; transition: opacity 200ms ease, background-color 140ms ease; }
+.bub.me::after { content: ""; position: absolute; inset: -4px -6px; }
+.bub.me:disabled { color: var(--paper); }
+.bub.me.skipped { background: none; box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--ink-3); }
+.bub.me.current { background: var(--bot); color: var(--paper); box-shadow: none; }
+.editing .bub:not(.current) { opacity: .45; }
+.bub .stars { display: inline-flex; gap: 2px; padding-block: 2px; }
+.bub .stars svg { width: 20px; height: 20px; fill: none; opacity: .5; }
+.bub .stars .on svg { fill: var(--spark); color: var(--spark); opacity: 1; }
+.bub.typing { display: inline-flex; gap: 5px; padding: 15px 16px; }
+.bub.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--bot); animation: c-dot 1s infinite var(--in-out) alternate; }
+.bub.typing i:nth-child(2) { animation-delay: .16s; }
+.bub.typing i:nth-child(3) { animation-delay: .32s; }
+@keyframes c-dot { from { opacity: .28; transform: translateY(1.5px); } to { opacity: 1; transform: translateY(-2px); } }
+
+.chat .dock { display: grid; gap: var(--s2); padding: var(--s2) var(--s3) var(--s3); background: var(--paper); }
+.dock .row { display: flex; align-items: flex-end; gap: var(--s2); min-height: 48px; }
+.dock .field { flex: 1; min-width: 0; min-height: 48px; padding: 11px 15px; border: 0; border-radius: var(--r2); background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 1.0313rem; line-height: 1.5; resize: none; appearance: none; }
+.dock .field::placeholder { color: var(--ink-3); opacity: 1; }
+.dock .field:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--bot); }
+.dock .field[aria-invalid] { box-shadow: inset 0 0 0 2px var(--bad); }
+.dock .field.date { min-width: 0; }
+.dock .go { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r2); background: var(--bot); color: var(--paper); transition: transform 160ms var(--out), background-color 140ms ease; }
+.dock .go svg { width: 22px; height: 22px; }
+.dock .go:active { transform: scale(.94); }
+.dock .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.dock .chips.many { max-height: 212px; padding: 2px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.dock .chip { min-height: 46px; max-width: 100%; padding: 8px 16px; border-radius: var(--r2); background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--bot); color: var(--bot-deep); font-weight: 550; line-height: 1.25; text-align: start; overflow-wrap: anywhere; transition: background-color 120ms ease, color 120ms ease, transform 160ms var(--out); }
+.dock .chip:active { transform: scale(.97); }
+.dock .chip[aria-pressed="true"] { background: var(--bot); color: var(--paper); }
+.dock .chip.open { box-shadow: inset 0 0 0 1.5px var(--line-2); color: var(--ink-2); font-weight: 500; }
+.dock .chip.tick { display: inline-flex; align-items: center; gap: 10px; }
+.dock .chip.tick::before { content: ""; flex: none; width: 16px; height: 16px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px currentColor; }
+.dock .chip.tick[aria-pressed="true"]::before { background: var(--paper); box-shadow: none; clip-path: polygon(8% 50%, 24% 34%, 42% 53%, 78% 14%, 94% 29%, 43% 84%); border-radius: 0; }
+.dock .chip.add { flex: 1 1 150px; max-width: 220px; border: 0; font-weight: 450; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 1rem; }
+.dock .chip.add::placeholder { color: var(--ink-3); opacity: 1; }
+.dock .chips.pair { display: grid; grid-template-columns: 1fr 1fr; }
+.dock .pair .chip { text-align: center; min-height: 48px; }
+.dock .chips.nums { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.dock .nums[data-n="10"], .dock .nums[data-n="9"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.dock .nums[data-n="8"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dock .chip.num { padding: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.dock .chips.stars { flex-wrap: nowrap; gap: 0; justify-content: center; }
+.dock .star { flex: 0 1 56px; display: grid; place-items: center; height: 52px; color: var(--line-2); border-radius: var(--r2); transition: transform 160ms var(--out); }
+.dock .star svg { width: 38px; height: 38px; max-width: 92%; fill: none; transition: fill 120ms ease, color 120ms ease; }
+.dock .star.on svg { fill: var(--spark); color: var(--spark); }
+.dock .star:active { transform: scale(.88); }
+.dock .ends { display: flex; justify-content: space-between; gap: var(--s4); color: var(--ink-3); font-size: .875rem; line-height: 1.3; }
+.dock .ends span:last-child { text-align: end; }
+.dock .btn.send { min-height: 48px; padding: 0 var(--s5); background: var(--bot); box-shadow: none; color: var(--paper); }
+.dock .btn.send:disabled { background: var(--bg-2); color: var(--ink-3); }
+.dock > .btn.send { width: 100%; }
+.dock .acts { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.dock .acts > * { flex: 1 1 auto; min-height: 48px; }
+.dock .skip { justify-self: center; margin-block: -4px -6px; }
+.dock .fine { color: var(--ink-3); font-size: .875rem; line-height: 1.4; text-align: center; }
+.dock .wait { min-height: 48px; display: grid; place-content: center; }
+.dock .oops { padding: 9px 13px; border-radius: var(--r2); background: var(--bad-soft); color: var(--bad); font-size: .9375rem; line-height: 1.4; font-weight: 500; }
+.dock .changing { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); font-size: .9375rem; color: var(--ink-2); margin-block-end: -6px; }
+.chat .trap { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+@media (hover: hover) {
+  .dock .chip:not([aria-pressed="true"], .add):hover { background: var(--bot-soft); }
+  .dock .go:hover, .dock .btn.send:not(:disabled):hover { background: var(--bot-deep); box-shadow: none; }
+  .bub.me:not(:disabled, .skipped, .current):hover { background: var(--ink-2); }
+}
+@container (min-width: 540px) {
+  .dock .chips.nums { grid-template-columns: repeat(auto-fit, minmax(38px, 1fr)); }
+}

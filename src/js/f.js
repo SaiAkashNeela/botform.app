@@ -1,0 +1,77 @@
+// /f/: opens the form held in the link and runs it.
+import { createChat, h } from './chat.js';
+import { decode, stateFrom } from './codec.js';
+import { faceSVG } from './faces.js';
+
+const body = document.body;
+const main = document.querySelector('main');
+const stage = document.querySelector('#chat');
+const framed = window.self !== window.top;
+let unsent = false;
+
+body.classList.toggle('embed', framed);
+
+// Phones shrink the visual viewport, not the page, when the keyboard opens. Follow it.
+const view = window.visualViewport;
+if (view) {
+  const fit = () => {
+    body.style.setProperty('--vh', `${view.height}px`);
+    body.style.setProperty('--vt', `${view.offsetTop}px`);
+    body.classList.toggle('typing', matchMedia('(pointer: coarse)').matches && window.innerHeight - view.height > 120);
+  };
+  view.addEventListener('resize', fit);
+  view.addEventListener('scroll', fit);
+}
+
+function lost(message) {
+  const empty = /no form/.test(message);
+  stage.className = 'lost';
+  stage.dataset.mood = 'oops';
+  stage.innerHTML = faceSVG('pip');
+  stage.append(
+    h('h1', {}, empty ? 'There’s no form here' : 'This link got cut short'),
+    h('p', {}, empty
+      ? 'Form links carry the whole form after the # sign, and this one is empty.'
+      : `${message} Some apps shorten long links. Ask for it again, or try the QR code.`),
+    h('a', { class: 'btn', href: '/', target: framed ? '_blank' : null }, 'What is BotForm?'),
+  );
+}
+
+async function start() {
+  let form;
+  try {
+    form = await decode(stateFrom(location.href));
+  } catch (error) {
+    lost(error.message);
+    return;
+  }
+  if (form.title) document.title = `${form.title} | BotForm`;
+  body.dataset.color = form.bot.color;
+  stage.replaceChildren();
+  stage.className = '';
+  unsent = false;
+  const options = {
+    focus: !framed && !matchMedia('(pointer: coarse)').matches,
+    onanswer: () => { unsent = true; },
+    ondone: () => {
+      unsent = false;
+      // Lets a page that embeds the form react. No answers are included.
+      if (framed) window.parent.postMessage({ botform: 'done' }, '*');
+    },
+    send: async (...args) => {
+      const { send } = await import('./send.js');
+      const result = await send(...args);
+      if (result.status !== 'failed') unsent = false;
+      return result;
+    },
+  };
+  createChat(stage, form, options).restart();
+  // Fetched early so a shaky connection later on can only affect the answers themselves.
+  import('./send.js').catch(() => {});
+}
+
+// Leaving halfway loses the answers, because they are not stored anywhere.
+window.addEventListener('beforeunload', (e) => { if (unsent && !framed) e.preventDefault(); });
+window.addEventListener('hashchange', () => { location.reload(); });
+main.hidden = false;
+start();

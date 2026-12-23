@@ -1,0 +1,84 @@
+/* BotForm v2. Structure: a working chat beside a working Sheet; everything else is quiet.
+   One accent (viridian), one spark (marigold), one shadow, two fonts. Light only. */
+@font-face {
+  font-family: Onest;
+  src: url("/assets/fonts/onest-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/assets/fonts/geist-mono-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --bg: oklch(0.972 0.006 200);
+  --bg-2: oklch(0.945 0.009 200);
+  --paper: oklch(0.998 0.001 200);
+  --ink: oklch(0.23 0.025 230);
+  --ink-2: oklch(0.41 0.02 230);
+  --ink-3: oklch(0.51 0.018 230);
+  --line: oklch(0.895 0.01 210);
+  --line-2: oklch(0.63 0.016 220);
+  --accent: oklch(0.53 0.12 165);
+  --accent-deep: oklch(0.44 0.105 165);
+  --accent-soft: oklch(0.95 0.032 165);
+  --spark: oklch(0.83 0.15 82);
+  --spark-soft: oklch(0.96 0.045 85);
+  --bad: oklch(0.52 0.17 28);
+  --bad-soft: oklch(0.965 0.022 28);
+  --shadow: 0 1px 2px oklch(0.23 0.025 230 / .06), 0 12px 32px -12px oklch(0.23 0.025 230 / .16);
+  --ui: Onest, ui-sans-serif, system-ui, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Arabic", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --spring: cubic-bezier(0.3, 1.25, 0.5, 1);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px; --s10: 40px; --s12: 48px; --s16: 64px; --s24: 96px;
+  --r1: 8px; --r2: 12px; --r3: 18px;
+}
+:root, [data-color="viridian"] { --bot: oklch(0.53 0.12 165); --bot-deep: oklch(0.41 0.1 165); --bot-soft: oklch(0.956 0.022 165); }
+[data-color="cobalt"] { --bot: oklch(0.52 0.16 255); --bot-deep: oklch(0.4 0.14 255); --bot-soft: oklch(0.955 0.02 255); }
+[data-color="rose"] { --bot: oklch(0.56 0.17 10); --bot-deep: oklch(0.44 0.15 10); --bot-soft: oklch(0.958 0.02 10); }
+[data-color="clay"] { --bot: oklch(0.55 0.13 45); --bot-deep: oklch(0.44 0.12 45); --bot-soft: oklch(0.958 0.021 55); }
+[data-color="ochre"] { --bot: oklch(0.54 0.11 75); --bot-deep: oklch(0.43 0.1 72); --bot-soft: oklch(0.958 0.026 85); }
+[data-color="moss"] { --bot: oklch(0.51 0.1 130); --bot-deep: oklch(0.4 0.09 130); --bot-soft: oklch(0.956 0.024 130); }
+[data-color="sea"] { --bot: oklch(0.52 0.1 215); --bot-deep: oklch(0.41 0.09 215); --bot-soft: oklch(0.955 0.018 215); }
+[data-color="graphite"] { --bot: oklch(0.4 0.02 240); --bot-deep: oklch(0.27 0.02 240); --bot-soft: oklch(0.95 0.006 230); }
+
+*, ::before, ::after { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; scrollbar-gutter: stable; }
+body { background: var(--bg); color: var(--ink); font: 400 1rem/1.55 var(--ui); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, h3 { line-height: 1.12; font-weight: 650; letter-spacing: -.022em; text-wrap: balance; }
+p, li { text-wrap: pretty; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; touch-action: manipulation; }
+button:disabled { cursor: default; }
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+svg { display: block; }
+ul, ol { padding: 0; list-style: none; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 2px; }
+::selection { background: var(--spark); color: var(--ink); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  min-height: 44px; padding: 0 var(--s4); border-radius: var(--r2);
+  background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink);
+  font-weight: 550; line-height: 1.2; text-decoration: none; white-space: nowrap;
+  transition: background-color 140ms ease, box-shadow 140ms ease, transform 160ms var(--out);
+}
+.btn:active { transform: scale(.97); }
+.btn.primary { background: var(--accent); color: var(--paper); box-shadow: none; }
+.btn:disabled { color: var(--ink-3); background: var(--bg-2); box-shadow: none; transform: none; }
+@media (hover: hover) {
+  .btn:not(:disabled):hover { box-shadow: inset 0 0 0 1.5px var(--line-2); }
+  .btn.primary:not(:disabled):hover { background: var(--accent-deep); box-shadow: none; }
+}
+.plain { min-height: 44px; padding: 0 var(--s2); color: var(--ink-2); font-weight: 500; text-decoration: underline; text-decoration-color: var(--line-2); white-space: nowrap; }
+.offscreen { position: fixed; inset-inline-start: -999px; inset-block-start: 0; opacity: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (hover: hover) { .plain:hover { color: var(--ink); text-decoration-color: currentColor; } }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
