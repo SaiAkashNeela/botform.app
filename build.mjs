@@ -114,7 +114,7 @@ const header = (path) => {
 };
 
 const footer = `<footer class="base"><nav aria-label="More">
-<a href="/templates/">Templates</a><a href="/guides/google-sheets/">Google Sheets guide</a><a href="/typeform-alternative/">Compared with Typeform</a><a href="/google-forms-alternative/">Compared with Google Forms</a><a href="/about/">About</a><a href="/privacy/">Privacy</a>
+<a href="/templates/">Templates</a><a href="/guides/google-sheets/">Sheet guide</a><a href="/typeform-alternative/">Compared with Typeform</a><a href="/google-forms-alternative/">Compared with Google Forms</a><a href="/about/">About</a><a href="/privacy/">Privacy</a>
 </nav><p>Built by <a href="${AUTHOR}" rel="author noopener">Sai Akash Neela</a>. <a href="${REPO}" rel="noopener">Open source (MIT)</a>.</p></footer>`;
 
 // ── Structured data: only what the page itself says.

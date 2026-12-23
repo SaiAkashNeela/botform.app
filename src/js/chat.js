@@ -164,7 +164,8 @@ export function createChat(root, form, options = {}) {
   async function say(texts, block) {
     const mine = run;
     for (const text of texts) {
-      if (!still()) {
+      // The first line is there at once: nobody should open a form to an empty room.
+      if (!still() && flow.querySelector('.bub')) {
         const typing = h('div', { class: 'bub bot typing', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'));
         flow.append(typing);
         typing.animate([{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: EASE_OUT });

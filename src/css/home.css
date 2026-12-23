@@ -29,6 +29,7 @@
 .who[aria-pressed="true"]::after { transform: none; }
 .who[aria-pressed="true"] svg { transform: scale(1.12); }
 .who:nth-child(n+8) { display: none; }
+@media (max-width: 359px) { .who:nth-child(n+7) { display: none; } }
 @media (hover: hover) { .who:hover svg { transform: translateY(-2px) scale(1.12); } }
 @media (min-width: 480px) { .who:nth-child(n+8) { display: grid; } }
 
@@ -71,6 +72,8 @@
   .sheet { align-self: start; margin-block-start: 56px; }
   .panel { height: 500px; }
   .sheet .spare { display: table-row; }
+  .sheet tbody tr > * { height: 58px; }
+  .who:nth-child(n+9) { display: none; }
 }
 @media (min-width: 1024px) {
   .hero { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); grid-template-rows: auto auto; gap: var(--s6) var(--s16); align-items: end; padding-block-start: var(--s2); }
