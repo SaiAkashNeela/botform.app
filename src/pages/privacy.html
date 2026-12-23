@@ -13,7 +13,7 @@ crumb: Privacy
 <ul>
 <li>Your answers go to the form’s owner when you press Send, not before.</li>
 <li><strong>Google Sheets and Zapier:</strong> your browser delivers your answers straight to the owner’s Sheet or Zapier account.</li>
-<li><strong>Email and other apps:</strong> your answers go through a small program of ours on Cloudflare (a Worker), which passes them to the owner’s inbox or app. It doesn’t store or log them. If the form asks for your email address, the owner can reply to you.</li>
+<li><strong>Email and other apps:</strong> your answers go through small programs of ours on Cloudflare (Workers), which pass them to the owner’s inbox or app. They don’t store or log them. If the form asks for your email address, the owner can reply to you.</li>
 <li><strong>Older links:</strong> some send answers from your browser straight to a Discord channel, or open your own email app for you to send them.</li>
 <li><strong>Email questions:</strong> when you give an email address, your browser asks <a href="https://checkemail.dev">checkemail.dev</a> whether it can receive email. That’s an open-source service by Sai, who also makes BotForm. It doesn’t store or log addresses.</li>
 <li><strong>Recordings:</strong> PilotFox, described below, records how the page is used, including the choices you tap, as you tap them.</li>
@@ -47,7 +47,7 @@ crumb: Privacy
 
 <h2>If you get answers by email</h2>
 <ul>
-<li><strong>Your address:</strong> checkemail.dev checks it as you type. Then we email you a code to confirm it’s yours. We keep no list of confirmed addresses. The proof is a signature, saved in your form and in your browser.</li>
+<li><strong>Your address:</strong> checkemail.dev checks it as you type. Then we email you a code to confirm it’s yours. We keep no list of confirmed addresses. The proof is a signature, saved in your form and in your browser. When we email you, our sending program may check the address with checkemail.dev again. It keeps the result for up to seven days, labelled with a scrambled form of your address (a hash), not the address itself.</li>
 <li><strong>Bot check:</strong> when you ask for a code, the builder loads Cloudflare Turnstile from challenges.cloudflare.com. It looks at details such as your IP address and browser, under <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Cloudflare’s Turnstile terms</a>. It doesn’t load before then.</li>
 <li><strong>Delivery log:</strong> for 31 days, Cloudflare keeps a record of each email: from, to, subject, status and similar delivery details. The subject includes your form’s title. The log doesn’t include the message, and Cloudflare’s separate preview feature, which would keep messages for about seven days, is switched off.</li>
 <li><strong>Bounces and spam reports:</strong> if your address bounces or an email is marked as spam, Cloudflare puts the address on a list it won’t send to. Some entries never expire.</li>
@@ -59,6 +59,6 @@ crumb: Privacy
 <p>No BotForm cookies, no adverts and no accounts. The only scripts from elsewhere are PilotFox’s and, when you verify an email address, Turnstile. The site is hosted on Cloudflare, which handles the usual technical details of each request, such as IP address, to deliver the pages.</p>
 
 <h2>Check for yourself</h2>
-<p>The whole site is <a href="{{repo}}">open source</a>, and so are the Worker and <a href="https://github.com/SaiAkashNeela/checkemail">checkemail</a>. Privacy questions can go in the repository’s issues, which are public, so leave out anything personal.</p>
+<p>The whole site is <a href="{{repo}}">open source</a>, and so are the Worker, <a href="https://github.com/SaiAkashNeela/sendwire">the program that sends the email</a> and <a href="https://github.com/SaiAkashNeela/checkemail">checkemail</a>. Privacy questions can go in the repository’s issues, which are public, so leave out anything personal.</p>
 <p class="note">Email log and list details follow Cloudflare’s pages on <a href="https://developers.cloudflare.com/email-service/observability/metrics-analytics/">delivery data</a> and <a href="https://developers.cloudflare.com/email-service/concepts/suppressions/">blocked addresses</a>. Last updated 23 December 2026.</p>
 </article>

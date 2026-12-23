@@ -1,0 +1,10 @@
+{
+  // Only for `wrangler dev`. It has to share the real Worker's name, so the account is made up: deploying this must fail.
+  "name": "sendwire",
+  "main": "sendwire.js",
+  "account_id": "local-only-never-deploy",
+  // Old on purpose: `--compatibility-date` only reaches the main Worker, and this has to start on any recent Wrangler.
+  "compatibility_date": "2026-01-01",
+  "workers_dev": false,
+  "send_email": [{ "name": "EMAIL" }]
+}
