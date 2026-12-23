@@ -125,7 +125,7 @@ test('a Sheet through the webhook gets both formats, so scripts already deployed
 
 test('only public https addresses can be webhooks', async () => {
   const { checkDestination, hookRoute } = await import('../src/js/schema.js');
-  for (const bad of ['http://acme-tools.com/x', 'https://localhost/x', 'https://10.0.0.1/', 'https://[::1]/', 'https://nas.local/', 'https://botform.app/api/hook', 'https://me:pw@acme-tools.com/', 'acme', 'https://discord.com/api/webhooks/123456/' + 'a'.repeat(68)]) assert.equal(checkDestination('webhook', bad).ok, false, bad);
+  for (const bad of ['http://acme-tools.com/x', 'https://localhost/x', 'https://10.0.0.1/', 'https://[::1]/', 'https://nas.local/', 'https://localhost./x', 'https://db.internal./x', 'https://botform.app./api/hook', 'https://botform.app/api/hook', 'https://me:pw@acme-tools.com/', 'acme', 'https://discord.com/api/webhooks/123456/' + 'a'.repeat(68)]) assert.equal(checkDestination('webhook', bad).ok, false, bad);
   assert.deepEqual([SHEET, ZAP, 'https://hooks.zapier.com.evil.com/'].map(hookRoute), ['sheet', 'direct', 'relay']);
 });
 

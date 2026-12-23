@@ -88,8 +88,10 @@ export const isSheet = (url) => SCRIPT_URL.test(url);
 export function hookUrl(value) {
   try {
     const url = new URL(value);
-    if (url.protocol !== 'https:' || url.username || url.password || !url.hostname.includes('.') || PRIVATE_HOST.test(url.hostname)) return '';
-    if (/(?:^|\.)botform\.app$/i.test(url.hostname)) return '';
+    // A name may end in a dot and still be the same name.
+    const host = url.hostname.replace(/\.$/, '');
+    if (url.protocol !== 'https:' || url.username || url.password || !host.includes('.') || PRIVATE_HOST.test(host)) return '';
+    if (/(?:^|\.)botform\.app$/i.test(host)) return '';
     url.hash = '';
     return url.href.length <= LIMITS.hook ? url.href : '';
   } catch {
