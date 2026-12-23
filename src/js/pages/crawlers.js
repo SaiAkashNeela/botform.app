@@ -1,6 +1,6 @@
 import crawlers from '../data.js';
 import { blockFor } from '../lib/robots.js';
-import { $, $$, copy, encodeState } from '../lib/ui.js';
+import { $, $$, copy, encodeState, reserve } from '../lib/ui.js';
 
 const PER_PAGE = matchMedia('(max-width: 45.99rem)').matches ? 8 : 12;
 const rows = $$('tr[data-t]');
@@ -18,9 +18,8 @@ function render() {
   const shown = new Set(hits.slice(page * PER_PAGE, (page + 1) * PER_PAGE));
   rows.forEach((r) => { r.hidden = !shown.has(r); });
   $('#none').hidden = hits.length > 0;
-  $('#pageno').textContent = hits.length ? `${page * PER_PAGE + 1} to ${page * PER_PAGE + shown.size} of ${hits.length}` : 'No matches';
-  $('#prev').disabled = page === 0;
-  $('#next').disabled = page === pages - 1;
+  $$('[data-pageno]').forEach((el) => { el.textContent = hits.length ? `${page * PER_PAGE + 1}–${page * PER_PAGE + shown.size} of ${hits.length}` : 'No matches'; });
+  $$('[data-step]').forEach((b) => { b.disabled = +b.dataset.step < 0 ? page === 0 : page === pages - 1; });
   const all = $('#pick-all');
   const on = hits.filter((r) => picked.has(r.dataset.t)).length;
   all.checked = on > 0 && on === hits.length;
@@ -42,8 +41,7 @@ function bar() {
 
 $('#q').addEventListener('input', () => { page = 0; render(); });
 $$('input[name="cat"]').forEach((i) => i.addEventListener('change', () => { page = 0; render(); }));
-$('#prev').addEventListener('click', () => { page--; render(); });
-$('#next').addEventListener('click', () => { page++; render(); });
+$$('[data-step]').forEach((b) => b.addEventListener('click', () => { page += +b.dataset.step; render(); }));
 $('.dir').addEventListener('change', (e) => {
   if (e.target.name !== 'pick') return;
   picked[e.target.checked ? 'add' : 'delete'](e.target.value);
@@ -52,4 +50,5 @@ $('.dir').addEventListener('change', (e) => {
 });
 $('#copy').addEventListener('click', (e) => copy(blockFor(crawlers.filter((c) => picked.has(c.token))).join('\n') + '\n', e.currentTarget));
 $('#clear').addEventListener('click', () => { picked.clear(); bar(); render(); $('#q').focus(); });
+reserve($('#bar'));
 render();

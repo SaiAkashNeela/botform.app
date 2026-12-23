@@ -10,7 +10,8 @@
 <div class="tool-h dir-h"><div><h1>AI crawlers</h1><p>{{crawlerCount}} agents, each checked against its operator's own page. Tick some to get a robots.txt block.</p></div></div>
 <div class="dir">
 <div class="dir-f"><input class="in" id="q" type="search" aria-label="Filter by name, operator or purpose" placeholder="Filter: OpenAI, search, training" autocomplete="off" spellcheck="false">
-<div class="seg" role="group" aria-label="Purpose"><label><input type="radio" name="cat" value="" checked><span>All</span></label><label><input type="radio" name="cat" value="training"><span>Training</span></label><label><input type="radio" name="cat" value="search"><span>Search</span></label><label><input type="radio" name="cat" value="user"><span>User-triggered</span></label><label><input type="radio" name="cat" value="other"><span>Other</span></label></div></div>
+<div class="seg join cats" role="group" aria-label="Purpose"><label><input type="radio" name="cat" value="" checked><span>All</span></label><label><input type="radio" name="cat" value="training"><span>Training</span></label><label><input type="radio" name="cat" value="search"><span>Search</span></label><label><input type="radio" name="cat" value="user"><span>User<i class="lg">-triggered</i></span></label><label><input type="radio" name="cat" value="other"><span>Other</span></label></div>
+<div class="pager up"><span data-pageno></span><button type="button" class="btn" data-step="-1" aria-label="Previous page">Prev</button><button type="button" class="btn" data-step="1" aria-label="Next page">Next</button></div></div>
 <table class="tbl">
 <thead><tr><th class="c-k"><label class="ck"><input type="checkbox" id="pick-all" name="pick-all"><span class="vh">Select all matches</span></label></th><th>Token</th><th>Purpose</th><th>What it does</th><th>Obeys robots.txt</th><th>Source</th></tr></thead>
 <tbody>
@@ -19,6 +20,6 @@
 </table>
 <noscript><p class="none">Without JavaScript only the first page shows. The whole list is in <a href="/data/ai-crawlers.json">the JSON file</a>.</p></noscript>
 <p id="none" class="none" hidden>Nothing matches. Try the operator's name.</p>
-<div class="pager"><button type="button" class="btn" id="prev">Previous</button><button type="button" class="btn" id="next">Next</button><span id="pageno" role="status" aria-live="polite"></span></div>
+<div class="pager"><span id="pageno" data-pageno role="status" aria-live="polite"></span><button type="button" class="btn" id="prev" data-step="-1" aria-label="Previous page">Prev</button><button type="button" class="btn" id="next" data-step="1" aria-label="Next page">Next</button></div>
 </div>
-<div class="bar" id="bar" role="region" aria-label="Selected crawlers" hidden><b id="count" role="status" aria-live="polite"></b><span id="names"></span><button type="button" class="btn go" id="copy">Copy robots.txt block</button><a class="btn" id="open" href="/robots-txt-generator/">Open in generator</a><button type="button" class="btn bare" id="clear">Clear</button></div>
+<div class="bar" id="bar" role="region" aria-label="Selected crawlers" hidden><b id="count" role="status" aria-live="polite"></b><span id="names"></span><button type="button" class="btn go" id="copy"><span>Copy<i class="lg"> robots.txt</i> block</span></button><a class="btn" id="open" href="/robots-txt-generator/"><span>Open<i class="lg"> in generator</i></span></a><button type="button" class="btn bare" id="clear">Clear</button></div>

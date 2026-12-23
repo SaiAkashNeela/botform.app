@@ -28,10 +28,10 @@ const flashing = new WeakMap();
 function flash(btn, text) {
   const timer = flashing.get(btn);
   if (timer) clearTimeout(timer.id);
-  const label = timer?.label ?? btn.textContent;
+  const label = timer?.label ?? [...btn.childNodes];
   btn.style.minWidth = `${btn.offsetWidth}px`;
   btn.textContent = text;
-  flashing.set(btn, { label, id: setTimeout(() => { btn.textContent = label; btn.style.minWidth = ''; flashing.delete(btn); }, 1400) });
+  flashing.set(btn, { label, id: setTimeout(() => { btn.replaceChildren(...label); btn.style.minWidth = ''; flashing.delete(btn); }, 1400) });
 }
 
 export async function copy(text, btn) {
