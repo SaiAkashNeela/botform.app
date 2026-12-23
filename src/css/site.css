@@ -72,7 +72,7 @@
   --z-menu: 20;
   --z-skip: 30;
 }
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 61.99rem) {
   :root { --tap: 44px; }
 }
 
@@ -127,17 +127,11 @@ svg { display: block; }
 /* Eight names fit on one line from here up; narrower screens get the menu */
 @media (min-width: 62rem) {
   .menu { display: none; }
-  .top .wrap { flex-direction: column; }
-  .brand { min-height: 44px; }
+  .top .wrap { min-height: 46px; }
   .tabs { display: flex; margin-inline: -9px; gap: 0; }
-  .tabs a { display: flex; align-items: center; min-height: 36px; padding: 0 9px; border-bottom: 2px solid transparent; }
+  .tabs a { display: flex; align-items: center; min-height: 46px; padding: 2px 9px 0; border-bottom: 2px solid transparent; }
   .tabs a:hover { color: var(--ink); }
   .tabs a[aria-current] { color: var(--ink); border-bottom-color: var(--accent); }
-}
-@media (min-width: 46rem) and (pointer: coarse) { .tabs a { min-height: 44px; } }
-@media (min-width: 62rem) {
-  .top .wrap { flex-direction: row; min-height: 46px; }
-  .tabs a { min-height: 46px; padding-top: 2px; }
 }
 
 /* ── Buttons and inputs ───────────────────────────────────────── */
@@ -261,7 +255,7 @@ main { flex: 1; padding-block: var(--s4) var(--s8); }
 .file-x { display: none; }
 .file .seg { padding: 6px var(--s3); border-bottom: 1px solid var(--rule); gap: 4px; }
 .file .seg span { min-height: 28px; padding-inline: 9px; font-size: var(--t-xs); }
-@media (pointer: coarse) { .file-h .btn, .file .seg span { min-height: 44px; } }
+@media (pointer: coarse), (max-width: 61.99rem) { .file-h .btn, .file .seg span { min-height: 44px; } }
 
 /* Phone: the panel becomes a dock at the bottom of the screen. ui.js keeps --dock at its height. */
 @media (min-width: 46rem) { html:has(.file.dock) { scroll-padding-bottom: 16px; } }
@@ -275,8 +269,10 @@ main { flex: 1; padding-block: var(--s4) var(--s8); }
   .file.dock.open .file-b { height: 36dvh; }
   .file.dock:not(.open) :is(.issues, .file-w) { display: none; }
   .file-b { max-height: 60dvh; }
+  /* Room for the whole file name at 320px */
+  @media (max-width: 23rem) { .file.dock .file-n { font-size: var(--t-xs); } .file.dock .file-t { gap: 4px; } .file.dock .file-t .btn { padding-inline: 6px; } }
   /* All six formats on one line at 375px and up; below that the row scrolls */
-  .file.dock .seg { flex-wrap: nowrap; gap: 0; padding-inline: var(--gutter); overflow-x: auto; }
+  .file.dock .seg { flex-wrap: nowrap; gap: 0; padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; }
   .file.dock .seg label { flex: 1 0 auto; }
   .file.dock .seg label + label { margin-left: -1px; }
   .file.dock .seg span { width: 100%; justify-content: center; padding-inline: 5px; border-radius: 0; }
@@ -337,10 +333,10 @@ main { flex: 1; padding-block: var(--s4) var(--s8); }
 .bot-g.more { border-bottom: 1px solid var(--rule); }
 .bot-g.more .row:last-child { border-bottom: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 0 var(--s4); padding-bottom: var(--s2); }
-.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; font: 400 var(--t-xs)/1.2 var(--mono); cursor: pointer; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 26px; max-width: 100%; font: 400 var(--t-xs)/1.2 var(--mono); overflow-wrap: anywhere; cursor: pointer; }
 .chip input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); flex: none; }
 .chip input:checked + span { color: var(--bad); }
-@media (pointer: coarse) { .chip { min-height: 44px; } }
+@media (pointer: coarse), (max-width: 61.99rem) { .chip { min-height: 44px; } }
 
 /* Nested groups: a robots.txt group, an llms.txt section */
 .grp { display: grid; gap: 6px; padding-bottom: var(--s3); border-bottom: 1px dashed var(--rule); }
@@ -387,7 +383,7 @@ main { flex: 1; padding-block: var(--s4) var(--s8); }
 .results { list-style: none; }
 .results li + li { border-top: 1px solid var(--rule); }
 .results { container-type: inline-size; }
-.res { display: grid; grid-template-columns: 4.1rem minmax(0, 1fr); gap: 1px var(--s3); width: 100%; min-height: 40px; padding: 5px var(--s3); border: 0; background: none; text-align: start; font-size: var(--t-xs); line-height: 1.35; align-items: center; cursor: pointer; }
+.res { display: grid; grid-template-columns: 4.1rem minmax(0, 1fr); gap: 1px var(--s3); width: 100%; min-height: max(40px, var(--tap)); padding: 5px var(--s3); border: 0; background: none; text-align: start; font-size: var(--t-xs); line-height: 1.35; align-items: center; cursor: pointer; }
 .res b { font-weight: 600; color: var(--teal); }
 .res[data-v="error"] b { color: var(--bad); }
 .res span { min-width: 0; overflow-wrap: anywhere; }
@@ -428,8 +424,11 @@ main { flex: 1; padding-block: var(--s4) var(--s8); }
 .c-h b[data-h="partial"] { color: var(--warn); }
 .c-h b[data-h="unstated"] { color: var(--muted); }
 /* Taller hit areas without taller rows */
-@media (pointer: coarse) { .ua summary, .c-d a { padding-block: 14px; margin-block: -14px; } .c-d a { display: inline-block; }
-  .dir .ck { padding: 14px; margin: -14px; } }
+@media (pointer: coarse), (max-width: 61.99rem) {
+  .ua summary, .c-d a { padding-block: 14px; margin-block: -14px; }
+  .c-d a { display: inline-block; min-width: 44px; }
+  .dir .ck { padding: 14px; margin: -14px; }
+}
 .ua summary { width: fit-content; font-size: var(--t-xs); color: var(--accent-deep); cursor: pointer; }
 .ua code { display: block; padding: 4px 0; font-size: 0.74rem; line-height: 1.45; }
 .none { padding-block: var(--s6); color: var(--muted); }
@@ -520,7 +519,7 @@ main { flex: 1; padding-block: var(--s4) var(--s8); }
 .foot .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s5); padding-block: var(--s2); }
 .foot p { margin-inline-end: auto; padding-block: 4px; }
 .foot a { display: inline-flex; align-items: center; min-height: 30px; color: var(--ink); white-space: nowrap; }
-@media (pointer: coarse) { .foot a { min-height: 44px; } }
+@media (pointer: coarse), (max-width: 61.99rem) { .foot a { min-height: 44px; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
