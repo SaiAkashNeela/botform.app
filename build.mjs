@@ -11,7 +11,7 @@ const REPO = 'https://github.com/SaiAkashNeela/botform.app';
 const AUTHOR = 'https://github.com/SaiAkashNeela';
 const PILOTFOX = 'ba7a2e1uaik3kjhr';
 // Turnstile's public key. Cloudflare's test key, 1x00000000000000000000AA, works on localhost: TURNSTILE_SITEKEY=… node build.mjs
-const SITEKEY = process.env.TURNSTILE_SITEKEY ?? '0x4AAAAAAG-AukVM7UeXb7bL';
+const SITEKEY = process.env.TURNSTILE_SITEKEY || '0x4AAAAAAG-AukVM7UeXb7bL';
 const OUT = 'dist';
 
 const read = (path) => readFileSync(path, 'utf8');
