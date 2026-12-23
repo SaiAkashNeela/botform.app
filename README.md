@@ -114,16 +114,16 @@ Counters are labelled with keyed hashes, not addresses, and are swept within two
 
 ### Run it locally
 
-You need [Wrangler](https://developers.cloudflare.com/workers/wrangler/), and `npm ci` in `worker/` for its one library. Email is written to files, not sent, and the keys below are Cloudflare's public test keys.
+You need [Wrangler](https://developers.cloudflare.com/workers/wrangler/), and `npm ci` in `worker/` for its one library. Email is written to files, not sent, and the keys are Cloudflare's public test keys. `.dev.vars` is ignored by git.
 
 ```sh
 TURNSTILE_SITEKEY=1x00000000000000000000AA node build.mjs
 node scripts/serve.mjs 4287
 # in another terminal, from worker/
+cp .dev.vars.example .dev.vars
 wrangler dev --local --ip 127.0.0.1 --port 8797 \
   --local-upstream 127.0.0.1:8797 --upstream-protocol http \
-  --var PAGES:http://127.0.0.1:4287 --var SITE:http://127.0.0.1:8797 \
-  --var TOKEN_SECRET:local-only --var TURNSTILE_SECRET:1x0000000000000000000000000000000AA
+  --var PAGES:http://127.0.0.1:4287 --var SITE:http://127.0.0.1:8797
 # in a third
 node worker/checks/local.mjs
 ```
@@ -170,7 +170,7 @@ The tests cover the link format (including damaged links), the chat logic, the Q
 
 ## Contributing
 
-Issues and pull requests are welcome. Please keep the site free of dependencies, add a test for behaviour you change, and record the source of any claim about another product in [SOURCES.md](SOURCES.md). Links people have already shared must keep working, so a change to the link format needs a new version, not an edit to the old one.
+Issues and pull requests are welcome. Coding agents: see [AGENTS.md](AGENTS.md). Please keep the site free of dependencies, add a test for behaviour you change, and record the source of any claim about another product in [SOURCES.md](SOURCES.md). Links people have already shared must keep working, so a change to the link format needs a new version, not an edit to the old one.
 
 A new template is one JSON file in `src/templates/`. Copy an existing one; the build and tests check the rest.
 

@@ -1,0 +1,7 @@
+# Secrets for `wrangler dev`. Copy to .dev.vars, which git ignores. Production uses `wrangler secret put` instead.
+
+# Signs codes, confirmed addresses and stop links. checks/local.mjs expects "local-only"; the live one must be long and random.
+TOKEN_SECRET=local-only
+
+# Cloudflare's public test secret, which passes every check. The live one comes from the Turnstile dashboard.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA

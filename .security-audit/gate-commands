@@ -1,0 +1,5 @@
+# What the merge gate runs. One command per line, from the repo root.
+node build.mjs
+cd worker && npm ci --no-audit --no-fund
+node --test
+cd worker && npm audit --audit-level=high
