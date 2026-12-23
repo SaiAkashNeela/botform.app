@@ -113,17 +113,17 @@ export async function sendAnswers(request, env, now) {
 
   const link = id === undefined ? `${env.SITE}/f/#${payload}` : `${env.SITE}/f/${id}`;
   const stop = `${env.SITE}/api/stop?${new URLSearchParams({ f: name, o: sig, t: await stopToken(env, sig, name) })}`;
-  const { replyTo, ...email } = answerEmail(form, answers, { link: link.length > LONGEST_LINK ? '' : link, stop });
-  const message = {
-    to: form.to.value, from: FROM, ...email,
+  const write = (canReply) => ({
+    to: form.to.value, from: FROM, ...answerEmail(form, answers, { link: link.length > LONGEST_LINK ? '' : link, stop, canReply }),
     headers: { 'List-Unsubscribe': `<${stop}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click', 'Auto-Submitted': 'auto-generated' },
-  };
+  });
+  const message = write(true);
   return once(env, form, key, now, async () => {
     try {
-      await mail(env, replyTo ? { ...message, replyTo } : message).catch((error) => {
+      await mail(env, message).catch((error) => {
         // Someone's unusual address shouldn't cost the owner the whole answer.
-        if (!replyTo || error.code !== 'E_VALIDATION_ERROR') throw error;
-        return mail(env, message);
+        if (!message.replyTo || error.code !== 'E_VALIDATION_ERROR') throw error;
+        return mail(env, write(false));
       });
       return json({ ok: true });
     } catch (error) {

@@ -30,10 +30,10 @@ const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;
 const oneLine = (text) => String(text).replace(/[\p{Cc}\p{Zl}\p{Zp}\s]+/gu, ' ').trim();
 
 /** The email a form owner gets. `link` opens the form, or is '' when it would be too long to be useful. */
-export function answerEmail(form, answers, { link, stop }) {
+export function answerEmail(form, answers, { link, stop, canReply = true }) {
   const rows = summary(form, answers);
   const name = oneLine(form.title) || 'Untitled form';
-  const asked = form.qs.find((q) => q.type === 'email' && isAnswered(answers[q.id]));
+  const asked = canReply && form.qs.find((q) => q.type === 'email' && isAnswered(answers[q.id]));
   const why = 'You’re getting this because someone filled in your BotForm form. BotForm sends the answers on and doesn’t keep them.';
   const reply = asked ? `Reply to this email and it goes to ${display(asked, answers[asked.id])}.` : '';
   const text = [

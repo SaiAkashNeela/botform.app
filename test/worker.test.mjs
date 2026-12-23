@@ -451,6 +451,7 @@ test('one unusual reply address doesn’t cost the answer', async () => {
   env.EMAIL.send = async (m) => { if (m.replyTo) throw Object.assign(new Error('no'), { code: 'E_VALIDATION_ERROR' }); mail.push(m); };
   assert.equal((await sendIt(await mine())).status, 200);
   assert.equal(mail[0].replyTo, undefined);
+  assert.doesNotMatch(mail[0].text + mail[0].html, /Reply to this email/);
 });
 
 test('a stopped form or owner gets nothing', async () => {
