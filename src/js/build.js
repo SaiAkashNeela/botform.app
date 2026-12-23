@@ -568,12 +568,14 @@ async function template(slug) {
 }
 
 async function fromLink(state) {
-  const { decode } = await import('./codec.js');
+  const [{ decode }, { isMine }] = await Promise.all([import('./codec.js'), import('./links.js')]);
   const next = await decode(state);
   const { to } = next;
-  // A short link doesn't give its owner's address away, so a copy starts without one.
-  if (isHidden(to)) next.to = { type: 'none', value: '' };
-  swap(current(next), 'Form', to.type === 'discord' ? 'New links can’t send to Discord, so choose a new place under Share. Links already shared still work.' : '');
+  const known = isMine(to) || Object.values(extras.kept).includes(to.value);
+  // Someone else's form would go on sending answers to them. A short link hides the address, so its copy never has one.
+  if (isHidden(to) || !known) next.to = { type: 'none', value: '' };
+  swap(current(next), 'Form', to.type === 'discord' ? 'New links can’t send to Discord, so choose a new place under Share. Links already shared still work.'
+    : known ? '' : 'Choose where its answers go under Share.');
 }
 
 /** The form behind a pasted link of either kind. */

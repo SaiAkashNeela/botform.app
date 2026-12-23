@@ -6,6 +6,7 @@ import { normalize } from './schema.js';
 
 const LINKS = 'botform.links';
 const VERIFIED = 'botform.verified';
+const HOOKS = 'botform.webhooks';
 
 function recall(name) {
   try {
@@ -21,7 +22,7 @@ function keep(name, value) {
   memory[name] = value;
 }
 
-const memory = { [LINKS]: recall(LINKS), [VERIFIED]: recall(VERIFIED) };
+const memory = { [LINKS]: recall(LINKS), [VERIFIED]: recall(VERIFIED), [HOOKS]: recall(HOOKS) };
 
 /** Throws an Error whose message can be shown, with the Worker's own word for the problem in `code`. */
 async function call(method, path, body) {
@@ -76,6 +77,20 @@ export async function confirm(email, code) {
   const { sig } = await call('POST', '/api/confirm', { email, code });
   keep(VERIFIED, { ...memory[VERIFIED], [tidy(email)]: sig });
   return sig;
+}
+
+// ── Whose destination is it?
+
+/** Webhooks typed in this browser, newest last. */
+export function rememberHook(url) {
+  const { [url]: again, ...rest } = { ...memory[HOOKS], ...recall(HOOKS) };
+  keep(HOOKS, Object.fromEntries([...Object.entries(rest), [url, 1]].slice(-30)));
+}
+
+/** Whether this browser set up the place a form sends to. Anyone can put any destination in a form link. */
+export function isMine({ type, value, sig }) {
+  if (type === 'none') return true;
+  return type === 'email' ? Boolean(sig) && proofFor(value) === sig : Object.hasOwn(memory[HOOKS], value);
 }
 
 let script;

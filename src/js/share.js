@@ -3,7 +3,7 @@ import { h } from './chat.js';
 import { COMFORTABLE_LENGTH, decode, encode } from './codec.js';
 import { copyFrom } from './copy.js';
 import { sampleAnswers } from './draft.js';
-import { allLinks, confirm, forgetProof, humanCheck, linkFor, proofFor, sendCode, shorten, unshorten } from './links.js';
+import { allLinks, confirm, forgetProof, humanCheck, linkFor, proofFor, rememberHook, sendCode, shorten, unshorten } from './links.js';
 import { checkAddress } from './mailcheck.js';
 import { checkDestination, hookRoute, isSheet, normalize, problems } from './schema.js';
 import { buildScript } from './script.js';
@@ -65,7 +65,11 @@ export function createShare(root, { get, setTo, setNotify, goTo }) {
       panel.querySelector('.tester .said')?.replaceChildren();
       refresh();
     });
-    input.addEventListener('change', () => { if (!checkDestination(type, input.value).ok) judge(true); });
+    input.addEventListener('change', () => {
+      const { ok, value } = checkDestination(type, input.value);
+      if (!ok) judge(true);
+      else if (type === 'webhook' && value) rememberHook(value);
+    });
     judge(true);
     return Object.assign(h('div', { class: 'f' }, h('label', { for: 'address' }, label), input, note ? h('small', {}, note) : null, why), { tell });
   }
