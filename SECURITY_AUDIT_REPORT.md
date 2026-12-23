@@ -574,7 +574,7 @@ DOC-002 and DOC-004 from the hunt became SEC-015 and SEC-016.
 **Medium** · Corrected in `2e6d827`.
 
 ### DOC-012 — No AGENTS.md, CLAUDE.md or example settings files.
-**Medium** · Corrected in `2eba4c2`, `0ebd623`.
+**Medium** · Corrected in `2eba4c2`, `0ebd623`, `4826989`.
 
 ### DOC-007 — Clear draft leaves saved links and addresses, and the page didn’t say so.
 **Low** · Corrected in `a719b0b`.
@@ -618,7 +618,25 @@ DOC-002 and DOC-004 from the hunt became SEC-015 and SEC-016.
 
 ## 10. Merge gate
 
-_Not run yet._
+**Ironclad merge gate: ✅ READY TO MERGE**
+
+Base: `main` · Commit: `4826989` · 2026-12-23T13:45Z
+
+| Check | Result | Details |
+|---|---|---|
+| Clean working tree | ✅ pass |  |
+| Up to date with origin/main | ✅ pass |  |
+| node build.mjs | ✅ pass | `node build.mjs` |
+| cd worker && npm ci --no-audit --no-fund | ✅ pass | `cd worker && npm ci --no-audit --no-fund` |
+| node --test | ✅ pass | `node --test` |
+| cd worker && npm audit --audit-level=hig | ✅ pass | `cd worker && npm audit --audit-level=high` |
+| No new skips/suppressions | ✅ pass |  |
+| No secrets in branch | ⚠️ warn | pattern check only — gitleaks not installed |
+| Dependency audit | ⚠️ warn | no audit tool available for this stack — note in PR |
+| No open critical/high findings | ✅ pass |  |
+| Docs up to date | ✅ pass | check_docs.py |
+| SEO checks | ✅ pass | check_seo.py |
+| Social preview checks | ✅ pass |  |
 
 The gate reads only the findings in this repository. SEC-017 and REL-013 are open and sit in `infrastructure_actions` in `findings.json`, because no commit can close them.
 
@@ -665,7 +683,7 @@ The gate reads only the findings in this repository. SEC-017 and REL-013 are ope
 | DOC-005 | Visit details and how long they’re kept were missing. | `ff27857` | — |  |
 | DOC-006 | Nothing said that recordings of the builder can show questions, a confirmed address and a long link. | `a719b0b` | — |  |
 | DOC-010 | Instructions for your own copy left out `SITE`, `REPO` and the analytics id. | `2e6d827` | — |  |
-| DOC-012 | No AGENTS.md, CLAUDE.md or example settings files. | `2eba4c2`, `0ebd623` | — |  |
+| DOC-012 | No AGENTS.md, CLAUDE.md or example settings files. | `2eba4c2`, `0ebd623`, `4826989` | — |  |
 | DOC-007 | Clear draft leaves saved links and addresses, and the page didn’t say so. | `a719b0b` | — |  |
 | DOC-008 | Older Discord and email links deliver differently. | `5a906e1` | — |  |
 | DOC-009 | README misdescribed what happens under `/f/`. | `5ae33be` | — |  |
