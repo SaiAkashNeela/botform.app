@@ -158,6 +158,9 @@ function structured(page) {
 
 // ── Page shell
 
+// True of every share picture, so the Worker never has to change it.
+const ALT = 'The BotForm logo beside a short chat between a friendly bot and a person';
+
 const pages = [];
 
 function render(page) {
@@ -193,6 +196,8 @@ ${page.noindex ? '' : `<meta property="og:url" content="${url}">`}
 <meta property="og:image" content="${image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${ALT}">
+<meta name="twitter:image:alt" content="${ALT}">
 <meta name="twitter:card" content="summary_large_image">
 ${structured(page)}
 ${page.tidy ? `<script src="${JS}/${page.tidy}.js"></script>\n` : ''}<script defer src="https://pilotfox.app/api/s.js" data-site="${PILOTFOX}"></script>
