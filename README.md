@@ -138,7 +138,7 @@ If Wrangler says the compatibility date is too new for it, update it or add `--c
 
 **The site first.** The Worker borrows its `/f/` and `/notice/` pages. Any static host works. On Cloudflare Pages, set the build command to `node build.mjs` and the output directory to `dist`. On another host, carry over the rules in `src/static/_headers`: `/f/` must be allowed in frames, and `/f/` and `/build/` must be allowed to reach the hosts listed there.
 
-**Then the Worker**, on Cloudflare, with the site's domain already attached. For your own copy, change the account, routes, KV ids, sender and `SITE` in [`worker/wrangler.jsonc`](worker/wrangler.jsonc), `FROM` in `worker/src/email.js`, the address in `src/js/share.js`, and the Turnstile key in `build.mjs`.
+**Then the Worker**, on Cloudflare, with the site's domain already attached. For your own copy, change the account, routes, KV ids, sender and `SITE` in [`worker/wrangler.jsonc`](worker/wrangler.jsonc), `FROM` in `worker/src/email.js`, the address in `src/js/share.js`, `SITE`, `REPO`, `PILOTFOX` and the Turnstile key in `build.mjs`, and the sitemap address in `src/static/robots.txt`. `PILOTFOX` is this site's own analytics account, so don't leave it as it is.
 
 1. Onboard the sending domain in Cloudflare Email Service and **turn off Email preview** for it. It's on by default and keeps whole messages for about seven days, which the privacy page says doesn't happen.
 2. From `worker/`, run `npm ci`, then `wrangler deploy`.
