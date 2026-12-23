@@ -198,3 +198,10 @@ test('the webhook format fills the same columns as the first one did', () => {
   assert.match(String(answers.rows[1][3]), /Vegan.*காய்/);
   assert.equal(post(body).repeat, true);
 });
+
+test('text that Sheets would turn into something else stays text', () => {
+  const { post, tabs } = run();
+  post(answer({ When: 'Dec 24', Sure: 'TRUE', Price: '$5', Day: '2027-01-15', Name: 'Priya', Guests: 2, '2027-01-15': 'x' }, { columns: [] }));
+  assert.deepEqual([...tabs[0].rows[0]].slice(1), ['When', 'Sure', 'Price', 'Day', 'Name', 'Guests', "'2027-01-15"]);
+  assert.deepEqual([...tabs[0].rows[1]].slice(1), ["'Dec 24", "'TRUE", "'$5", '2027-01-15', 'Priya', 2, 'x']);
+});

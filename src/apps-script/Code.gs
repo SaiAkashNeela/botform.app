@@ -62,7 +62,7 @@ function save(data) {
       throw new Error('This Sheet has no room for more columns');
     }
     if (header.length > known) {
-      sheet.getRange(1, known + 1, 1, header.length - known).setValues([header.slice(known).map(cell)]).setFontWeight('bold');
+      sheet.getRange(1, known + 1, 1, header.length - known).setValues([header.slice(known).map(function (name) { return cell(name, true); })]).setFontWeight('bold');
     }
     if (!known) sheet.setFrozenRows(1);
 
@@ -90,12 +90,14 @@ function answersTab() {
   return first && first.getLastRow() === 0 ? first.setName(TAB) : book.insertSheet(TAB);
 }
 
-/** Text that Sheets would run as a formula or reshape as a number is stored as plain text. */
-function cell(value) {
+/** Text that Sheets would run as a formula, or reshape into a number, a date ("Dec 24") or a TRUE, is stored as plain text. */
+function cell(value, isName) {
   if (typeof value === 'number' || typeof value === 'boolean') return value;
   var text = (Array.isArray(value) ? value.join(', ') : String(value == null ? '' : value)).slice(0, MAX_CELL);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
-  return /^[\s=+\-@'\d.,]/.test(text) ? "'" + text : text;
+  // A date is an answer worth having as a date. As a column's name it would no longer match itself.
+  if (!isName && /^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+  var risky = /^[\s=+\-@'\d.,$€£¥₹]/.test(text) || /^(true|false)$/i.test(text) || (text.length < 40 && /\d/.test(text));
+  return risky ? "'" + text : text;
 }
 
 // <notify>
