@@ -67,6 +67,7 @@ async function start() {
       return result;
     },
   };
+  stage.before(h('h1', { class: 'sr', dir: 'auto' }, form.title || form.bot.name));
   createChat(stage, form, options).restart();
   // Fetched early so a shaky connection later on can only affect the answers themselves.
   import('./send.js').catch(() => {});
