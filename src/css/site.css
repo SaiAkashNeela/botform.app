@@ -475,7 +475,8 @@ main { flex: 1; padding-block: var(--s4) var(--s8); }
   .home { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
   .home-i { grid-column: 1 / 3; }
   .idx a { min-height: 46px; }
-  .home-r { align-self: start; }
+  .home-r { display: flex; flex-direction: column; }
+  .home-r .file-b { flex: 1; }
   .facts { grid-column: 1 / 3; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--s4); }
   .facts div { display: block; }
 }

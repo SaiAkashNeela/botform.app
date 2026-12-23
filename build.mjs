@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkCrawler, parse } from './src/js/lib/robots.js';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const SRC = join(ROOT, 'src');
@@ -180,6 +181,12 @@ const macros = {
       const inner = l.startsWith('#') ? `<span class="tc">${esc(l)}</span>` : m ? `<span class="tk">${m[1]}</span><span class="${/http/.test(m[2]) ? 'tu' : 'tv'}">${esc(m[2])}</span>` : '';
       return `<div class="ln" data-n="${i + 1}"><span>${inner}</span></div>`;
     }).join('');
+  },
+  crawlersAllowed: () => {
+    const own = parse(read(SRC, 'static/robots.txt'));
+    const blocked = crawlers.filter((c) => !checkCrawler(own, c.token, '/').allowed);
+    if (blocked.length) throw new Error(`static/robots.txt blocks ${blocked.map((c) => c.token).join(', ')}`);
+    return String(crawlers.length);
   },
   crawlerCount: () => String(crawlers.length),
   crawlerRows: () => crawlers.map((c, i) => macros.crawlerRow(c, i >= 12)).join('\n'),
