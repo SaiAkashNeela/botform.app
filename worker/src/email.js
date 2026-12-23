@@ -4,7 +4,7 @@ import { answerEmail, codeEmail, MAX_ANSWERS } from './answers.js';
 import { dayOf, endOfDay, ipOf, json, no, readJSON, Refusal, slowDown } from './http.js';
 import { isConfirmed } from './links.js';
 import { KEEP, nameOf, once, readSend } from './sends.js';
-import { code, codeMatches, ownerSig, stopToken, tidyEmail, visitor } from './tokens.js';
+import { code, codeMatches, ownerId, ownerSig, stopToken, tidyEmail, visitor } from './tokens.js';
 
 const FROM = { email: 'forms@mail.botform.app', name: 'BotForm' };
 const SITEVERIFY = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
@@ -101,7 +101,7 @@ export async function confirmCode(request, env, now) {
   const right = await codeMatches(env, email, String(given ?? '').replace(/\D/g, ''), now);
   if (!right || !await meter.has('asked', now)) throw new Refusal(403, 'code', 'That code doesn’t match. Check the newest email from us.');
   // Asking for emails again is the way back from "stop all".
-  await env.STATE.delete(`stop:${sig}:all`);
+  await env.STATE.delete(`stop:${await ownerId(sig)}:all`);
   return json({ sig });
 }
 
@@ -111,14 +111,14 @@ const LONGEST_LINK = 2000;
 export async function sendAnswers(request, env, now) {
   const { form, answers, id, payload, key, trap } = await readSend(request, env, MAX_ANSWERS);
   if (form.to.type !== 'email' || !await isConfirmed(env, form.to)) throw new Refusal(403, 'sig', `This form’s email address was never verified. ${KEEP}`);
-  const { sig } = form.to;
+  const who = await ownerId(form.to.sig);
   const name = await nameOf(form);
-  const stopped = await Promise.all([env.STATE.get(`stop:${sig}:${name}`), env.STATE.get(`stop:${sig}:all`)]);
+  const stopped = await Promise.all([env.STATE.get(`stop:${who}:${name}`), env.STATE.get(`stop:${who}:all`)]);
   if (stopped.some((value) => value !== null)) throw new Refusal(410, 'stopped', `The owner has stopped emails from this form. ${KEEP}`);
   if (trap) return json({ ok: true });
 
   const link = id === undefined ? `${env.SITE}/f/#${payload}` : `${env.SITE}/f/${id}`;
-  const stop = `${env.SITE}/api/stop?${new URLSearchParams({ f: name, o: sig, t: await stopToken(env, sig, name) })}`;
+  const stop = `${env.SITE}/api/stop?${new URLSearchParams({ f: name, o: who, t: await stopToken(env, who, name) })}`;
   const write = (canReply) => ({
     to: form.to.value, from: FROM, ...answerEmail(form, answers, { link: link.length > LONGEST_LINK ? '' : link, stop, canReply }),
     headers: { 'List-Unsubscribe': `<${stop}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click', 'Auto-Submitted': 'auto-generated' },

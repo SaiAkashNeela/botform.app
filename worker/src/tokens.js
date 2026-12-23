@@ -41,8 +41,11 @@ export async function codeMatches(env, email, given, now) {
   return same(given, current) | same(given, previous) ? true : false;
 }
 
+/** Stands for an owner in stop links. With the signature itself there, anyone the email is forwarded to could send them mail. */
+export const ownerId = (sig) => sha256(`who:${sig}`);
+
 /** Only someone who received an email from a form has the token that stops it. */
-export const stopToken = async (env, sig, form) => b64url(await hmac(env.TOKEN_SECRET, `stop:${sig}:${form}`));
+export const stopToken = async (env, who, form) => b64url(await hmac(env.TOKEN_SECRET, `stop:${who}:${form}`));
 
 /** A visitor's network as an unreadable daily label, for counting. IPv6 counts by /64, which is one household. */
 export async function visitor(env, ip, day) {

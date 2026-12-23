@@ -288,6 +288,7 @@ test('answers reach the owner once, with a reply address and a way to stop', asy
   assert.match(m.text, /Name:\nAda/);
   assert.match(m.headers['List-Unsubscribe'], /^<https:\/\/botform\.app\/api\/stop\?f=[\w-]{22}&o=[\w-]{43}&t=[\w-]{43}>$/);
   assert.equal(m.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
+  assert.ok(!JSON.stringify(m).includes(await ownerSig(env, OWNER)), 'a forwarded email can’t be used to send more');
   assert.ok(m.text.includes('Stop emails from this form: https://botform.app/api/stop?'));
 });
 
@@ -481,11 +482,11 @@ test('one unusual reply address doesn’t cost the answer', async () => {
 test('a stopped form or owner gets nothing', async () => {
   const f = await mine();
   await sendIt(f);
-  const [, name, sig] = /f=([\w-]{22})&o=([\w-]{43})/.exec(mail[0].headers['List-Unsubscribe']);
-  await env.STATE.put(`stop:${sig}:${name}`, '1');
+  const [, name, who] = /f=([\w-]{22})&o=([\w-]{43})/.exec(mail[0].headers['List-Unsubscribe']);
+  await env.STATE.put(`stop:${who}:${name}`, '1');
   assert.equal((await sendIt(f)).body.error, 'stopped');
   assert.equal((await sendIt(await mine({ title: 'Another' }))).status, 200);
-  await env.STATE.put(`stop:${sig}:all`, '1');
+  await env.STATE.put(`stop:${who}:all`, '1');
   assert.equal((await sendIt(await mine({ title: 'Another' }))).body.error, 'stopped');
   await call('POST', '/api/verify', { email: OWNER, turnstile: 't' });
   await call('POST', '/api/confirm', { email: OWNER, code: await code(env, OWNER, Date.now()) });

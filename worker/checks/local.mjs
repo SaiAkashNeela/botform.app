@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { decode, encode } from '../../src/js/codec.js';
 import { isHidden, normalize } from '../../src/js/schema.js';
 import { nameOf } from '../src/sends.js';
-import { code, ownerSig, stopToken } from '../src/tokens.js';
+import { code, ownerId, ownerSig, stopToken } from '../src/tokens.js';
 
 const [BASE = 'http://127.0.0.1:8797', TOKEN_SECRET = 'local-only'] = process.argv.slice(2);
 const env = { TOKEN_SECRET };
@@ -88,7 +88,8 @@ assert.equal((await call('POST', '/api/hook', { id: hooked.id, answers, key: `${
 ok('a relayed webhook’s address isn’t in the page, and one that can’t be reached says so');
 
 const name = await nameOf(await decode(await encode(form)));
-const stop = `/api/stop?f=${name}&o=${sig}&t=${await stopToken(env, sig, name)}`;
+const who = await ownerId(sig);
+const stop = `/api/stop?f=${name}&o=${who}&t=${await stopToken(env, who, name)}`;
 const ask = await call('GET', stop);
 assert.equal(ask.status, 200);
 assert.match(ask.text, /Stop emails from this form\?/);
