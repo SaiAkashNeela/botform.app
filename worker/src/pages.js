@@ -67,7 +67,7 @@ export async function formPage(request, env, id) {
   const about = `${form.bot.name} has a few questions for you, one at a time.`;
   const html = new HTMLRewriter()
     .on('body', { element: (el) => { el.setAttribute('data-id', id); el.setAttribute('data-state', state); } })
-    .on('title', fill(`${title} | BotForm`))
+    // The page's own title stays general, because analytics records it. Previews still name the form.
     .on('meta[name="description"]', set('content', about))
     .on('meta[property="og:title"]', set('content', title))
     .on('meta[property="og:description"]', set('content', about))

@@ -37,7 +37,7 @@ const { json: link, status: made } = await call('POST', '/api/links', { payload:
 assert.equal(made, 201);
 const page = await call('GET', `/f/${link.id}`);
 assert.equal(page.status, 200);
-assert.match(page.text, /<title>Tom &amp; "Jo" &lt;b&gt;\w+&lt;\/b&gt; \| BotForm<\/title>/);
+assert.match(page.text, /<title>Form \| BotForm<\/title>/, 'analytics records titles, so they say nothing about the form');
 assert.match(page.text, /property="og:title" content="Tom &amp; &quot;Jo&quot; <b>/);
 assert.match(page.text, new RegExp(`property="og:url" content="[^"]+/f/${link.id}"`));
 assert.equal((await decode(stateIn(page.text))).qs.length, 2);

@@ -49,7 +49,6 @@ async function start() {
     lost(error.message);
     return;
   }
-  if (form.title) document.title = `${form.title} | BotForm`;
   body.dataset.color = form.bot.color;
   stage.replaceChildren();
   stage.className = '';
