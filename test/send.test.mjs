@@ -135,5 +135,6 @@ test('the policy lets pages reach exactly the places that are posted to directly
   const policies = [...headers.matchAll(/^(\/\S*)\n(?:  !.*\n)?  Content-Security-Policy: .*?connect-src ([^;]+);/gm)].map(([, path, to]) => [path, to]);
   assert.deepEqual(policies.map(([path]) => path), ['/*', '/f/*', '/build/*']);
   assert.equal(policies[0][1], "'self' https://pilotfox.app");
-  for (const [, to] of policies.slice(1)) for (const host of ['script.google.com', 'script.googleusercontent.com', 'hooks.zapier.com', 'discord.com', 'checkemail.dev']) assert.ok(to.split(' ').includes(`https://${host}`), host);
+  assert.ok(policies[1][1].includes('https://discord.com') && !policies[2][1].includes('discord'), 'only forms made long ago send there');
+  for (const [, to] of policies.slice(1)) for (const host of ['script.google.com', 'script.googleusercontent.com', 'hooks.zapier.com', 'checkemail.dev']) assert.ok(to.split(' ').includes(`https://${host}`), host);
 });
