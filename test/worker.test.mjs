@@ -434,6 +434,19 @@ test('when Cloudflare won’t send, the person is told kindly and can try again'
   assert.equal((await sendIt(f, ANSWERS, 'same-key-1')).status, 200);
 });
 
+test('a moment of sending too fast is waited out, and only that', async () => {
+  const f = await mine();
+  let calls = 0;
+  let code = 'E_RATE_LIMIT_EXCEEDED';
+  env.EMAIL.send = async (m) => { calls += 1; if (calls === 1) throw Object.assign(new Error('no'), { code }); mail.push(m); };
+  assert.equal((await sendIt(f)).status, 200);
+  assert.deepEqual([calls, mail.length], [2, 1]);
+  calls = 0;
+  code = 'E_DAILY_LIMIT_EXCEEDED';
+  assert.equal((await sendIt(f)).status, 503);
+  assert.equal(calls, 1);
+});
+
 test('one unusual reply address doesn’t cost the answer', async () => {
   env.EMAIL.send = async (m) => { if (m.replyTo) throw Object.assign(new Error('no'), { code: 'E_VALIDATION_ERROR' }); mail.push(m); };
   assert.equal((await sendIt(await mine())).status, 200);

@@ -22,6 +22,18 @@ const REASONS = {
   E_CONTENT_TOO_LARGE: [413, 'size', `That’s more than one email can hold. ${KEEP}`],
 };
 
+/** Sends one email. Being too fast is the one refusal that passes by itself, so only that one is tried again. */
+async function mail(env, message) {
+  for (let tries = 0; ; tries += 1) {
+    try {
+      return await env.EMAIL.send(message);
+    } catch (error) {
+      if (error.code !== 'E_RATE_LIMIT_EXCEEDED' || tries === 2) throw error;
+      await new Promise((done) => { setTimeout(done, (tries + 1) * 600 * (1 + Math.random())); });
+    }
+  }
+}
+
 function addressOf(raw) {
   const email = tidyEmail(raw);
   if (typeof raw !== 'string' || !isEmail(email)) throw new Refusal(400, 'address', 'That doesn’t look like a complete email address.');
@@ -61,7 +73,7 @@ export async function sendCode(request, env, now, { checkMailbox }) {
   if (!welcome) throw new Refusal(429, 'fast', 'That address has had enough codes for today. Use the last one we sent, or try again tomorrow.');
 
   try {
-    await env.EMAIL.send({ to: email, from: FROM, ...codeEmail(await code(env, email, now)), headers: { 'Auto-Submitted': 'auto-generated' } });
+    await mail(env, { to: email, from: FROM, ...codeEmail(await code(env, email, now)), headers: { 'Auto-Submitted': 'auto-generated' } });
   } catch (error) {
     console.log('code email failed', error.code ?? error.name);
     const unreachable = REASONS[error.code] === UNREACHABLE || error.code === 'E_VALIDATION_ERROR';
@@ -108,10 +120,10 @@ export async function sendAnswers(request, env, now) {
   };
   return once(env, form, key, now, async () => {
     try {
-      await env.EMAIL.send(replyTo ? { ...message, replyTo } : message).catch((error) => {
+      await mail(env, replyTo ? { ...message, replyTo } : message).catch((error) => {
         // Someone's unusual address shouldn't cost the owner the whole answer.
         if (!replyTo || error.code !== 'E_VALIDATION_ERROR') throw error;
-        return env.EMAIL.send(message);
+        return mail(env, message);
       });
       return json({ ok: true });
     } catch (error) {
