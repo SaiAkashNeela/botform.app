@@ -546,10 +546,17 @@ function load(next) {
 /** Swaps the draft for a template or a link, and offers the old one back when it held real work. */
 function swap(next, name, note = '') {
   const before = { form, extras };
+  if (saving) save();
   const worked = JSON.stringify(normalize(form)) !== JSON.stringify(normalize(starter())) && JSON.stringify(normalize(form)) !== JSON.stringify(normalize(next));
   extras = { notify: false, kept: { [next.to.type]: next.to.value } };
   load(next);
-  save();
+  if (worked) {
+    // Opening a link mustn't be able to destroy a draft, so the old one stays saved until something is changed here.
+    clearTimeout(saving);
+    saving = 0;
+    keep = false;
+    $('#saved').textContent = 'Not saved until you change it';
+  } else save();
   if (tab !== 'questions' && wide.matches) show('questions');
   if (worked) {
     toast(`${name} opened in place of your draft.${note && ` ${note}`}`, 'Bring it back', () => {
