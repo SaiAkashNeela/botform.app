@@ -9,8 +9,11 @@ export function buildScript(template, { title = '', notify = false } = {}) {
   const code = notify
     ? template.replace(/^[ \t]*\/\/ <\/?notify>\n/gm, '')
     : template.replace(/^[ \t]*\/\/ <notify>\n[\s\S]*?^[ \t]*\/\/ <\/notify>\n\n?/gm, '');
-  return code
+  const slots = {
     // A title containing */ would end the comment early.
-    .replace('__FORM__', () => name.replace(/\*\//g, '* /').replace(/@/g, '(at)'))
-    .replace('__TITLE__', () => JSON.stringify(name));
+    FORM: () => name.replace(/\*\//g, '* /').replace(/@/g, '(at)'),
+    TITLE: () => JSON.stringify(name),
+  };
+  // In one pass: a title that spells out a slot's name must not be filled in again.
+  return code.replace(/__(FORM|TITLE)__/g, (_, slot) => slots[slot]());
 }

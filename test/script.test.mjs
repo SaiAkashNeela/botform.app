@@ -171,7 +171,7 @@ test('a failed email never loses the answer', () => {
 });
 
 test('form titles can’t break out of the script', () => {
-  for (const title of ['*/ evil(); /*', '"); evil(); ("', '$& $1 \\', '</script>\n@OnlyCurrentDoc', 'मेरा फ़ॉर्म']) {
+  for (const title of ['*/ evil(); /*', '__TITLE__*/ evil(); /*', '__FORM__*/ evil(); /*', '"); evil(); ("', '$& $1 \\', '</script>\n@OnlyCurrentDoc', 'मेरा फ़ॉर्म']) {
     const { get, post, log } = run({ title, notify: true }, undefined, { evil: () => assert.fail('ran code from a title') });
     assert.deepEqual(get(), { ok: true, botform: 1 });
     post(answer({ Name: 'x' }));

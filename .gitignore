@@ -3,3 +3,7 @@ node_modules/
 .DS_Store
 .wrangler/
 .dev.vars
+
+# Ironclad: the report and findings are kept, raw output is not.
+.security-audit/gate-logs/
+.security-audit/scanner-output/
