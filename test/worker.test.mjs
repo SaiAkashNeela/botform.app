@@ -31,13 +31,15 @@ function kv() {
 }
 
 function storage() {
-  const db = new DatabaseSync(':memory:');
+  let db = new DatabaseSync(':memory:');
   let alarm = null;
   return {
     sql: { exec: (query, ...values) => { const rows = db.prepare(query).all(...values); return { toArray: () => rows }; } },
     transactionSync: (work) => { db.exec('SAVEPOINT s'); try { const out = work(); db.exec('RELEASE s'); return out; } catch (e) { db.exec('ROLLBACK TO s'); throw e; } },
     getAlarm: async () => alarm,
     setAlarm: async (at) => { alarm = at; },
+    deleteAll: async () => { alarm = null; db = new DatabaseSync(':memory:'); },
+    tables: () => db.prepare('SELECT name FROM sqlite_master').all().filter(({ name }) => !name.startsWith('sqlite_')).length,
   };
 }
 
@@ -506,8 +508,14 @@ test('the tally forgets on time, and a stuck send can be tried again', async () 
   assert.equal(tally.begin('a', 200_000), 'repeat');
   await new Promise(setImmediate);
   assert.notEqual(await kept.getAlarm(), null);
+  tally.take([{ ...row, until: 1e13 }], 200_000);
+  await tally.sweep(1e12);
+  assert.equal(kept.tables(), 2, 'something is left, so it stays');
+  assert.notEqual(await kept.getAlarm(), null);
   await tally.sweep(1e13);
-  assert.equal(tally.begin('a', 1e13), '', 'swept away');
+  assert.equal(kept.tables(), 0, 'nothing is left, so nothing is kept');
+  assert.equal(await kept.getAlarm(), null);
+  assert.equal(tally.begin('a', 1e13), '', 'and it starts afresh');
 });
 
 // ── The browser's half

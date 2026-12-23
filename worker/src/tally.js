@@ -9,12 +9,18 @@ export class Tally {
   constructor(storage) {
     this.storage = storage;
     this.sql = (query, ...values) => storage.sql.exec(query, ...values).toArray();
+  }
+
+  ready() {
+    if (this.made) return;
     this.sql('CREATE TABLE IF NOT EXISTS counts (label TEXT PRIMARY KEY, n INTEGER NOT NULL, until INTEGER NOT NULL)');
     this.sql('CREATE TABLE IF NOT EXISTS sends (id TEXT PRIMARY KEY, state TEXT NOT NULL, at INTEGER NOT NULL)');
+    this.made = true;
   }
 
   /** Adds one to every row, or to none of them if any is already full. Says whether there was room. */
   take(rows, now) {
+    this.ready();
     return this.storage.transactionSync(() => {
       const held = rows.map(({ label }) => this.sql('SELECT n FROM counts WHERE label = ? AND until > ?', label, now)[0]?.n ?? 0);
       if (rows.some(({ limit }, i) => held[i] >= limit)) return false;
@@ -26,6 +32,7 @@ export class Tally {
 
   /** '' to go ahead, 'repeat' when it already went out, 'busy' while another try is under way. */
   begin(id, now) {
+    this.ready();
     const [known] = this.sql('SELECT state, at FROM sends WHERE id = ?', id);
     if (known?.state === 'sent') return 'repeat';
     if (known && now - known.at < STUCK) return 'busy';
@@ -35,6 +42,7 @@ export class Tally {
   }
 
   finish(id, sent) {
+    this.ready();
     if (sent) this.sql("UPDATE sends SET state = 'sent' WHERE id = ?", id);
     else this.sql('DELETE FROM sends WHERE id = ?', id);
   }
@@ -46,12 +54,19 @@ export class Tally {
     if (await this.storage.getAlarm() === null) await this.storage.setAlarm(now + DAY);
   }
 
-  /** Forgets everything that no longer matters. Runs again a day later for as long as there's something left. */
+  /** Forgets everything that no longer matters, and with nothing left, the whole object. Otherwise runs again a day later. */
   async sweep(now) {
+    this.ready();
     this.sql('DELETE FROM counts WHERE until <= ?', now);
     this.sql('DELETE FROM sends WHERE at <= ?', now - DAY);
     this.waking = false;
     const [{ n }] = this.sql('SELECT (SELECT COUNT(*) FROM counts) + (SELECT COUNT(*) FROM sends) AS n');
-    if (n) await this.wake(now);
+    if (n) {
+      await this.wake(now);
+      return;
+    }
+    // Empty tables aren't enough: an object that still has them is kept, and paid for, for good.
+    this.made = false;
+    await this.storage.deleteAll();
   }
 }
