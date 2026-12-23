@@ -95,11 +95,11 @@ Everything is static except [`worker/`](worker), one Cloudflare Worker on two ro
 
 | Address | What it does |
 | --- | --- |
-| `GET /f/<id>` | The `/f/` page with the form inside and its name in the title and link preview. Anything else under `/f/` passes through to the static site. |
+| `GET /f/<id>` | The `/f/` page with the form inside and its name in the link preview. The page's own title stays general, because PilotFox records titles. An id that doesn't exist, or a single name that isn't 7 letters or digits, gets a 404 page. `/f/` itself and deeper paths pass through to the static site. |
 | `POST /api/links` | Checks a form (16 KB at most), stores it, returns `{ id, deleteKey }`. Only a hash of the key is stored. |
 | `DELETE /api/links/<id>` | Deletes it, given `{ deleteKey }`. |
 | `POST /api/verify` | Checks Turnstile and the address, then emails a six-digit code. |
-| `POST /api/confirm` | Trades the code for a signature of the address, which is saved in the form. |
+| `POST /api/confirm` | Trades a code that was asked for in the last half hour for a signature of the address, which is saved in the form. |
 | `POST /api/send` | Checks the signature, the stop list and every answer, then sends the owner one email. |
 | `POST /api/hook` | Checks every answer, then posts the JSON above to the form's webhook. Https only, also after a redirect, with 5 seconds and 64 KB at most. |
 | `/api/stop` | A page that asks, and a POST that stops. Opening the link changes nothing, because mail scanners open every link. Mail apps' own unsubscribe buttons use the POST. |
