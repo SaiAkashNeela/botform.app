@@ -406,7 +406,12 @@ main { flex: 1; padding-block: var(--s4) var(--s8); }
 .pane .pager { padding: 6px var(--s3); border-top: 1px solid var(--rule); }
 .tester .issues { border-top: 0; margin-bottom: var(--s2); }
 @media (max-width: 45.99rem) { .tester .ed { height: 12.5rem; } }
-@media (min-width: 62rem) { .tester .ed { height: 24.6rem; } }
+/* Side by side: the editor grows until it ends level with the results */
+@media (min-width: 46rem) {
+  .tester { display: flex; flex-direction: column; }
+  .tester .edbox { flex: 1; display: flex; padding-bottom: 0; }
+  .tester .ed { flex: 1; height: auto; min-height: 19rem; }
+}
 
 /* ── Crawler directory ────────────────────────────────────────── */
 .dir-h { margin-bottom: var(--s3); }
@@ -508,10 +513,7 @@ main { flex: 1; padding-block: var(--s4) var(--s8); }
 .q ul { padding-inline-start: 1.1em; }
 .src { margin-top: var(--s3); font-size: var(--t-xs); color: var(--muted); }
 @media (hover: hover) and (pointer: fine) { .q summary:hover { color: var(--accent-deep); } }
-@media (min-width: 62rem) {
-  .qs { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s8); align-items: start; border-top: 0; }
-  .qs .col { border-top: 1px solid var(--ink); }
-}
+@media (min-width: 62rem) { .qs { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s8); align-items: start; } }
 
 /* ── Footer ───────────────────────────────────────────────────── */
 .foot { border-top: 1px solid var(--rule); background: var(--sheet); font-size: var(--t-xs); color: var(--muted); }
