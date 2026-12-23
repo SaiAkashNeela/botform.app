@@ -116,9 +116,11 @@ export async function decode(state) {
   if (text.includes('%')) {
     try { text = decodeURIComponent(text); } catch { /* keep as is; the check below will speak up */ }
   }
-  text = text.replace(/=+$/, '');
   if (!text) throw new Error('There’s no form in this link.');
-  if (text.length > MAX_STATE || !/^[01][\w-]+$/.test(text)) throw new Error('This link is damaged.');
+  // Length first. Trimming the padding with a regex of its own takes seconds on a long run of "=".
+  if (text.length > MAX_STATE) throw new Error('This link is damaged.');
+  text = /^([01][\w-]+)=*$/.exec(text)?.[1];
+  if (!text) throw new Error('This link is damaged.');
   let json;
   try {
     const bytes = fromBase64url(text.slice(1));

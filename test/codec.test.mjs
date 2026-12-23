@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { test } from 'node:test';
 import { deflateRawSync } from 'node:zlib';
-import { decode, encode, stateFrom } from '../src/js/codec.js';
+import { decode, encode, pack, stateFrom } from '../src/js/codec.js';
 import { inflateRaw } from '../src/js/inflate.js';
 import { checkDestination, normalize, problems, suggestKey, webUrl } from '../src/js/schema.js';
 
@@ -71,6 +71,23 @@ test('damaged links fail with a readable message', async () => {
     await assert.rejects(decode(broken), (error) => /link|form/i.test(error.message) && error.message.length < 80, `should refuse ${broken.slice(0, 20)}`);
   }
   await assert.rejects(decode(`1${deflateRawSync(Buffer.alloc(2_000_000)).toString('base64url')}`), /damaged/, 'no decompression bombs');
+});
+
+test('no short text can keep the decoder busy', async () => {
+  const n = 50_000;
+  const hostile = (dest, value) => {
+    const row = pack(full);
+    row[8] = dest;
+    row[9] = value;
+    return `1${deflateRawSync(JSON.stringify(row)).toString('base64url')}`;
+  };
+  const inputs = [`0${'='.repeat(n)}x`, hostile(1, `${'/'.repeat(n)}x`), hostile(4, `https://${'?'.repeat(n)}\nx`), hostile(2, `${'?'.repeat(n)}\nx`)];
+  for (const [i, text] of inputs.entries()) {
+    const from = performance.now();
+    await decode(text).catch(() => {});
+    assert.ok(performance.now() - from < 200, `input ${i} took ${Math.round(performance.now() - from)} ms`);
+  }
+  assert.deepEqual(await decode(`${await encode(full)}==`), full, 'padding is still fine');
 });
 
 test('copes with wrapped and percent-encoded links', async () => {

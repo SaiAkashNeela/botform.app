@@ -150,6 +150,8 @@ export function checkDestination(type, raw) {
   const value = String(raw ?? '').trim();
   if (type === 'none') return { ok: true, value: '' };
   if (!value) return { ok: false, why: '' };
+  // The patterns below take seconds on a very long run of "/" or "?", so nothing long may reach them.
+  if (value.length > 2 * LIMITS.hook) return { ok: false, why: 'That’s too long to be an address.' };
   if (type === 'sheet') {
     const bare = value.replace(/[?#].*$/, '').replace(/\/+$/, '');
     if (SCRIPT_URL.test(bare)) return { ok: true, value: bare };
