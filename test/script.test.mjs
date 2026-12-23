@@ -136,8 +136,12 @@ test('spam, junk and oversized posts add no rows and still get a readable reply'
   assert.equal(post('x'.repeat(200001)).ok, false);
   assert.equal(JSON.parse(doPost(undefined).text).ok, false);
   assert.equal(tabs[0].rows.length, 0);
-  post(answer(Object.fromEntries(Array.from({ length: 300 }, (_, i) => [`k${i}`, 'v'])), { columns: [] }));
+  assert.equal(post(answer({ Name: 'x' }, { columns: Array.from({ length: 300 }, (_, i) => `k${i}`) })).ok, false);
+  assert.equal(tabs[0].rows.length, 0, 'nothing is written when an answer has no column to go in');
+  assert.equal(post(answer({ k1: 'x', __proto__x: 'y' }, { columns: Array.from({ length: 98 }, (_, i) => `k${i}`) })).ok, true);
   assert.equal(tabs[0].rows[0].length, 100, 'columns are capped');
+  assert.deepEqual(post(answer({ Another: 'x' }, { id: 'more' })), { ok: false, error: 'This Sheet has no room for more columns' });
+  assert.equal(tabs[0].rows.length, 2);
 });
 
 test('the lock is released when saving fails', () => {

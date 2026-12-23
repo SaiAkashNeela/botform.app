@@ -57,15 +57,19 @@ function save(data) {
       name = String(name == null ? '' : name).slice(0, 80);
       if (name && header.indexOf(name) === -1 && header.length < MAX_COLUMNS) header.push(name);
     });
+    // Better to refuse, so the person can copy their answers, than to save a row with some of them missing.
+    if (Object.keys(data.answers).some(function (name) { return name && header.indexOf(name.slice(0, 80)) === -1; })) {
+      throw new Error('This Sheet has no room for more columns');
+    }
     if (header.length > known) {
       sheet.getRange(1, known + 1, 1, header.length - known).setValues([header.slice(known).map(cell)]).setFontWeight('bold');
     }
     if (!known) sheet.setFrozenRows(1);
 
-    var answers = {};
+    var answers = Object.create(null);
     Object.keys(data.answers).forEach(function (name) { answers[String(name).slice(0, 80)] = data.answers[name]; });
     var row = header.map(function (name) {
-      if (Object.prototype.hasOwnProperty.call(answers, name)) return cell(answers[name]);
+      if (name in answers) return cell(answers[name]);
       return name === 'Received' ? new Date() : '';
     });
     sheet.getRange(sheet.getLastRow() + 1, 1, 1, row.length).setValues([row]);
