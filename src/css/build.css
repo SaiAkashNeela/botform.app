@@ -114,7 +114,7 @@ select.in-field { padding-inline-end: 30px; appearance: none; text-overflow: ell
 .places { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
 .place { position: relative; display: flex; padding: 11px 14px 12px 44px; border-radius: var(--r2); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
 .place input { position: absolute; inset: 14px auto auto 14px; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
-.place span { display: grid; }
+.place span { display: grid; align-content: start; }
 .place b { font-weight: 600; line-height: 1.45; }
 .place small { color: var(--ink-2); font-size: .9063rem; line-height: 1.4; }
 .place:has(:checked) { box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-soft); }
@@ -190,15 +190,14 @@ select.in-field { padding-inline-end: 30px; appearance: none; text-overflow: ell
   .ways { grid-template-columns: 220px minmax(0, 1fr); }
 }
 @media (max-width: 1023px) { .stagebar { font-size: 0; } .stagebar small { margin: 0; } .stagebar .plain { font-size: 1rem; } }
-@media (min-width: 700px) and (max-width: 1023px) {
-  .side, .bench + .desk #preview { width: min(100%, 720px); margin-inline: auto; }
-}
 @media (min-width: 1024px) {
   .bench #toshare { display: inline-flex; }
-  .bench .in { gap: var(--s3); }
+  .bench { display: contents; }
+  .bench .in, .tabs { width: auto; margin: 0; background: var(--bg); }
+  .bench .in { position: sticky; inset-block-start: 0; z-index: 5; gap: var(--s3); padding-inline: max(32px, 50% - 620px); }
   .bench .name { flex: 0 1 460px; margin-inline-end: auto; }
   .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s10); align-items: start; padding-block-start: 0; }
-  .tabs { display: flex; gap: var(--s6); border: 0; }
+  .tabs { position: sticky; inset-block-start: 60px; z-index: 3; display: flex; gap: var(--s6); margin-inline-start: max(32px, 50% - 620px); border: 0; }
   .tabs button { min-height: 44px; }
   #t-preview { display: none; }
   .side { padding-block-start: var(--s3); }

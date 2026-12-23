@@ -70,3 +70,15 @@ details > :not(summary) { padding-block-end: var(--s4); max-width: 66ch; color: 
 .cmp thead th { border: 0; color: var(--ink); font-weight: 620; }
 .cmp tr > :nth-child(2) { font-weight: 570; color: var(--ink); }
 .cmp tr > :first-child { width: 30%; }
+
+.doc .nums { display: grid; gap: var(--s5); counter-reset: n; }
+.doc .nums > li { position: relative; padding-inline-start: 46px; counter-increment: n; }
+.doc .nums > li::before { content: counter(n); position: absolute; inset: 0 auto auto 0; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 620; font-size: .9375rem; }
+.doc .nums h3 { margin: 0 0 var(--s1); line-height: 30px; }
+.doc .nums ul { margin-block: var(--s2); }
+.doc ol:not([class]) { display: grid; gap: var(--s2); padding-inline-start: 1.35em; list-style: decimal; }
+.doc strong { font-weight: 620; }
+.intro { padding-block-end: var(--s6); }
+.gone { display: grid; justify-items: start; gap: var(--s4); padding-block: var(--s12) var(--s6); }
+.gone .fc svg { width: 112px; height: 112px; }
+.gone h1 { font-size: clamp(1.875rem, 1.5rem + 1.8vw, 2.625rem); }

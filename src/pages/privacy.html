@@ -1,0 +1,36 @@
+<!--
+path: /privacy/
+title: Privacy: where your answers go | BotForm
+desc: BotForm has no accounts, no cookies and no server that receives answers. What the site stores, what it counts, and what form owners can see.
+crumb: Privacy
+-->
+<article class="doc">
+<h1>There’s no BotForm server for your answers to sit on</h1>
+<p class="lede">BotForm is a set of static pages. Forms live in their links, and answers travel from the browser to the person who made the form.</p>
+
+<h2>If you’re filling in a form</h2>
+<ul>
+<li>Your answers stay in the page until you press Send. Close it before then and they’re gone.</li>
+<li>When you send, your browser delivers them straight to the form’s owner: their Google Sheet, their Discord channel, or an email you send yourself. Google, Discord or your email provider then handle them under their own terms.</li>
+<li>BotForm doesn’t receive a copy, and can’t look one up or delete one for you. Ask the person who sent you the form.</li>
+<li>BotForm doesn’t check who makes a form. Don’t type passwords or card numbers into one.</li>
+</ul>
+
+<h2>If you’re making a form</h2>
+<ul>
+<li>Your draft is kept in this browser’s local storage so you don’t lose it. <strong>Clear draft</strong> in the builder removes it.</li>
+<li>The finished form is packed into the link, after the <code>#</code>. Browsers don’t send that part to websites, so opening a form doesn’t tell us what’s in it.</li>
+<li>Anyone with the link can read what’s in it, including your script address, webhook URL or email address. Don’t put secrets in a form.</li>
+<li>You decide what to ask, and you’re responsible for the answers you collect. Tell people what they’re for.</li>
+</ul>
+
+<h2>What the site counts</h2>
+<p>We use <a href="https://pilotfox.app">PilotFox</a>, a cookieless analytics tool, to see which pages are visited. It records page views, errors and page speed measurements. Capture of clicks, outbound links, forms, typing and copying is off, and so is session replay. Tracking of the part after <code>#</code> is off too, so the contents of a form are never sent.</p>
+
+<h2>What isn’t here</h2>
+<p>No cookies, no adverts, no accounts, no fonts or scripts from other companies apart from PilotFox. The site is hosted on Cloudflare, which handles the usual technical details of each request, such as IP address, to deliver the pages.</p>
+
+<h2>Check for yourself</h2>
+<p>The whole site is <a href="{{repo}}">open source</a>. Privacy questions can go in the repository’s issues, which are public, so leave out anything personal.</p>
+<p class="note">Last updated 23 December 2026.</p>
+</article>

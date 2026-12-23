@@ -72,6 +72,7 @@ async function start() {
 
 // Leaving halfway loses the answers, because they are not stored anywhere.
 window.addEventListener('beforeunload', (e) => { if (unsent && !framed) e.preventDefault(); });
+if (framed) window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented) window.parent.postMessage({ botform: 'close' }, '*'); });
 window.addEventListener('hashchange', () => { location.reload(); });
 main.hidden = false;
 start();

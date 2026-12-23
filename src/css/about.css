@@ -1,0 +1,10 @@
+.cast { display: grid; grid-template-columns: repeat(5, minmax(0, 72px)); justify-content: space-between; gap: var(--s4); margin-block-start: var(--s8); }
+.cast .fc svg { width: 100%; height: auto; }
+.cast :nth-child(2) { --bot: oklch(0.52 0.16 255); --bot-deep: oklch(0.4 0.14 255); }
+.cast :nth-child(3), .cast :nth-child(5) { --bot: oklch(0.51 0.1 130); --bot-deep: oklch(0.4 0.09 130); }
+.cast :nth-child(4) { --bot: oklch(0.4 0.02 240); --bot-deep: oklch(0.27 0.02 240); }
+.cast :nth-child(6), .cast :nth-child(7) { --bot: oklch(0.55 0.13 45); --bot-deep: oklch(0.44 0.12 45); }
+.cast :nth-child(8) { --bot: oklch(0.54 0.11 75); --bot-deep: oklch(0.43 0.1 72); }
+.cast :nth-child(9) { --bot: oklch(0.56 0.17 10); --bot-deep: oklch(0.44 0.15 10); }
+.cast :nth-child(10) { --bot: oklch(0.52 0.1 215); --bot-deep: oklch(0.41 0.09 215); }
+@media (min-width: 700px) { .cast { grid-template-columns: repeat(10, minmax(0, 56px)); } }

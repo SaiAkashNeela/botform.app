@@ -90,7 +90,7 @@ export function createShare(root, { get, setTo, setNotify, goTo }) {
       }
       fillIn();
       return [
-        h('p', {}, 'About three minutes, once per form. The script runs in your Google account, so answers go from the person’s browser to your Sheet and nowhere else.'),
+        h('p', {}, 'You do this once per form. The script runs in your Google account, so answers go from the person’s browser to your Sheet and nowhere else.'),
         h('ol', { class: 'steps' },
           h('li', {}, h('b', {}, 'Copy your script'),
             h('label', { class: 'tick' }, mail, h('span', {}, 'Email me about each new answer')),
@@ -109,7 +109,7 @@ export function createShare(root, { get, setTo, setNotify, goTo }) {
     },
     discord: () => [
       h('p', { class: 'warn' }, h('b', {}, 'Use a channel made for this form. '), 'The webhook URL is inside your form link. Anyone who digs it out can post to the channel, or rename or delete the webhook.'),
-      h('p', {}, 'In Discord, open the channel’s settings, then Integrations › Webhooks. Make a webhook and copy its URL.'),
+      h('p', {}, 'In Discord, open Server Settings, then Integrations. Create a webhook, choose that channel, and copy the webhook’s URL.'),
       address('discord', 'Webhook URL', { inputmode: 'url', placeholder: 'https://discord.com/api/webhooks/…' }),
       tester('It arrived. Look for the made-up answers in your channel.', 'It was sent, but Discord didn’t confirm it. Look in your channel.'),
     ],
