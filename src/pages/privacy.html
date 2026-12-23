@@ -23,7 +23,7 @@ crumb: Privacy
 <h2>What PilotFox records</h2>
 <p>We use <a href="https://pilotfox.app">PilotFox</a>, a cookieless analytics tool, on every page, forms included. It records:</p>
 <ul>
-<li>The pages you open, including the part of the address after <code>#</code>. A long form link keeps the whole form there, so PilotFox receives it too.</li>
+<li>The pages you open, but not the part of the address after <code>#</code>. That’s where a long form link keeps the form.</li>
 <li>Clicks, links to other sites, copying, and how forms and boxes are used.</li>
 <li>Errors and page speed.</li>
 <li><strong>Session replays:</strong> a recording of the page as you use it. What you type into boxes is masked. Text shown on the page isn’t, and in a chat that includes your answers once they appear as bubbles.</li>
@@ -34,7 +34,7 @@ crumb: Privacy
 <ul>
 <li>Your draft is kept in this browser’s local storage so you don’t lose it. <strong>Clear draft</strong> in the builder removes it.</li>
 <li><strong>Short link:</strong> pressing <strong>Get link</strong> stores the form with Cloudflare: its questions, its bot, and where answers go, including your email or webhook address. It stays until you press <strong>Delete short link</strong> in the same browser. The link can take a minute or so to stop working everywhere.</li>
-<li><strong>Long link:</strong> the whole form is packed into the link, after the <code>#</code>, and isn’t saved as a short link. PilotFox receives it as part of the page address. If answers go by email or through our Worker, the form passes through there with each set of answers.</li>
+<li><strong>Long link:</strong> the whole form is packed into the link, after the <code>#</code>, and isn’t saved as a short link. PilotFox doesn’t receive that part of the address when someone opens the link, but a recording shows the questions on the screen. If answers go by email or through our Worker, the form passes through there with each set of answers.</li>
 <li>Anyone with either link can open the form. A short link hides your email address, and hides webhook addresses that our Worker delivers to. Google Sheet and Zapier addresses can be found by someone who digs into the page. A long link shows everything in it. Don’t put secrets in a form.</li>
 <li>You decide what to ask, and you’re responsible for the answers you collect. Tell people what they’re for.</li>
 </ul>

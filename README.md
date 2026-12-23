@@ -24,13 +24,13 @@ A free form builder where the form is a short chat with a friendly bot, and the 
 ## Privacy
 
 - **Short links** (`/f/abc1234`) store the form, not the answers, in Cloudflare KV until its maker deletes the link.
-- **Long links** (`/f/#…`) hold the whole form after the `#`, and aren't saved as a short link. PilotFox receives them, because it records the full page address.
+- **Long links** (`/f/#…`) hold the whole form after the `#`, and aren't saved as a short link. PilotFox drops the part after `#` from page addresses.
 - **Google Sheet and Zapier answers** go from the respondent's browser to the form's owner.
 - **Emailed answers, and other webhooks,** pass through the Worker in [`worker/`](worker), which doesn't store or log them. For email, Cloudflare keeps a delivery log (from, to, subject, status) for 31 days.
 - A short link hides the owner's email address, and webhook addresses the Worker delivers to. Google Sheet and Zapier addresses can be found in the page. A long link shows everything in it.
 - **Email addresses** typed by the owner or a respondent are checked with [checkemail.dev](https://checkemail.dev), which doesn't store or log them.
 - Drafts stay in the builder's local storage until you press **Clear draft**.
-- BotForm sets no cookies. [PilotFox](https://pilotfox.app) runs on every page, forms included, with everything on: pages with the part after `#`, clicks, outbound links, copying, form use, errors, page speed and session replays. Typed input is masked in replays, but text on the screen isn't, and that includes answers once they show as chat bubbles. It respects Global Privacy Control.
+- BotForm sets no cookies. [PilotFox](https://pilotfox.app) runs on every page, forms included, with everything on: pages (without the part after `#`), clicks, outbound links, copying, form use, errors, page speed and session replays. Typed input is masked in replays, but text on the screen isn't, and that includes answers once they show as chat bubbles. It respects Global Privacy Control.
 - The content security policy in [`src/static/_headers`](src/static/_headers) lists every host a page may contact.
 
 The [privacy page](https://botform.app/privacy/) has the details.
