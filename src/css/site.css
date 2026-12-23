@@ -124,7 +124,8 @@ svg { display: block; }
 .menu nav a:nth-last-child(-n + 2) { border-bottom: 0; }
 .menu a[aria-current] { color: var(--accent-deep); background: var(--accent-wash); }
 
-@media (min-width: 46rem) {
+/* Eight names fit on one line from here up; narrower screens get the menu */
+@media (min-width: 62rem) {
   .menu { display: none; }
   .top .wrap { flex-direction: column; }
   .brand { min-height: 44px; }
