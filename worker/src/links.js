@@ -29,7 +29,9 @@ export async function createLink(request, env, now) {
   let id = '';
   for (let tries = 0; !id && tries < 5; tries += 1) {
     const candidate = randomId();
-    if (await env.LINKS.get(candidate) === null) id = candidate;
+    // Asked with list, because KV remembers a "not there" from get for a minute, and the new link would be a 404 meanwhile.
+    const { keys } = await env.LINKS.list({ prefix: candidate, limit: 1 });
+    if (!keys.length) id = candidate;
   }
   if (!id) throw new Error('No free id');
   const deleteKey = randomKey();

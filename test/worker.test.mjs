@@ -27,6 +27,7 @@ function kv() {
     getWithMetadata: async (k) => ({ value: kept.get(k)?.value ?? null, metadata: kept.get(k)?.metadata ?? null }),
     put: async (k, value, { metadata } = {}) => { kept.set(k, { value, metadata }); },
     delete: async (k) => { kept.delete(k); },
+    list: async ({ prefix, limit }) => ({ keys: [...kept.keys()].filter((k) => k.startsWith(prefix)).slice(0, limit).map((name) => ({ name })) }),
   };
 }
 
@@ -113,8 +114,9 @@ test('a short link stores the form exactly as the site’s own codec writes it',
 test('a taken id is never overwritten', async () => {
   const put = env.LINKS.put;
   let seen = 0;
-  const get = env.LINKS.get;
-  env.LINKS.get = async (k) => { seen += 1; return seen < 3 ? 'taken' : get(k); };
+  const { list } = env.LINKS;
+  env.LINKS.list = async (o) => { seen += 1; return seen < 3 ? { keys: [{ name: o.prefix }] } : list(o); };
+  env.LINKS.get = async () => assert.fail('KV would remember that the id isn’t there');
   env.LINKS.put = async (k, ...rest) => { assert.equal(seen, 3); return put(k, ...rest); };
   assert.equal((await call('POST', '/api/links', { payload: await encode(form()) })).status, 201);
 });
