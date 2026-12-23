@@ -55,6 +55,9 @@ export function download(name, text, type = 'text/plain') {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
+/** Publish the height of a bar stuck to the bottom, so whatever gets focus scrolls clear of it. */
+export const reserve = (bar) => new ResizeObserver(() => document.documentElement.style.setProperty('--dock', `${bar.offsetHeight}px`)).observe(bar);
+
 // ── File panel ──────────────────────────────────────────────────
 
 const RANK = { info: 1, hit: 1, warn: 2, error: 3 };
@@ -83,6 +86,7 @@ export function filePanel(root, { tint, ghost = '', type } = {}) {
   const [name, verdict, sizeEl, body, list, copyBtn, dlBtn, expand] = ['name', 'verdict', 'size', 'body', 'issues', 'copy', 'dl', 'expand'].map(at);
   let current = { name: name.textContent, text: '', type };
   let shown = null;
+  reserve(root);
   /** Bring the first line that changed into view: the phone dock only has room for three. */
   const follow = (lines) => {
     if (shown) {
@@ -247,7 +251,9 @@ export function repeat(box, items, { row, blank, addLabel, itemLabel, change, ma
       change();
     } }, addLabel);
     box.replaceChildren(...rows, add);
-    if (focus !== undefined) rows[focus]?.querySelector('input, select, textarea')?.focus();
+    if (focus === undefined) return;
+    add.scrollIntoView({ block: 'nearest' }); // the button first: if both do not fit, the field wins
+    rows[focus]?.querySelector('input, select, textarea')?.focus();
   };
   paint();
 }

@@ -78,7 +78,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-block: 16px; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-block: 16px calc(var(--dock, 0px) + 16px); }
 body {
   margin: 0;
   min-height: 100dvh;
@@ -260,7 +260,8 @@ main { flex: 1; padding-block: var(--s4) var(--s8); }
 .file .seg span { min-height: 28px; padding-inline: 9px; font-size: var(--t-xs); }
 @media (pointer: coarse) { .file-h .btn, .file .seg span { min-height: 44px; } }
 
-/* Phone: the panel becomes a dock at the bottom of the screen */
+/* Phone: the panel becomes a dock at the bottom of the screen. ui.js keeps --dock at its height. */
+@media (min-width: 46rem) { html:has(.file.dock) { scroll-padding-bottom: 16px; } }
 @media (max-width: 45.99rem) {
   .file.dock { position: sticky; bottom: 0; z-index: var(--z-dock); margin-inline: calc(var(--gutter) * -1); border-inline: 0; border-bottom: 0; border-radius: 0; box-shadow: 0 -8px 20px -16px oklch(22% 0.02 240 / 0.5); padding-bottom: env(safe-area-inset-bottom); }
   .file.dock .file-h { padding-inline: var(--gutter) 6px; }
@@ -268,7 +269,7 @@ main { flex: 1; padding-block: var(--s4) var(--s8); }
   .file.dock .file-n { white-space: normal; }
   .file.dock .file-x { display: inline-flex; }
   .file.dock .file-b { min-height: 0; height: 4.7rem; max-height: none; }
-  .file.dock.open .file-b { height: 44dvh; }
+  .file.dock.open .file-b { height: 36dvh; }
   .file.dock:not(.open) :is(.issues, .file-w) { display: none; }
   .file-b { max-height: 60dvh; }
   /* All six formats on one line at 375px and up; below that the row scrolls */
