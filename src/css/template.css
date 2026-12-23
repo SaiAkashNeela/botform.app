@@ -1,0 +1,23 @@
+/* One template: what it is on the left, the form itself on the right. */
+.tpl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); padding-block-start: var(--s2); }
+.tpl h1 { font-size: clamp(1.75rem, 1.3rem + 2vw, 2.75rem); letter-spacing: -.03em; margin-block-end: var(--s3); }
+.tpl .back a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); }
+.tpl .acts { margin-block: var(--s5); }
+.ticks { display: grid; gap: var(--s3); }
+.ticks li { display: grid; grid-template-columns: 24px minmax(0, 1fr); color: var(--ink-2); line-height: 1.45; }
+.ticks li::before { content: ""; width: 7px; height: 7px; margin-block-start: 8px; border-radius: 2px; background: var(--bot); }
+.try { height: min(560px, 100svh - 100px); border-radius: 22px; background: var(--paper); box-shadow: var(--shadow), inset 0 0 0 1px var(--line); overflow: hidden; isolation: isolate; }
+.try .chat, .try .dock { background: none; }
+.next { margin-block-start: var(--s12); }
+.next h2 { font-size: 1.4375rem; margin-block-end: var(--s4); }
+.next .tiles > li:nth-child(3) { display: none; }
+.qlist { display: grid; gap: var(--s2); padding-inline-start: 1.6em; list-style: decimal; }
+.qlist small { color: var(--ink-3); font-size: .875rem; white-space: nowrap; }
+@media (min-width: 760px) {
+  .tpl { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s8); }
+  .try { height: clamp(460px, 100svh - 130px, 600px); }
+}
+@media (min-width: 1024px) {
+  .tpl { gap: var(--s16); }
+  .next .tiles > li:nth-child(3) { display: block; }
+}

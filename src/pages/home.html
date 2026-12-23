@@ -1,0 +1,60 @@
+<!--
+path: /
+title: Free chat forms that fill your Google Sheet | BotForm
+desc: Make a form that talks like a friendly bot. Answers go straight to your own Google Sheet. Free, unlimited and open source, with no account.
+css: tokens faces chat site home
+js: home
+og: home
+-->
+<section class="hero">
+<div class="pitch">
+<h1>A form that chats. Answers land in your Google Sheet.</h1>
+<p class="lede">Free, with no response limit and no account. Nothing passes through us: we don’t have a server.</p>
+<p class="acts"><a class="btn primary" href="/build/">Make your form</a><a class="btn" href="/templates/">Browse templates</a></p>
+</div>
+<div class="sheet" id="sheet">
+<div class="tw"><table>
+<caption class="sr">Example Sheet that fills in as you answer the bot</caption>
+<thead aria-hidden="true"><tr><td></td><td>A</td><td>B</td><td>C</td><td>D</td></tr></thead>
+<tbody>
+<tr class="keys"><td>1</td><th scope="col">Received</th><th scope="col">Name</th><th scope="col">Building</th><th scope="col">Likes forms</th></tr>
+<tr><td>2</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>3</td><td></td><td></td><td></td><td></td></tr>
+<tr class="spare"><td>4</td><td></td><td></td><td></td><td></td></tr>
+</tbody>
+</table></div>
+<p class="note">Your answers appear here as you give them. This demo stays in your browser.</p>
+</div>
+<div class="demo">
+<div class="cast" role="group" aria-label="Choose who asks the questions">{{faces}}</div>
+<section class="panel" aria-label="Try a BotForm"><div id="chat"></div></section>
+</div>
+</section>
+
+<ol class="steps">
+<li><h2>Build</h2><p>Write your questions and pick a bot. The chat plays beside them as you type.</p></li>
+<li><h2>Connect your Sheet</h2><p>Paste one short script into Google Sheets. It takes four steps, once.</p></li>
+<li><h2>Share</h2><p>Send a link or a QR code, or put the bot in the corner of your website.</p></li>
+</ol>
+
+<section class="block">
+<div class="blockhead"><h2>Start from one that works</h2><p>{{count}} forms with the questions already worked out. Change anything.</p></div>
+{{gallery}}
+</section>
+
+<section class="deal">
+<div><h2>Free forever, and here’s the catch</h2>
+<p>The forms run in the browser and answers go straight to your Sheet, so there’s nothing for us to charge for. It also means we can’t do some things.</p>
+<p><a href="/typeform-alternative/">Compared with Typeform</a> <a href="/google-forms-alternative/">Compared with Google Forms</a></p></div>
+<dl>
+<div><dt>You get</dt><dd>Unlimited responses</dd><dd>No account for you or them</dd><dd>Your data in your own Sheet</dd><dd>Every bot, colour and question type</dd></div>
+<div class="less"><dt>You give up</dt><dd>A hosted dashboard. Your Sheet is the dashboard</dd><dd>File uploads and payments</dd><dd>Editing a form after its link is out. Changes make a new link</dd></div>
+</dl>
+</section>
+
+<section class="under">
+<details class="q"><summary>Is it really free, with no limit?</summary><p>Yes. BotForm is a set of static pages with no paid plan and no cap on responses. Google’s own limits still apply to your Sheet and script, and they’re generous for most forms.</p></details>
+<details class="q"><summary>Can you see my form or the answers?</summary><p>No. The form lives in its link, after the # sign, which browsers don’t send to websites. Answers go from the person’s browser to the destination you chose. The code is open, so you can check.</p></details>
+<details class="q"><summary>What if I don’t use Google Sheets?</summary><p>Send answers to a Discord channel instead, or have each person’s email app open with their answers filled in. With no destination at all, people can copy their answers and send them to you.</p></details>
+<details class="q"><summary>Does it work in other languages?</summary><p>Questions and answers can be in any language, including right-to-left ones such as Arabic. The buttons and small labels are in English for now.</p></details>
+</section>
