@@ -132,6 +132,16 @@ test('links refuse junk, oversized forms, unfinished forms and unproven addresse
   assert.equal((await call('POST', '/api/links', { payload: await encode(await mine()) })).status, 201);
 });
 
+test('one visitor gets 200 short links a day', async () => {
+  const payload = await encode(form());
+  const make = async (ip) => (await call('POST', '/api/links', { payload }, { 'cf-connecting-ip': ip })).status;
+  const made = await Promise.all(Array.from({ length: 201 }, () => make('203.0.113.9')));
+  assert.equal(made.filter((s) => s === 201).length, 200);
+  assert.equal(made.filter((s) => s === 429).length, 1);
+  assert.equal(env.LINKS.kept.size, 200);
+  assert.equal(await make('203.0.113.10'), 201, 'someone else still can');
+});
+
 test('only the key from creation deletes a link', async () => {
   const { body: { id, deleteKey } } = await call('POST', '/api/links', { payload: await encode(form()) });
   assert.equal((await call('DELETE', `/api/links/${id}`, { deleteKey: 'wrong' })).status, 403);

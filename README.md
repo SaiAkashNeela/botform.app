@@ -108,7 +108,7 @@ Everything is static except [`worker/`](worker), one Cloudflare Worker on two ro
 
 **Answers have no limit.** If Cloudflare refuses an email, because its own daily quota is used up for example, the person is told and offered **Copy my answers**.
 
-What is limited is making codes and links, because otherwise anyone could have BotForm email strangers or fill its storage: 4 codes a minute and 10 a day per visitor, 5 codes a day per address, 5 guesses per address in 15 minutes and 20 in a day, and a burst limit on new short links. Bursts use Workers rate limiting bindings, which are fast but approximate. Daily counts, guesses and "already sent" use small SQLite Durable Objects, one for each visitor, address or form, because KV can't count: two requests at once would read the same number.
+What is limited is making codes and links, because otherwise anyone could have BotForm email strangers or fill its storage: 4 codes a minute and 10 a day per visitor, 5 codes a day per address, 5 guesses per address in 15 minutes and 20 in a day, and 10 short links a minute and 200 a day per visitor. Bursts use Workers rate limiting bindings, which are fast but approximate. Daily counts, guesses and "already sent" use small SQLite Durable Objects, one for each visitor, address or form, because KV can't count: two requests at once would read the same number.
 
 Counters are labelled with keyed hashes, not addresses, and are swept within two days. `console.log` only prints error codes.
 
