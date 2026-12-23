@@ -343,8 +343,7 @@ main { flex: 1; padding-block: var(--s4) var(--s8); }
 .grp { display: grid; gap: 6px; padding-bottom: var(--s3); border-bottom: 1px dashed var(--rule); }
 .grp > .stack { padding-inline-start: var(--s3); border-inline-start: 2px solid var(--rule); }
 .pre { flex: none; font: 400 var(--t-xs)/1 var(--mono); color: var(--accent-deep); }
-/* Shares the line with "Add rule", which ends the stack above it */
-.dl { justify-self: end; margin-top: calc((var(--tap) + 6px) * -1); }
+.pre.key { width: 5.2rem; }
 .line > .in.num { flex: 0 0 5.6rem; }
 .lnk, .ad { display: grid; gap: 6px; align-items: center; }
 .lnk { grid-template-columns: minmax(0, 1fr) auto; }
