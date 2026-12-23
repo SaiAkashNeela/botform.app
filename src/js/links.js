@@ -49,14 +49,14 @@ export const allLinks = () => Object.entries(memory[LINKS]).map(([key, link]) =>
 
 export async function shorten(form, state) {
   const { id, deleteKey } = await call('POST', '/api/links', { payload: state });
-  keep(LINKS, { ...recall(LINKS), ...memory[LINKS], [label(form)]: { id, deleteKey, title: form.title, made: Date.now() } });
+  keep(LINKS, { ...memory[LINKS], ...recall(LINKS), [label(form)]: { id, deleteKey, title: form.title, made: Date.now() } });
   return id;
 }
 
 export async function unshorten(key) {
   const { id, deleteKey } = memory[LINKS][key];
   await call('DELETE', `/api/links/${id}`, { deleteKey });
-  const { [key]: gone, ...rest } = memory[LINKS];
+  const { [key]: gone, ...rest } = { ...memory[LINKS], ...recall(LINKS) };
   keep(LINKS, rest);
 }
 
@@ -67,7 +67,7 @@ const tidy = (email) => email.trim().toLowerCase();
 export const proofFor = (email) => memory[VERIFIED][tidy(email)];
 
 export function forgetProof(email) {
-  const { [tidy(email)]: gone, ...rest } = memory[VERIFIED];
+  const { [tidy(email)]: gone, ...rest } = { ...memory[VERIFIED], ...recall(VERIFIED) };
   keep(VERIFIED, rest);
 }
 
@@ -75,7 +75,7 @@ export const sendCode = (email, turnstile) => call('POST', '/api/verify', { emai
 
 export async function confirm(email, code) {
   const { sig } = await call('POST', '/api/confirm', { email, code });
-  keep(VERIFIED, { ...memory[VERIFIED], [tidy(email)]: sig });
+  keep(VERIFIED, { ...memory[VERIFIED], ...recall(VERIFIED), [tidy(email)]: sig });
   return sig;
 }
 
