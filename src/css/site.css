@@ -252,7 +252,7 @@ main { flex: 1; padding-block: var(--s4) var(--s8); }
 .issues .warn span::before { content: "Warning: "; color: var(--warn); font-weight: 600; }
 .file-w { padding: 6px var(--s3); border-top: 1px solid var(--rule); font-size: var(--t-xs); color: var(--muted); }
 .file-w code { color: var(--ink); }
-.file-x { display: none; }
+.file-x, .file-t .n { display: none; }
 .file .seg { padding: 6px var(--s3); border-bottom: 1px solid var(--rule); gap: 4px; }
 .file .seg span { min-height: 28px; padding-inline: 9px; font-size: var(--t-xs); }
 @media (pointer: coarse), (max-width: 61.99rem) { .file-h .btn, .file .seg span { min-height: 44px; } }
@@ -263,14 +263,14 @@ main { flex: 1; padding-block: var(--s4) var(--s8); }
   .file.dock { position: sticky; bottom: 0; z-index: var(--z-dock); margin-inline: calc(var(--gutter) * -1); border-inline: 0; border-bottom: 0; border-radius: 0; box-shadow: 0 -8px 20px -16px oklch(22% 0.02 240 / 0.5); padding-bottom: env(safe-area-inset-bottom); }
   .file.dock .file-h { padding-inline: var(--gutter) 6px; }
   .file.dock .file-s, .file.dock .file-w { padding-inline: var(--gutter); }
-  .file.dock .file-n { white-space: normal; }
   .file.dock .file-x { display: inline-flex; }
   .file.dock .file-b { min-height: 0; height: 4.7rem; max-height: none; }
   .file.dock.open .file-b { height: 36dvh; }
   .file.dock:not(.open) :is(.issues, .file-w) { display: none; }
   .file-b { max-height: 60dvh; }
-  /* Room for the whole file name at 320px */
-  @media (max-width: 23rem) { .file.dock .file-n { font-size: var(--t-xs); } .file.dock .file-t { gap: 4px; } .file.dock .file-t .btn { padding-inline: 6px; } }
+  /* Shorter button words leave room for the whole file name */
+  @media (max-width: 27.99rem) { .file.dock .file-t .w { display: none; } .file.dock .file-t .n { display: inline; } .file.dock .file-t .btn { min-width: 52px; padding-inline: 8px; } }
+  @media (max-width: 21.99rem) { .file.dock .file-n { font-size: var(--t-xs); } .file.dock .file-t { gap: 4px; } .file.dock .file-t .btn { min-width: 46px; padding-inline: 6px; } }
   /* All six formats on one line at 375px and up; below that the row scrolls */
   .file.dock .seg { flex-wrap: nowrap; gap: 0; padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; }
   .file.dock .seg label { flex: 1 0 auto; }
@@ -323,7 +323,11 @@ main { flex: 1; padding-block: var(--s4) var(--s8); }
 
 /* AI crawlers by purpose */
 #bots { min-width: 0; }
-.bot-r { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s4); align-items: start; }
+/* The label lies over the start of the summary: it ticks the group, the rest of the row opens it */
+.bot-r { display: grid; align-items: start; }
+.bot-r > * { grid-area: 1 / 1; min-width: 0; }
+.bot-r > .ck { z-index: 1; justify-self: start; }
+.bot-r .chips { padding-inline-start: 24px; }
 .bot-r + .bot-r { border-top: 1px solid var(--rule); }
 .bot-g summary { display: flex; align-items: center; gap: var(--s2); min-height: var(--tap); font-size: var(--t-sm); cursor: pointer; list-style: none; }
 .bot-g summary::-webkit-details-marker { display: none; }
@@ -506,17 +510,19 @@ main { flex: 1; padding-block: var(--s4) var(--s8); }
 /* ── Prose pages ──────────────────────────────────────────────── */
 .prose { max-width: 66ch; }
 .sec { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); }
-.lede + .sec { border-color: var(--ink); }
+p + .sec { border-color: var(--ink); }
 .sec h2 { margin-bottom: 2px; font-size: var(--t-md); line-height: 1.5; }
 .prose p + p, .prose :is(ol, ul:not(.plain)), .prose ul + p { margin-top: var(--s2); }
 .prose .lede { font-size: var(--t-lg); color: var(--ink); }
 .prose :is(ol, ul:not(.plain)) { padding-inline-start: 1.3em; }
-.sec ol { margin-top: 0; }
+.prose .sec ol { margin-top: 0; }
+.prose li::marker { font-variant-numeric: normal; }
 .prose li + li { margin-top: var(--s1); }
 .plain { list-style: none; margin-top: var(--s4); border-top: 1px solid var(--ink); }
 .prose .plain li { margin: 0; border-bottom: 1px solid var(--rule); }
 @media (min-width: 46rem) {
   .prose { max-width: 56rem; }
+  .prose > p { max-width: 66ch; }
   .sec { display: grid; grid-template-columns: 11rem minmax(0, 66ch); gap: 0 var(--s6); margin-top: var(--s3); }
 }
 .plain a { display: flex; align-items: center; min-height: 44px; }

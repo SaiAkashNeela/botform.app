@@ -28,6 +28,8 @@ function render() {
   if (state.scope === 'ext' && !$('#scope').hidden && !extensions(state.ext).length) issues.push({ level: 'error', line: 0, msg: 'Add at least one file extension, like pdf.' });
   panel.show({ name: FORMATS[state.format].name, text: build(state, state.format), issues, ghost: build({ ...state, on: ['noindex'], bot: 'robots' }, state.format), type: state.format === 'meta' ? 'text/html' : 'text/plain' });
   $('[data-where]').textContent = WHERE[state.format];
+  const tab = $('.fmt :checked').parentElement; // at 320px the strip scrolls: keep the chosen format in view
+  tab.parentElement.scrollLeft = tab.offsetLeft + tab.offsetWidth / 2 - tab.parentElement.clientWidth / 2;
 }
 function change() { render(); st.save(); }
 function paint() { sync(); render(); }

@@ -71,7 +71,7 @@ const ACTS = '<div class="acts"><button type="button" class="btn bare" data-act=
 const panel = (args) => {
   const { file, where, dock = 'dock', label = 'File preview', formats = '' } = args;
   return `<section class="file ${dock}" data-file aria-label="${esc(label)}">
-<div class="file-h"><span class="file-n" data-name>${esc(file)}</span><span class="file-t"><button type="button" class="btn file-x" data-expand aria-expanded="false">Expand</button><button type="button" class="btn go" data-copy disabled>Copy</button><button type="button" class="btn" data-dl disabled aria-label="Download ${esc(file)}">Download</button></span></div>
+<div class="file-h"><span class="file-n" data-name>${esc(file)}</span><span class="file-t"><button type="button" class="btn file-x" data-expand aria-expanded="false"><span class="w">Expand</span><span class="n">More</span></button><button type="button" class="btn go" data-copy disabled>Copy</button><button type="button" class="btn" data-dl disabled><span class="w">Download</span><span class="n">Save</span><span class="vh"> ${esc(file)}</span></button></span></div>
 ${formats}<div class="file-s"><span class="verdict" data-verdict data-v="idle" role="status" aria-live="polite">Empty</span><span data-size></span></div>
 <div class="file-b" data-body tabindex="0" role="region" aria-label="${esc(file)} contents"></div>
 <ul class="issues" data-issues aria-label="Problems"></ul>

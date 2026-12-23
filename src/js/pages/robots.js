@@ -78,7 +78,7 @@ function paintBots() {
     const list = crawlers.filter((c) => c.category === cat);
     if (!list.length) return '';
     const count = h('small', {});
-    const all = h('input', { type: 'checkbox', name: `all-${cat}`, 'aria-label': `Block all: ${label}` });
+    const all = h('input', { type: 'checkbox', name: `all-${cat}` });
     const chips = list.map((c) => h('label', { className: 'chip', title: c.operator }, h('input', { type: 'checkbox', name: 'bot', value: c.token }), h('span', {}, c.token)));
     const boxes = chips.map((c) => c.firstChild);
     const tally = () => {
@@ -103,8 +103,8 @@ function paintBots() {
     });
     tally();
     return h('div', { className: 'bot-r' },
-      h('label', { className: 'ck' }, all, h('span', {}, 'Block')),
-      h('details', { className: 'bot-g', 'data-cat': cat, open: open.includes(cat) }, h('summary', {}, h('span', {}, label), count), h('div', { className: 'chips' }, chips)));
+      h('label', { className: 'ck' }, all, h('span', {}, `Block ${label}`)),
+      h('details', { className: 'bot-g', 'data-cat': cat, open: open.includes(cat) }, h('summary', {}, h('span', { className: 'vh' }, `${label}: `), count), h('div', { className: 'chips' }, chips)));
   }));
 }
 

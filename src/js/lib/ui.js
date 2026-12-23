@@ -104,7 +104,8 @@ export function filePanel(root, { tint, ghost = '', type } = {}) {
   dlBtn.addEventListener('click', () => download(current.name, current.text, current.type));
   expand.addEventListener('click', () => {
     const open = root.classList.toggle('open');
-    expand.textContent = open ? 'Collapse' : 'Expand';
+    $('.w', expand).textContent = open ? 'Collapse' : 'Expand';
+    $('.n', expand).textContent = open ? 'Less' : 'More';
     expand.setAttribute('aria-expanded', open);
   });
 
@@ -115,7 +116,7 @@ export function filePanel(root, { tint, ghost = '', type } = {}) {
   const setName = (next) => {
     if (name.textContent === next) return;
     name.textContent = next;
-    dlBtn.setAttribute('aria-label', `Download ${next}`);
+    $('.vh', dlBtn).textContent = ` ${next}`;
     body.setAttribute('aria-label', `${next} contents`);
   };
 
