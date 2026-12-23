@@ -1,4 +1,5 @@
 // A form ⇄ the part of a link after the #. First character: 1 = deflated, 0 = plain. The rest is base64url.
+import { inflateRaw } from './inflate.js';
 import { normalize, VERSION } from './schema.js';
 
 const TYPE_CODES = ['text', 'long', 'email', 'phone', 'number', 'url', 'choice', 'multi', 'yesno', 'rating', 'nps', 'date', 'say'];
@@ -68,45 +69,19 @@ function toBase64url(bytes) {
 
 const fromBase64url = (text) => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 
-async function pump(bytes, stream, limit) {
-  const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
-  const parts = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.length;
-    if (size > limit) throw new Error('This link holds more than a form can.');
-    parts.push(value);
-  }
-  const out = new Uint8Array(size);
-  let offset = 0;
-  for (const part of parts) {
-    out.set(part, offset);
-    offset += part.length;
-  }
-  return out;
+async function deflate(bytes) {
+  const packed = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(packed).arrayBuffer());
 }
 
 /** form → link state. Falls back to uncompressed text where the browser can't deflate. */
 export async function encode(form) {
   const bytes = new TextEncoder().encode(JSON.stringify(pack(normalize(form))));
   try {
-    const small = await pump(bytes, new CompressionStream('deflate-raw'), Infinity);
+    const small = await deflate(bytes);
     if (small.length < bytes.length) return `1${toBase64url(small)}`;
   } catch { /* No CompressionStream here; the plain form below works everywhere. */ }
   return `0${toBase64url(bytes)}`;
-}
-
-async function inflate(bytes) {
-  let stream;
-  try {
-    stream = new DecompressionStream('deflate-raw');
-  } catch {
-    const { inflateRaw } = await import('./inflate.js');
-    return inflateRaw(bytes, MAX_JSON);
-  }
-  return pump(bytes, stream, MAX_JSON);
 }
 
 /** link state → form. Throws an Error whose message can be shown to a person. */
@@ -124,7 +99,7 @@ export async function decode(state) {
   let json;
   try {
     const bytes = fromBase64url(text.slice(1));
-    json = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(text[0] === '1' ? await inflate(bytes) : bytes));
+    json = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(text[0] === '1' ? inflateRaw(bytes, MAX_JSON) : bytes));
   } catch {
     throw new Error('This link is incomplete or damaged.');
   }

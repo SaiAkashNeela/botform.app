@@ -1,4 +1,5 @@
-// RFC 1951 inflate, loaded only by browsers without DecompressionStream('deflate-raw').
+// RFC 1951 inflate. Used instead of DecompressionStream, which unpacks tens of megabytes before anyone can count them.
+// This one stops as soon as it's past the limit.
 
 const LENGTH_BASE = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
 const LENGTH_BITS = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0];
@@ -22,6 +23,12 @@ function table(lengths) {
   });
   return { count, symbols };
 }
+
+// The tables of the format's fixed codes. Made once, because a hostile link can hold thousands of tiny blocks.
+const FIXED = [
+  table([...new Array(144).fill(8), ...new Array(112).fill(9), ...new Array(24).fill(7), ...new Array(8).fill(8)]),
+  table(new Array(30).fill(5)),
+];
 
 export function inflateRaw(bytes, limit = Infinity) {
   let pos = 0;
@@ -85,10 +92,7 @@ export function inflateRaw(bytes, limit = Infinity) {
       for (let i = 0; i < length; i += 1) out.push(bytes[pos + i]);
       pos += length;
     } else if (kind === 1) {
-      block(
-        table([...new Array(144).fill(8), ...new Array(112).fill(9), ...new Array(24).fill(7), ...new Array(8).fill(8)]),
-        table(new Array(30).fill(5)),
-      );
+      block(...FIXED);
     } else if (kind === 2) {
       const nLiterals = bits(5) + 257;
       const nDistances = bits(5) + 1;

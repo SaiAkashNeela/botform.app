@@ -41,18 +41,17 @@ test('a form with every feature survives the trip through a link', async () => {
   assert.deepEqual(await decode(`#${state}`), full);
 });
 
-test('works without CompressionStream and without DecompressionStream', async () => {
+test('works without CompressionStream', async () => {
   const packed = await encode(full);
-  const { CompressionStream, DecompressionStream } = globalThis;
+  const { CompressionStream } = globalThis;
   try {
     delete globalThis.CompressionStream;
-    delete globalThis.DecompressionStream;
     const plain = await encode(full);
     assert.equal(plain[0], '0');
     assert.deepEqual(await decode(plain), full);
     assert.deepEqual(await decode(packed), full);
   } finally {
-    Object.assign(globalThis, { CompressionStream, DecompressionStream });
+    globalThis.CompressionStream = CompressionStream;
   }
 });
 
@@ -70,7 +69,18 @@ test('damaged links fail with a readable message', async () => {
   for (const broken of ['', '#', 'hello', '2abc', state.slice(0, 60), `1${'A'.repeat(50)}`, `0${btoa('{"a":1}').replace(/=/g, '')}`, `0${btoa('[1,2]').replace(/=/g, '')}`, '1' + 'a'.repeat(70000)]) {
     await assert.rejects(decode(broken), (error) => /link|form/i.test(error.message) && error.message.length < 80, `should refuse ${broken.slice(0, 20)}`);
   }
-  await assert.rejects(decode(`1${deflateRawSync(Buffer.alloc(2_000_000)).toString('base64url')}`), /damaged/, 'no decompression bombs');
+});
+
+test('a decompression bomb is refused before it unpacks', async () => {
+  const { DecompressionStream } = globalThis;
+  // The browser's own unpacks far past any limit before the page can look, so it must not be used.
+  globalThis.DecompressionStream = class { constructor() { assert.fail('unpacked without a limit'); } };
+  try {
+    const bomb = `1${deflateRawSync(Buffer.alloc(40_000_000)).toString('base64url')}`;
+    assert.ok(bomb.length < 60_000);
+    await assert.rejects(decode(bomb), /damaged/);
+    assert.deepEqual(await decode(await encode(full)), full);
+  } finally { globalThis.DecompressionStream = DecompressionStream; }
 });
 
 test('no short text can keep the decoder busy', async () => {
