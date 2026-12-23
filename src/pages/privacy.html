@@ -7,15 +7,15 @@ crumb: Privacy
 -->
 <article class="doc">
 <h1>Where answers go, and what gets recorded</h1>
-<p class="lede">Answers go to the person who made the form. BotForm has no database of answers. Our analytics tool does record visits to this site, forms included, and a recording can show answers on the screen.</p>
+<p class="lede">Answers go to the person who made the form. BotForm has no database of answers. Our analytics tool does record visits to this site, forms included. It records the choices people tap, and a recording can show answers on the screen.</p>
 
 <h2>If you’re filling in a form</h2>
 <ul>
-<li>Your answers are sent to the form’s owner when you press Send, not before.</li>
+<li>Your answers go to the form’s owner when you press Send, not before.</li>
 <li><strong>Google Sheets and Zapier:</strong> your browser delivers your answers straight to the owner’s Sheet or Zapier account.</li>
 <li><strong>Email and other apps:</strong> your answers go through a small program of ours on Cloudflare (a Worker), which passes them to the owner’s inbox or app. It doesn’t store or log them. If the form asks for your email address, the owner can reply to you.</li>
 <li><strong>Email questions:</strong> when you give an email address, your browser asks <a href="https://checkemail.dev">checkemail.dev</a> whether it can receive email. That’s an open-source service by Sai, who also makes BotForm. It doesn’t store or log addresses.</li>
-<li><strong>Recordings:</strong> PilotFox, described below, records how the page is used.</li>
+<li><strong>Recordings:</strong> PilotFox, described below, records how the page is used, including the choices you tap, as you tap them.</li>
 <li>The owner, and the services they use, then handle your answers under their own terms. We can’t look answers up or delete them for you, so ask the person who sent you the form.</li>
 <li>BotForm doesn’t check who makes a form. Don’t type passwords or card numbers into one.</li>
 </ul>
@@ -24,9 +24,10 @@ crumb: Privacy
 <p>We use <a href="https://pilotfox.app">PilotFox</a>, a cookieless analytics tool, on every page, forms included. It records:</p>
 <ul>
 <li>The pages you open, but not the part of the address after <code>#</code>. That’s where a long form link keeps the form.</li>
-<li>Clicks, links to other sites, copying, and how forms and boxes are used.</li>
+<li>Clicks, with the words on the button. When you answer by tapping a choice, that’s your answer, and it’s recorded as you tap, before you press Send.</li>
+<li>Links to other sites, that you copied something (not what), and which boxes you used (not what you typed).</li>
 <li>Errors and page speed.</li>
-<li><strong>Session replays:</strong> a recording of the page as you use it. What you type into boxes is masked. Text shown on the page isn’t, and in a chat that includes your answers once they appear as bubbles.</li>
+<li><strong>Session replays:</strong> a recording of the page as you use it. What you type into boxes is masked. Text shown on the page isn’t, and in a chat that includes the choices on offer, and your answers once they appear as bubbles, even if you never press Send.</li>
 </ul>
 <p><strong>To opt out,</strong> turn on <a href="https://globalprivacycontrol.org">Global Privacy Control</a> in your browser or with an extension. PilotFox respects it and won’t record your visit. Forms work the same either way.</p>
 

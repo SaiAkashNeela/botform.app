@@ -265,7 +265,7 @@ How it works: a form gets a short link, ${SITE}/f/ plus 7 characters, and is sto
 
 Where answers go: for Google Sheets, the owner pastes a short Apps Script into their own Sheet, deploys it as a web app and uses its address as the webhook; the respondent's browser posts to it directly, as it does for Zapier. Email and other webhooks pass through a small open-source Cloudflare Worker, which doesn't store the answers. Email comes from forms@mail.botform.app, and the owner verifies their address once with a 6-digit code. Webhooks receive JSON, documented at ${SITE}/guides/webhook/.
 
-What's recorded: the site uses PilotFox analytics with session replay, on forms too. Typed input is masked, but answers shown in the chat can appear in a replay. Global Privacy Control opts out. Details: ${SITE}/privacy/
+What's recorded: the site uses PilotFox analytics with session replay, on forms too. Typed input is masked, but tapped choices are recorded as clicks, and answers shown in the chat appear in replays. Global Privacy Control opts out. Details: ${SITE}/privacy/
 
 What it doesn't do: file uploads, payments, a hosted dashboard, or team accounts. A form can't be changed after its link is shared; editing makes a new link.
 
