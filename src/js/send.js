@@ -152,7 +152,7 @@ async function throughUs(path, answers, { source, id: key, trap }, fetcher) {
   }
   const result = await response.json().catch(() => null);
   if (response.ok && result?.ok) return { status: 'sent', repeat: Boolean(result.repeat) };
-  return { status: 'failed', final: FINAL.includes(result?.error), ...(result?.error === 'unsure' ? { unsure: true } : {}), note: result?.say ?? 'That didn’t go through. Your answers are still here.' };
+  return { status: 'failed', code: result?.error, final: FINAL.includes(result?.error), ...(result?.error === 'unsure' ? { unsure: true } : {}), note: result?.say ?? 'That didn’t go through. Your answers are still here.' };
 }
 
 /** Resolves to { status: 'sent' | 'handoff' | 'failed', note? }. Never throws. */

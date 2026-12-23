@@ -513,9 +513,9 @@ test('the builder’s test answer goes through whatever its questions were calle
   assert.equal((await call('POST', '/api/send', { payload, answers: sampleAnswers(await decode(payload)), key: 'test-1234' })).status, 200);
 });
 
-test('a cap puts copying first, and a lost reply says it’s unsure', async () => {
+test('a refusal puts copying first, and a lost reply says it’s unsure', async () => {
   const reply = async () => Response.json({ error: 'later', say: 'Not now.' }, { status: 503 });
-  assert.deepEqual(await send(form(HIDDEN), ANSWERS, { id: 'key-1234', source: { id: 'abc1234' } }, reply), { status: 'failed', final: true, note: 'Not now.' });
+  assert.deepEqual(await send(form(HIDDEN), ANSWERS, { id: 'key-1234', source: { id: 'abc1234' } }, reply), { status: 'failed', code: 'later', final: true, note: 'Not now.' });
   const lost = await send(form(HIDDEN), ANSWERS, { id: 'key-1234', source: { id: 'abc1234' } }, async () => { throw new TypeError('x'); });
   assert.equal(lost.unsure, true);
 });

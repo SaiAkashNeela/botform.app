@@ -13,6 +13,11 @@ const PLACES = [
   ['email', 'Email me', 'An email for each answer, straight to your inbox.'],
   ['webhook', 'Webhook — Google Sheets, Zapier, Make, n8n…', 'Send each answer to your Google Sheet or any app that takes a webhook: Notion, Airtable, HubSpot, Excel and 7,000+ more.'],
 ];
+const TEST_FAILED = {
+  stopped: 'You’ve stopped these emails. Press Verify again to turn them back on, or use the stop link at the bottom of one of this form’s emails.',
+  owner: 'Your address isn’t accepting our email. Use another one.',
+  sig: 'This address needs verifying again.',
+};
 const out = (href, label) => h('a', { href, target: '_blank', rel: 'noopener' }, label);
 const attr = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const count = (n) => n.toLocaleString('en-GB');
@@ -84,11 +89,11 @@ export function createShare(root, { get, setTo, setNotify, goTo }) {
       button.disabled = true;
       said.className = 'said';
       said.textContent = 'Sending…';
-      const { status, unsure, note, detail } = await send(form, sampleAnswers(form), { id: `test-${crypto.randomUUID()}`, source: { payload } });
+      const { status, unsure, note, detail, code } = await send(form, sampleAnswers(form), { id: `test-${crypto.randomUUID()}`, source: { payload } });
       button.disabled = form.to.type === 'none';
       said.classList.add(status === 'sent' ? 'good' : 'wrong');
       // The notes from send() talk to someone filling in the form. This is its owner.
-      const refused = form.to.type === 'webhook' ? 'That address couldn’t be reached, or it said no. Check that it’s right and switched on, then try again.' : 'The test email couldn’t be sent. Try again in a while.';
+      const refused = form.to.type === 'webhook' ? 'That address couldn’t be reached, or it said no. Check that it’s right and switched on, then try again.' : TEST_FAILED[code] ?? 'The test email couldn’t be sent. Try again in a while.';
       said.textContent = status === 'sent' ? arrived : unsure ? checkAt : navigator.onLine ? refused : note;
       if (status !== 'sent' && detail) said.append(h('small', {}, `Reply: ${detail}`));
     } }, 'Send a test answer');

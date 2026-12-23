@@ -78,6 +78,12 @@ test('copied answers read like a note', () => {
   assert.equal(payload(make('none', ''), { q1: 'x' }, { trap: 'y' }).trap, 'y');
 });
 
+test('why an email was refused reaches the builder', async () => {
+  const form = { ...make('email', 'me@example.com'), to: { type: 'email', value: 'me@example.com', sig: 'x'.repeat(43) } };
+  const { status, code, final } = await send(form, answers, { id: 'one', source: { id: 'abc1234' } }, reply(410, { error: 'stopped', say: 'x' }));
+  assert.deepEqual([status, code, final], ['failed', 'stopped', true]);
+});
+
 const ZAP = 'https://hooks.zapier.com/hooks/catch/1234567/f8f22dgg/';
 
 test('the webhook body is what the guide documents', () => {
