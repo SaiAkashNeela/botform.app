@@ -1,6 +1,6 @@
 // Pages the Worker finishes before they reach the browser: a short link's form, and short notices in the site's own style.
 import { encode } from '../../src/js/codec.js';
-import { HIDDEN } from '../../src/js/schema.js';
+import { HIDDEN, HIDDEN_HOOK, hookRoute } from '../../src/js/schema.js';
 import { findLink } from './links.js';
 import { same, stopToken } from './tokens.js';
 
@@ -20,9 +20,6 @@ const set = (name, value) => ({ element: (el) => { el.setAttribute(name, attr(va
 const fill = (text, html = false) => ({ element: (el) => { el.setInnerContent(text, { html }); } });
 const drop = { element: (el) => { el.remove(); } };
 
-/** These addresses open a form or stop someone's email, so they aren't handed to analytics. */
-const quiet = () => new HTMLRewriter().on('script[src*="pilotfox"]', drop);
-
 function finish(request, response, status, headers = {}) {
   const out = new Response(request.method === 'HEAD' ? null : response.body, { status, headers: response.headers });
   // The page is no longer the file these described.
@@ -37,7 +34,7 @@ function finish(request, response, status, headers = {}) {
 async function notice(request, env, status, { title, lede, acts, mood, framed }) {
   const shell = await page(request, env, '/notice/');
   if (!shell.ok) return new Response(`${title}\n\n${lede}`, { status, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
-  const html = quiet()
+  const html = new HTMLRewriter()
     .on('title', fill(`${title} | BotForm`)).on('#notice h1', fill(title)).on('#notice .lede', fill(lede))
     .on('#notice .acts', acts ? fill(acts, true) : drop).on('#notice .fc', set('data-mood', mood))
     .on('meta[property="og:title"]', set('content', title)).on('meta[name="description"], meta[property="og:description"]', set('content', lede)).on('meta[property="og:url"]', drop)
@@ -60,13 +57,14 @@ export async function formPage(request, env, id) {
   const found = await findLink(env, id);
   if (!found) return noForm(request, env);
   const { form } = found;
-  // The owner's address stays with the Worker. The page only needs to know that answers go by email.
-  const state = form.to.type === 'email' ? await encode({ ...form, to: HIDDEN }) : found.payload;
+  // Where the Worker does the sending, the address stays with the Worker. The page only needs to know which kind it is.
+  const ours = form.to.type === 'email' ? HIDDEN : form.to.type === 'webhook' && hookRoute(form.to.value) === 'relay' ? HIDDEN_HOOK : null;
+  const state = ours ? await encode({ ...form, to: ours }) : found.payload;
   const shell = await page(request, env, '/f/');
   if (!shell.ok) return finish(request, shell, 502);
   const title = form.title || `A chat with ${form.bot.name}`;
   const about = `${form.bot.name} has a few questions for you, one at a time.`;
-  const html = quiet()
+  const html = new HTMLRewriter()
     .on('body', { element: (el) => { el.setAttribute('data-id', id); el.setAttribute('data-state', state); } })
     .on('title', fill(`${title} | BotForm`))
     .on('meta[name="description"]', set('content', about))

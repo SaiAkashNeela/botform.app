@@ -16,11 +16,11 @@
   "faq": [
     [
       "Will BotForm email my waitlist for me?",
-      "No. BotForm collects the addresses and sends them to your own Google Sheet, Discord channel or email. When you launch, write to people with whatever you normally use."
+      "No. BotForm collects the addresses and sends them to your own Google Sheet, email or app. When you launch, write to people with whatever you normally use."
     ],
     [
       "Is there a cap on sign-ups?",
-      "BotForm doesn’t set one for a Google Sheet or Discord, though their own limits apply. By email, you can get up to 100 sign-ups a day, so use a Sheet for a big launch."
+      "BotForm doesn’t set one. Google, Cloudflare and any app you connect have their own. For a big launch, use a Google Sheet."
     ],
     [
       "Can I share the link on social media?",

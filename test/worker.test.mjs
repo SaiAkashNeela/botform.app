@@ -6,10 +6,12 @@ import { DatabaseSync } from 'node:sqlite';
 import { decode, encode, shortId } from '../src/js/codec.js';
 import { sampleAnswers } from '../src/js/draft.js';
 import { HIDDEN, isHidden, normalize } from '../src/js/schema.js';
+import { THROWAWAY } from '../src/js/mailcheck.js';
 import { send } from '../src/js/send.js';
 import { answerEmail, readAnswers } from '../worker/src/answers.js';
 import { handle } from '../worker/src/app.js';
 import { findLink } from '../worker/src/links.js';
+import { mailboxChecker } from '../worker/src/mailcheck.js';
 import { Tally } from '../worker/src/tally.js';
 import { code, codeMatches, ownerSig, randomId, stopToken, visitor } from '../worker/src/tokens.js';
 
@@ -40,6 +42,9 @@ function storage() {
 }
 
 let env;
+let mailbox;
+let hooked;
+let hookReply;
 let mail;
 let person;
 let mailError;
@@ -50,14 +55,24 @@ beforeEach(() => {
   mail = [];
   person = { success: true, hostname: 'botform.app', action: 'verify' };
   mailError = null;
-  const tally = new Tally(storage());
+  const tallies = {};
+  mailbox = async () => '';
+  hooked = [];
+  hookReply = () => new Response('ok');
   env = {
-    SITE, PAGES: '', DAILY_CAP: '300', OWNER_CAP: '100', TOKEN_SECRET: 'only for tests', TURNSTILE_SECRET: 'only for tests',
-    LINKS: kv(), STATE: kv(), LINK_RATE: open, CODE_RATE: open, CHECK_RATE: open, SEND_RATE: open, FORM_RATE: open,
-    METER: { getByName: () => ({ take: async (...a) => tally.take(...a), begin: async (...a) => tally.begin(...a), finish: async (...a) => tally.finish(...a) }) },
+    SITE, PAGES: '', TOKEN_SECRET: 'only for tests', TURNSTILE_SECRET: 'only for tests',
+    LINKS: kv(), STATE: kv(), LINK_RATE: open, CODE_RATE: open, CHECK_RATE: open,
+    METER: { getByName: (name) => {
+      const tally = tallies[name] ??= new Tally(storage());
+      return { take: async (...a) => tally.take(...a), begin: async (...a) => tally.begin(...a), finish: async (...a) => tally.finish(...a) };
+    } },
     EMAIL: { send: async (m) => { if (mailError) throw Object.assign(new Error('no'), { code: mailError }); mail.push(m); } },
   };
-  globalThis.fetch = async (url) => {
+  globalThis.fetch = async (url, init) => {
+    if (!url.includes('turnstile')) {
+      hooked.push({ url, ...init });
+      return hookReply(url, init);
+    }
     assert.equal(url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
     return Response.json(person);
   };
@@ -67,7 +82,7 @@ async function call(method, path, body, headers = {}) {
   const response = await handle(new Request(SITE + path, {
     method, body: body === undefined ? undefined : JSON.stringify(body),
     headers: { 'content-type': 'application/json', origin: SITE, 'cf-connecting-ip': '203.0.113.9', ...headers },
-  }), env);
+  }), env, { checkMailbox: (email) => mailbox(email) });
   return { status: response.status, headers: response.headers, body: await response.json() };
 }
 
@@ -143,13 +158,13 @@ test('the API is for botform.app only', async () => {
   assert.equal(headers.get('access-control-allow-origin'), null);
 });
 
-test('every route slows down when asked too often', async () => {
+test('making links and codes slows down when asked too often', async () => {
   const labels = [];
   env.LINK_RATE = { limit: async ({ key }) => { labels.push(key); return { success: true }; } };
   await call('POST', '/api/links', {});
   assert.match(labels[0], /^[\w-]{22}$/, 'an address is never a label');
-  for (const name of ['LINK_RATE', 'CODE_RATE', 'CHECK_RATE', 'SEND_RATE']) env[name] = shut;
-  for (const path of ['/api/links', '/api/verify', '/api/confirm', '/api/send']) assert.equal((await call('POST', path, {})).status, 429, path);
+  for (const name of ['LINK_RATE', 'CODE_RATE', 'CHECK_RATE']) env[name] = shut;
+  for (const path of ['/api/links', '/api/verify', '/api/confirm']) assert.equal((await call('POST', path, {})).status, 429, path);
 });
 
 // ── Confirming an address
@@ -205,10 +220,11 @@ test('no code goes out unless Turnstile says it’s a person on this site', asyn
   assert.equal(mail.length, 0);
 });
 
-test('an address gets three codes in a quarter hour and five guesses', async () => {
+test('one visitor gets ten codes a day, and an address five guesses', async () => {
   const codes = [];
-  for (let i = 0; i < 4; i += 1) codes.push((await call('POST', '/api/verify', { email: OWNER, turnstile: 't' })).status);
-  assert.deepEqual(codes, [200, 200, 200, 429]);
+  for (let i = 0; i < 11; i += 1) codes.push((await call('POST', '/api/verify', { email: `a${i}@example.com`, turnstile: 't' })).status);
+  assert.deepEqual(codes, [...Array(10).fill(200), 429]);
+  assert.equal((await call('POST', '/api/verify', { email: OWNER, turnstile: 't' }, { 'cf-connecting-ip': '203.0.113.10' })).status, 200, 'someone else still can');
   const right = await code(env, OWNER, Date.now());
   const wrong = right === '000000' ? '111111' : '000000';
   const tries = [];
@@ -217,12 +233,11 @@ test('an address gets three codes in a quarter hour and five guesses', async () 
   assert.equal((await call('POST', '/api/confirm', { email: OWNER, code: right })).status, 429, 'even the right one, after that');
 });
 
-test('codes can’t use up the day’s email', async () => {
-  env.DAILY_CAP = '6';
-  const statuses = [];
-  for (const who of ['a', 'b', 'c']) statuses.push((await call('POST', '/api/verify', { email: `${who}@example.com`, turnstile: 't' })).status);
-  assert.deepEqual(statuses, [200, 200, 503]);
-  assert.equal((await sendIt(await mine())).status, 200);
+test('no code goes to an address that fails the mailbox check', async () => {
+  mailbox = async () => THROWAWAY;
+  const { status, body } = await call('POST', '/api/verify', { email: 'x@mailinator.com', turnstile: 't' });
+  assert.deepEqual([status, body.error, body.say], [400, 'address', 'Use a valid email — disposable addresses aren’t allowed.']);
+  assert.equal(mail.length, 0);
 });
 
 // ── Sending answers
@@ -287,6 +302,91 @@ test('a path the chat never took is refused', async () => {
   assert.equal(readAnswers(f, { a: 'Maybe' }), null);
 });
 
+// ── Webhooks through the Worker
+
+const HOOK = 'https://hooks.acme-tools.com/in/abc?k=1';
+const hookIt = async (to = HOOK, answers = ANSWERS, key = `key-${crypto.randomUUID()}`, more = {}) => call('POST', '/api/hook', { payload: await encode(form({ type: 'webhook', value: to })), answers, key, ...more });
+
+test('a webhook gets the documented JSON, once', async () => {
+  assert.deepEqual((await hookIt(HOOK, ANSWERS, 'one-receipt')).body, { ok: true });
+  assert.deepEqual((await hookIt(HOOK, ANSWERS, 'one-receipt')).body, { ok: true, repeat: true });
+  assert.equal(hooked.length, 1);
+  const [{ url, method, headers, body, redirect }] = hooked;
+  assert.deepEqual([url, method, headers['content-type'], redirect], [HOOK, 'POST', 'application/json', 'manual']);
+  const { submitted_at: at, ...rest } = JSON.parse(body);
+  assert.ok(Math.abs(Date.parse(at) - Date.now()) < 5000);
+  assert.deepEqual(rest, {
+    id: 'one-receipt', form: { title: 'Party' },
+    answers: { Name: 'Ada', Email: 'ada@example.com', Guests: 2 },
+    questions: [{ key: 'Name', text: 'Your name?', type: 'text' }, { key: 'Email', text: 'Your email?', type: 'email' }, { key: 'Guests', text: 'How many?', type: 'number' }],
+  });
+});
+
+test('a webhook’s answers must fit its form, and only webhooks go this way', async () => {
+  assert.equal((await hookIt(HOOK, { q1: 'Ada', x: 1 })).body.error, 'answers');
+  assert.equal((await call('POST', '/api/hook', { payload: await encode(await mine()), answers: ANSWERS, key: 'some-key-1' })).body.error, 'form');
+  assert.equal((await hookIt(HOOK, ANSWERS, 'some-key-1', { trap: 'x' })).status, 200);
+  assert.equal((await hookIt(HOOK, { ...ANSWERS, q1: 'x'.repeat(140_000) })).status, 413);
+  assert.equal(hooked.length, 0);
+});
+
+test('redirects are followed to public https addresses only', async () => {
+  const go = (location, status = 307) => (url) => (url === HOOK ? new Response(null, { status, headers: { location } }) : new Response('ok'));
+  hookReply = go('https://other.acme-tools.com/x');
+  assert.equal((await hookIt()).status, 200);
+  assert.equal(hooked[1].method, 'POST');
+  hookReply = go('/done', 303);
+  assert.equal((await hookIt()).status, 200);
+  assert.deepEqual([hooked[3].url, hooked[3].method, hooked[3].body], ['https://hooks.acme-tools.com/done', 'GET', undefined]);
+  for (const bad of ['http://other.acme-tools.com/', 'https://127.0.0.1/', 'https://[::1]/', 'https://printer.local/', 'https://botform.app/api/hook', 'ftp://x.com/']) {
+    hooked = [];
+    hookReply = go(bad);
+    assert.equal((await hookIt()).status, 502, bad);
+    assert.equal(hooked.length, 1, bad);
+  }
+  hooked = [];
+  hookReply = () => new Response(null, { status: 302, headers: { location: HOOK } });
+  assert.equal((await hookIt()).status, 502);
+  assert.equal(hooked.length, 4, 'and not for ever');
+});
+
+test('a webhook that says no, is gone, or never answers', async () => {
+  const logs = [];
+  const log = console.log;
+  console.log = (...a) => logs.push(a.join(' '));
+  try {
+    const say = async (reply) => { hookReply = reply; const { body } = await hookIt(); return body.error; };
+    assert.equal(await say(() => new Response('secret detail', { status: 500 })), 'hook');
+    assert.equal(await say(() => new Response('', { status: 410 })), 'gone');
+    assert.equal(await say(() => new Response('', { status: 429 })), 'busy');
+    assert.equal(await say(() => { throw new DOMException('slow', 'TimeoutError'); }), 'unsure');
+    assert.equal(await say(() => { throw new TypeError(`failed ${HOOK}`); }), 'hook');
+  } finally { console.log = log; }
+  assert.deepEqual(logs, ['webhook refused 500', 'webhook refused 410', 'webhook refused 429', 'webhook failed TimeoutError', 'webhook failed TypeError']);
+});
+
+// ── The mailbox check
+
+const LISTS = { disposable: 'mailinator.com\n# note\n', role: 'hello\n', consumer: 'gmail.com\n' };
+let library;
+try { library = (await import('../worker/node_modules/@isan3/checkemail/dist/edge.js')).default; } catch { /* Run npm ci in worker/ to include these. */ }
+
+test('the pinned library gives the scores the rule was built on', { skip: !library && 'run npm ci in worker/' }, async () => {
+  const { MIN_SCORE, UNREACHABLE } = await import('../src/js/mailcheck.js');
+  const dns = { resolveMx: async (d) => (d === 'nomail.com' ? [] : [{ priority: 1, exchange: 'mx.example.com' }]), resolveTxt: async () => [], domainExists: async () => true };
+  const checkIt = mailboxChecker(library, LISTS, dns);
+  assert.equal(await checkIt('x@mailinator.com'), THROWAWAY);
+  assert.equal(await checkIt('x@nomail.com'), UNREACHABLE);
+  for (const fine of ['ada@gmail.com', 'ada+forms@gmail.com', 'hello@company.com']) assert.equal(await checkIt(fine), '', fine);
+  const validate = library.createValidator({ resolver: dns, lists: Object.fromEntries(Object.entries(LISTS).map(([k, v]) => [k, library.parseList(v)])) });
+  assert.equal((await validate('ada+forms@gmail.com')).confidence.score, MIN_SCORE);
+});
+
+test('an address isn’t blamed when DNS is down', { skip: !library && 'run npm ci in worker/' }, async () => {
+  const down = async () => { throw new Error('down'); };
+  assert.equal(await mailboxChecker(library, LISTS, { resolveMx: down, resolveTxt: down, domainExists: async () => false })('ada@company.com'), '');
+});
+
 test('the builder’s test answers fit every kind of form', async () => {
   const { readdirSync, readFileSync } = await import('node:fs');
   const dir = new URL('../src/templates/', import.meta.url);
@@ -301,30 +401,28 @@ test('a filled honeypot looks sent but isn’t', async () => {
   assert.equal(mail.length, 0);
 });
 
-test('caps: per owner, then for everyone, and a failed send gives its place back', async () => {
-  env.OWNER_CAP = '2';
+test('there is no limit of ours on answers', async () => {
   const f = await mine();
-  mailError = 'E_DELIVERY_FAILED';
-  assert.equal((await sendIt(f)).body.error, 'owner');
-  mailError = 'E_DAILY_LIMIT_EXCEEDED';
-  assert.equal((await sendIt(f)).body.error, 'later');
-  mailError = null;
-  assert.deepEqual([(await sendIt(f)).status, (await sendIt(f)).status], [200, 200]);
-  const { status, body } = await sendIt(f);
-  assert.deepEqual([status, body.error], [503, 'later']);
-  assert.match(body.say, /copy them/);
-
-  env.DAILY_CAP = '3';
-  const other = form({ type: 'email', value: 'two@example.com', sig: await ownerSig(env, 'two@example.com') });
-  assert.deepEqual([(await sendIt(other)).status, (await sendIt(other)).status], [200, 503]);
-  assert.equal(mail.length, 3);
+  const statuses = new Set();
+  for (let i = 0; i < 400; i += 1) statuses.add((await sendIt(f)).status);
+  assert.deepEqual([...statuses], [200]);
+  assert.equal(mail.length, 400);
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const dir = new URL('../worker/', import.meta.url);
+  const all = [readFileSync(new URL('wrangler.jsonc', dir), 'utf8'), ...readdirSync(new URL('src/', dir)).map((f) => readFileSync(new URL(`src/${f}`, dir), 'utf8'))].join('\n');
+  assert.doesNotMatch(all, /_CAP|SEND_RATE|FORM_RATE/);
 });
 
-test('DAILY_CAP of 0 turns email off, and an empty one means the default', async () => {
-  env.DAILY_CAP = '0';
-  assert.equal((await sendIt(await mine())).status, 503);
-  env.DAILY_CAP = '';
-  assert.equal((await sendIt(await mine())).status, 200);
+test('when Cloudflare won’t send, the person is told kindly and can try again', async () => {
+  const f = await mine();
+  mailError = 'E_DELIVERY_FAILED';
+  assert.equal((await sendIt(f, ANSWERS, 'same-key-1')).body.error, 'owner');
+  mailError = 'E_DAILY_LIMIT_EXCEEDED';
+  const { status, body } = await sendIt(f, ANSWERS, 'same-key-1');
+  assert.deepEqual([status, body.error], [503, 'later']);
+  assert.match(body.say, /copy them/);
+  mailError = null;
+  assert.equal((await sendIt(f, ANSWERS, 'same-key-1')).status, 200);
 });
 
 test('one unusual reply address doesn’t cost the answer', async () => {
@@ -374,20 +472,19 @@ test('a form link too long for an email is left out', () => {
 test('the tally forgets on time, and a stuck send can be tried again', async () => {
   const kept = storage();
   const tally = new Tally(kept);
-  const row = { name: 'x', label: 'l', limit: 1, until: 1000 };
-  assert.equal(tally.take([row], 0), '');
-  assert.equal(tally.take([row], 999), 'x');
-  assert.equal(tally.take([{ ...row, until: 3000 }], 1000), '');
-  const many = [{ name: 's', label: 's', limit: 9, until: 1e12 }];
-  assert.equal(tally.begin('a', many, 0), '');
-  assert.equal(tally.begin('a', many, 30_000), 'busy');
-  assert.equal(tally.begin('a', many, 61_000), '');
+  const row = { label: 'l', limit: 1, until: 1000 };
+  assert.equal(tally.take([row], 0), true);
+  assert.equal(tally.take([row], 999), false);
+  assert.equal(tally.take([{ ...row, until: 3000 }], 1000), true);
+  assert.equal(tally.begin('a', 0), '');
+  assert.equal(tally.begin('a', 30_000), 'busy');
+  assert.equal(tally.begin('a', 61_000), '');
   tally.finish('a', true);
-  assert.equal(tally.begin('a', many, 200_000), 'repeat');
+  assert.equal(tally.begin('a', 200_000), 'repeat');
   await new Promise(setImmediate);
   assert.notEqual(await kept.getAlarm(), null);
   await tally.sweep(1e13);
-  assert.equal(tally.begin('a', many, 1e13), '', 'swept away');
+  assert.equal(tally.begin('a', 1e13), '', 'swept away');
 });
 
 // ── The browser's half

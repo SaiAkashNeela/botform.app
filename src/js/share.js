@@ -4,15 +4,14 @@ import { COMFORTABLE_LENGTH, decode, encode } from './codec.js';
 import { copyFrom } from './copy.js';
 import { sampleAnswers } from './draft.js';
 import { allLinks, confirm, forgetProof, humanCheck, linkFor, proofFor, sendCode, shorten, unshorten } from './links.js';
-import { checkDestination, normalize, problems } from './schema.js';
+import { checkAddress } from './mailcheck.js';
+import { checkDestination, hookRoute, isSheet, normalize, problems } from './schema.js';
 import { buildScript } from './script.js';
 import { send } from './send.js';
 
 const PLACES = [
-  ['sheet', 'Google Sheet', 'A new row for each answer. Best for most forms.'],
-  ['discord', 'Discord', 'A message in a channel you run.'],
-  ['email', 'Email', 'An email for each answer, from us to your inbox.'],
-  ['none', 'Nowhere yet', 'People copy their answers and send them to you.'],
+  ['email', 'Email me', 'An email for each answer, straight to your inbox.'],
+  ['webhook', 'Webhook — Google Sheets, Zapier, Make, n8n…', 'Send each answer to your Google Sheet or any app that takes a webhook: Notion, Airtable, HubSpot, Excel and 7,000+ more.'],
 ];
 const out = (href, label) => h('a', { href, target: '_blank', rel: 'noopener' }, label);
 const attr = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -44,26 +43,31 @@ export function createShare(root, { get, setTo, setNotify, goTo }) {
     setTo({ type, value, ...(sig ? { sig } : {}) });
   }
 
-  function address(type, label, { note, ...props }) {
+  function address(type, label, { note, ...props }, changed = () => {}) {
     const why = h('p', { class: 'bad', id: 'why', role: 'alert', hidden: true });
     const input = h('input', { id: 'address', class: 'in-field', type: 'text', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'why', ...props });
     input.value = get().form.to.value;
+    const tell = (reason) => {
+      why.textContent = reason;
+      why.hidden = !reason;
+      input.toggleAttribute('aria-invalid', Boolean(reason));
+    };
     const judge = (strict) => {
       const { ok, why: reason } = checkDestination(type, input.value);
-      const wrong = !ok && Boolean(reason) && strict;
-      why.textContent = wrong ? reason : '';
-      why.hidden = !wrong;
-      input.toggleAttribute('aria-invalid', wrong);
+      tell(!ok && strict ? reason : '');
     };
     input.addEventListener('input', (e) => {
       drawn = { type, value: input.value };
       setTo({ type, value: input.value });
       judge(e.inputType?.startsWith('insertFromPaste') || !why.hidden);
+      changed(input.value);
+      // The last test was of the last address.
+      panel.querySelector('.tester .said')?.replaceChildren();
       refresh();
     });
-    input.addEventListener('change', () => judge(true));
+    input.addEventListener('change', () => { if (!checkDestination(type, input.value).ok) judge(true); });
     judge(true);
-    return h('div', { class: 'f' }, h('label', { for: 'address' }, label), input, note ? h('small', {}, note) : null, why);
+    return Object.assign(h('div', { class: 'f' }, h('label', { for: 'address' }, label), input, note ? h('small', {}, note) : null, why), { tell });
   }
 
   /** Sends made-up answers to the real destination, then says where to look. */
@@ -79,7 +83,9 @@ export function createShare(root, { get, setTo, setNotify, goTo }) {
       const { status, unsure, note, detail } = await send(form, sampleAnswers(form), { id: `test-${crypto.randomUUID()}`, source: { payload } });
       button.disabled = form.to.type === 'none';
       said.classList.add(status === 'sent' ? 'good' : 'wrong');
-      said.textContent = status === 'sent' ? arrived : unsure ? checkAt : note;
+      // The notes from send() talk to someone filling in the form. This is its owner.
+      const refused = form.to.type === 'webhook' ? 'That address couldn’t be reached, or it said no. Check that it’s right and switched on, then try again.' : 'The test email couldn’t be sent. Try again in a while.';
+      said.textContent = status === 'sent' ? arrived : unsure ? checkAt : navigator.onLine ? refused : note;
       if (status !== 'sent' && detail) said.append(h('small', {}, `Reply: ${detail}`));
     } }, 'Send a test answer');
     return h('div', { class: 'tester' }, button, said);
@@ -142,17 +148,31 @@ export function createShare(root, { get, setTo, setNotify, goTo }) {
       return [h('p', {}, 'We sent a code to ', h('b', {}, value), '. It can take a minute.'), form, human, said, h('div', { class: 'linkacts' }, resend, change)];
     }
 
-    const field = address('email', 'Your email address', { type: 'email', inputmode: 'email', autocomplete: 'email', placeholder: 'you@example.com' });
+    let typing;
+    // Asked once typing pauses, so a throwaway or misspelt address is caught before any code goes out.
+    const field = address('email', 'Your email address', { type: 'email', inputmode: 'email', autocomplete: 'email', placeholder: 'you@example.com' }, (typed) => {
+      clearTimeout(typing);
+      if (!checkDestination('email', typed).ok) return;
+      typing = setTimeout(async () => {
+        const why = await checkAddress(typed);
+        if (why && input.value === typed) field.tell(why);
+      }, 600);
+    });
     const input = field.querySelector('input');
     const go = h('button', { class: 'btn primary' }, 'Send code');
     const row = h('div', { class: 'inline' });
     input.replaceWith(row);
     row.append(input, go);
-    const form = h('form', { novalidate: true, onsubmit: (e) => {
+    const form = h('form', { novalidate: true, onsubmit: async (e) => {
       e.preventDefault();
       if (go.disabled) return;
       const { ok, value: email, why } = checkDestination('email', input.value);
-      if (!ok) { say(why || 'Type your email address first.', true); input.focus(); return; }
+      if (!ok) { field.tell(why || 'Type your email address first.'); input.focus(); return; }
+      go.disabled = true;
+      const bad = await checkAddress(email);
+      go.disabled = false;
+      if (input.value.trim() !== email) return;
+      if (bad) { field.tell(bad); input.focus(); return; }
       choose('email', email);
       if (get().form.to.sig) again('#test');
       else {
@@ -163,49 +183,62 @@ export function createShare(root, { get, setTo, setNotify, goTo }) {
     return [intro, form, human, said];
   }
 
+  /** The script and where it goes. Closed until asked for, because most people come back with an address in hand. */
+  function sheetSteps() {
+    const code = h('pre', { tabindex: '0', 'aria-label': 'Script' });
+    const fillIn = () => { code.textContent = template && buildScript(template, { title: get().form.title, notify: get().notify }); };
+    const copy = h('button', { type: 'button', class: 'btn', disabled: !template, onclick: () => { fillIn(); copyFrom(copy, code.textContent); } }, 'Copy the script');
+    const failed = h('p', { class: 'bad', hidden: true }, 'The script didn’t load. Check your connection and reload the page.');
+    const mail = h('input', { type: 'checkbox', onchange: () => { setNotify(mail.checked); fillIn(); } });
+    mail.checked = get().notify;
+    // Fetched ahead, because browsers only allow copying straight after a click.
+    if (!template) {
+      fetch(new URL('./data/script.txt', import.meta.url)).then((r) => (r.ok ? r.text() : Promise.reject(new Error()))).then((text) => {
+        template = text;
+        copy.disabled = false;
+        fillIn();
+      }).catch(() => { failed.hidden = false; });
+    }
+    fillIn();
+    return h('details', { class: 'older' }, h('summary', {}, 'Connect a Google Sheet in four steps'), h('div', {},
+      h('ol', { class: 'steps' },
+        h('li', {}, h('b', {}, 'Copy your script'),
+          h('label', { class: 'tick' }, mail, h('span', {}, 'Email me about each new answer')),
+          copy, failed,
+          h('details', { class: 'peek' }, h('summary', {}, 'Read it first'), code)),
+        h('li', {}, h('b', {}, 'Paste it into a new Sheet'),
+          h('p', {}, 'Open a ', out('https://sheets.new', 'new Google Sheet'), ', then ', h('strong', {}, 'Extensions › Apps Script'), '. Delete what’s there, paste, and save.')),
+        h('li', {}, h('b', {}, 'Deploy it'),
+          h('p', {}, h('strong', {}, 'Deploy › New deployment'), ', then choose ', h('strong', {}, 'Web app'), ' as the type. Execute as ', h('strong', {}, 'Me'), '. Who has access: ', h('strong', {}, 'Anyone'), '. Press Deploy and allow access.'),
+          h('details', { class: 'peek' }, h('summary', {}, 'Google says the app isn’t verified'), h('p', {}, 'That’s expected: the app is the script you just pasted, and Google hasn’t reviewed it. Choose Advanced, then “Go to” your project. The people filling in your form never see this.'))),
+        h('li', {}, h('b', {}, 'Paste its address here'), h('p', {}, 'Copy the Web app URL, which ends in ', h('strong', {}, '/exec'), ', into the box above. Then send a test.'))),
+      h('p', { class: 'fine' }, out('/guides/google-sheets/', 'Full guide and fixes'))));
+  }
+
   const PANELS = {
-    sheet() {
-      const code = h('pre', { tabindex: '0', 'aria-label': 'Script' });
-      const fillIn = () => { code.textContent = template && buildScript(template, { title: get().form.title, notify: get().notify }); };
-      const copy = h('button', { type: 'button', class: 'btn', disabled: !template, onclick: () => { fillIn(); copyFrom(copy, code.textContent); } }, 'Copy the script');
-      const failed = h('p', { class: 'bad', hidden: true }, 'The script didn’t load. Check your connection and choose Google Sheet again.');
-      const mail = h('input', { type: 'checkbox', onchange: () => { setNotify(mail.checked); fillIn(); } });
-      mail.checked = get().notify;
-      // Fetched ahead, because browsers only allow copying straight after a click.
-      if (!template) {
-        fetch(new URL('./data/script.txt', import.meta.url)).then((r) => (r.ok ? r.text() : Promise.reject(new Error()))).then((text) => {
-          template = text;
-          copy.disabled = false;
-          fillIn();
-        }).catch(() => { failed.hidden = false; });
-      }
-      fillIn();
+    email: verifier,
+    webhook() {
+      const badge = h('span', { class: 'badge', role: 'status' });
+      const way = h('p', { class: 'fine' });
+      const look = (value) => {
+        const { ok, value: url } = checkDestination('webhook', value);
+        badge.textContent = ok && isSheet(url) ? 'Google Sheet detected' : '';
+        way.hidden = !ok;
+        way.textContent = !ok ? '' : hookRoute(url) === 'relay'
+          ? `${/\/webhook-test\//.test(url) ? 'This looks like n8n’s test address, which only works while n8n is listening. Swap it for the Production URL before you share. ' : ''}Answers pass through BotForm on the way. We don’t store them.`
+          : 'Answers go from the person’s browser straight to this address. Anyone who digs it out of your form could post to it.';
+      };
+      const field = address('webhook', 'Webhook URL', { inputmode: 'url', placeholder: 'https://' }, look);
+      field.querySelector('label').append(badge);
+      look(get().form.to.value);
       return [
-        h('p', {}, 'You do this once per form. The script runs in your Google account, so answers go from the person’s browser to your Sheet and nowhere else.'),
-        h('ol', { class: 'steps' },
-          h('li', {}, h('b', {}, 'Copy your script'),
-            h('label', { class: 'tick' }, mail, h('span', {}, 'Email me about each new answer')),
-            copy, failed,
-            h('details', { class: 'peek' }, h('summary', {}, 'Read it first'), code)),
-          h('li', {}, h('b', {}, 'Paste it into a new Sheet'),
-            h('p', {}, 'Open a ', out('https://sheets.new', 'new Google Sheet'), ', then ', h('strong', {}, 'Extensions › Apps Script'), '. Delete what’s there, paste, and save.')),
-          h('li', {}, h('b', {}, 'Deploy it'),
-            h('p', {}, h('strong', {}, 'Deploy › New deployment'), ', then choose ', h('strong', {}, 'Web app'), ' as the type. Execute as ', h('strong', {}, 'Me'), '. Who has access: ', h('strong', {}, 'Anyone'), '. Press Deploy and allow access.'),
-            h('details', { class: 'peek' }, h('summary', {}, 'Google says the app isn’t verified'), h('p', {}, 'That’s expected: the app is the script you just pasted, and Google hasn’t reviewed it. Choose Advanced, then “Go to” your project. The people filling in your form never see this.'))),
-          h('li', {}, h('b', {}, 'Connect it'),
-            address('sheet', 'Web app URL', { inputmode: 'url', placeholder: 'https://script.google.com/macros/s/…/exec' }),
-            tester('It arrived. Look for a row of made-up answers in your Sheet’s “Answers” tab. You can delete it.', 'It was sent, but Google didn’t confirm it. Look in your Sheet. If there’s no new row, open Deploy › Manage deployments and check that access is set to Anyone.'))),
-        h('p', { class: 'fine' }, 'The script’s address is part of your form. Someone who finds it could send rows, but can’t read your Sheet. ', out('/guides/google-sheets/', 'Full guide and fixes')),
+        field, way,
+        tester('It arrived. Look for the made-up answers in your Sheet or app. You can delete them.', 'It was sent, but there was no receipt. Look in your Sheet or app. For a Sheet with no new row, open Deploy › Manage deployments and check that access is set to Anyone.'),
+        sheetSteps(),
+        h('p', { class: 'fine' }, 'Zapier, Make and n8n: ', out('/guides/webhook/', 'how to connect them')),
       ];
     },
-    discord: () => [
-      h('p', { class: 'warn' }, h('b', {}, 'Use a channel made for this form. '), 'The webhook URL is inside your form. Anyone who digs it out can post to the channel, or rename or delete the webhook.'),
-      h('p', {}, 'In Discord, open Server Settings, then Integrations. Create a webhook, choose that channel, and copy the webhook’s URL.'),
-      address('discord', 'Webhook URL', { inputmode: 'url', placeholder: 'https://discord.com/api/webhooks/…' }),
-      tester('It arrived. Look for the made-up answers in your channel.', 'It was sent, but Discord didn’t confirm it. Look in your channel.'),
-    ],
-    email: verifier,
-    none: () => [h('p', {}, 'At the end, people see a button that copies their answers. Fine for trying things out. For a real form, pick one of the others.')],
+    none: () => [],
   };
 
   function drawPanel(opening) {
@@ -287,7 +320,7 @@ export function createShare(root, { get, setTo, setNotify, goTo }) {
 
   const redraw = () => { shown = ''; return refresh(); };
 
-  /** Asks the Worker for a short link. When it can't have one, the private link is right there instead. */
+  /** Asks the Worker for a short link. When it can't have one, the long link is right there instead. */
   async function getLink(form, state, button) {
     button.disabled = true;
     button.textContent = 'Getting your link…';
@@ -347,10 +380,10 @@ export function createShare(root, { get, setTo, setNotify, goTo }) {
       const changed = form.title && allLinks().some((l) => l.title === form.title);
       const button = h('button', { type: 'button', class: 'btn primary', onclick: () => getLink(form, state, button) }, changed ? 'Get new link' : 'Get link');
       result.replaceChildren(...[warning,
-        h('div', { class: 'linkrow start' }, button, swap('Private link — nothing stored, longer')),
+        h('div', { class: 'linkrow start' }, button, swap('Long link — not saved as a short link')),
         h('p', { class: 'fine' }, changed
           ? 'This form has changed since its last link. That link still works, with the old questions.'
-          : 'We store the form, not the answers, so its link can be short. Delete it here whenever you like.'),
+          : 'We save the form, not the answers, so its link can be short. Delete it here whenever you like.'),
         olderLinks('')].filter(Boolean));
       return;
     }
@@ -363,13 +396,13 @@ export function createShare(root, { get, setTo, setNotify, goTo }) {
     const code = h('div', { class: 'qrbox' });
     result.replaceChildren(...[
       warning,
-      trouble && h('p', { class: 'warn', role: 'alert' }, `${trouble} Here’s the private link instead.`),
+      trouble && h('p', { class: 'warn', role: 'alert' }, `${trouble} Here’s the long link instead.`),
       h('div', { class: 'linkrow' }, readout, copy, h('a', { class: 'btn', href: link, target: '_blank', rel: 'noopener' }, 'Open'),
         phone && h('button', { type: 'button', class: 'btn', onclick: () => navigator.share({ title: form.title || 'Form', url: link }).catch(() => {}) }, 'Send')),
       id ? h('p', { class: 'fine' }, 'If you change the form, get a new link: this one keeps the old questions.')
         : h('p', { class: long ? 'warn' : 'fine' }, `${count(link.length)} characters, because the whole form${form.to.type === 'email' ? ', including your email address,' : ''} is in the link.`,
           long ? ' Some apps cut links this long, so test it where you’ll post it.' : '', ' If you change the form, share the new link.'),
-      h('div', { class: 'linkacts' }, swap(id ? 'Private link — nothing stored, longer' : 'Use a short link'), id && deleter(allLinks().find((l) => l.id === id).label, redraw)),
+      h('div', { class: 'linkacts' }, swap(id ? 'Long link — not saved as a short link' : 'Use a short link'), id && deleter(allLinks().find((l) => l.id === id).label, redraw)),
       h('div', { class: 'ways' }, code, h('div', { class: 'snips' },
         snippet('In your page', 'The chat, inside your own site.', embed.inline(link, form)),
         snippet('Corner bubble', 'A button that opens the chat.', embed.bubble(id || state, form)))),

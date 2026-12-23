@@ -1,0 +1,10 @@
+{
+  "name": "botform-api",
+  "private": true,
+  "type": "module",
+  "description": "BotForm's Worker: short links, email and webhooks a browser can't reach.",
+  "license": "MIT",
+  "dependencies": {
+    "@isan3/checkemail": "1.0.28"
+  }
+}

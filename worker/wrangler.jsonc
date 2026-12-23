@@ -13,10 +13,7 @@
   "vars": {
     "SITE": "https://botform.app",
     // Where the static pages come from. Empty means the address the visitor asked for, which is Pages behind the routes above.
-    "PAGES": "",
-    // All BotForm email in one day (UTC), and the most one form owner can get. The Cloudflare account is shared with other projects.
-    "DAILY_CAP": "300",
-    "OWNER_CAP": "100"
+    "PAGES": ""
   },
   // Also needed, as secrets: TOKEN_SECRET and TURNSTILE_SECRET.
   "kv_namespaces": [
@@ -26,13 +23,11 @@
   "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["forms@mail.botform.app"] }],
   "durable_objects": { "bindings": [{ "name": "METER", "class_name": "Meter" }] },
   "exports": { "Meter": { "type": "durable-object", "storage": "sqlite" } },
-  // Bursts. Approximate and per Cloudflare location, which is fine here: the exact daily caps are kept by Meter.
+  // Bursts, per visitor. Approximate and per Cloudflare location. Sending answers has no limit.
   "ratelimits": [
     { "name": "LINK_RATE", "namespace_id": "624101", "simple": { "limit": 10, "period": 60 } },
     { "name": "CODE_RATE", "namespace_id": "624102", "simple": { "limit": 4, "period": 60 } },
-    { "name": "CHECK_RATE", "namespace_id": "624103", "simple": { "limit": 10, "period": 60 } },
-    { "name": "SEND_RATE", "namespace_id": "624104", "simple": { "limit": 10, "period": 60 } },
-    { "name": "FORM_RATE", "namespace_id": "624105", "simple": { "limit": 30, "period": 60 } }
+    { "name": "CHECK_RATE", "namespace_id": "624103", "simple": { "limit": 10, "period": 60 } }
   ],
   // Only what the code logs itself: counts and error codes. Not each request's address and headers.
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }

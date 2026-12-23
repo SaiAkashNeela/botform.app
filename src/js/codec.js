@@ -2,7 +2,7 @@
 import { normalize, VERSION } from './schema.js';
 
 const TYPE_CODES = ['text', 'long', 'email', 'phone', 'number', 'url', 'choice', 'multi', 'yesno', 'rating', 'nps', 'date', 'say'];
-const DEST_CODES = ['none', 'sheet', 'discord', 'email'];
+const DEST_CODES = ['none', 'sheet', 'discord', 'email', 'webhook'];
 const OP_CODES = ['is', 'not', 'gte', 'lte', 'any'];
 const SHEET_PREFIX = 'https://script.google.com/';
 const DISCORD_PREFIX = 'https://discord.com/api/webhooks/';

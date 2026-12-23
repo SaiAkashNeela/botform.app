@@ -20,7 +20,29 @@ Where the site's claims about other products come from, and the documents the co
 | A value starting with `=` is read as a formula | <https://developers.google.com/apps-script/reference/spreadsheet/range> | 2026-12-23 |
 | A leading apostrophe marks text | <https://support.google.com/docs/answer/3094285> | 2026-12-23 |
 
+## Webhooks
+
+| Fact | Source | Checked |
+| --- | --- | --- |
+| Zapier: a page may post to a Catch Hook if it sets no custom Content-Type; bodies must be valid JSON, XML or form data | <https://help.zapier.com/hc/en-us/articles/8496291737485-Troubleshoot-webhooks-in-Zapier> | 2026-12-23 |
+| Zapier: Webhooks by Zapier, Catch Hook, Pick Off A Child Key, Copy, Test trigger; an address can keep answering 200 for hours after a Zap is off | <https://help.zapier.com/hc/en-us/articles/8496288690317-Trigger-Classic-Zaps-from-webhooks> | 2026-12-23 |
+| Zapier: a published Zap is on | <https://help.zapier.com/hc/en-us/articles/8496309697421-What-is-a-Classic-Zap> | 2026-12-23 |
+| Zapier: webhooks aren't in the Free plan | <https://docs.zapier.com/zaps/zap-limitations> | 2026-12-23 |
+| Zapier: the 14-day trial includes webhooks | <https://help.zapier.com/hc/en-us/articles/8496197192461-Get-started-with-your-free-Zapier-trial> | 2026-12-23 |
+| Zapier: over 10,000 apps, so "7,000+ more" is safe; Notion, Airtable, HubSpot and Microsoft Excel are among them | <https://zapier.com/apps> | 2026-12-23 |
+| Make: Custom webhook, Add, Successfully determined, Detect new values; takes JSON. Nothing about posting from a page | <https://apps.make.com/gateway> | 2026-12-23 |
+| Make: Immediately as data arrives | <https://help.make.com/schedule-a-scenario> | 2026-12-23 |
+| n8n: Test URL, Production URL, Listen for test event, HTTP Method, Publish | <https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/> | 2026-12-23 |
+
+## Email checks
+
+| Fact | Source | Checked |
+| --- | --- | --- |
+| How checkemail scores an address, and that it doesn't store or log them | <https://github.com/SaiAkashNeela/checkemail> | 2026-12-23 |
+
 ## Discord
+
+Only for links made before webhooks replaced it.
 
 | Fact | Source | Checked |
 | --- | --- | --- |

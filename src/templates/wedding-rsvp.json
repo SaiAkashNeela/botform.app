@@ -24,7 +24,7 @@
     ],
     [
       "Who can see our guests’ replies?",
-      "Only the two of you and anyone you share your Google Sheet, Discord channel or inbox with. BotForm never receives Sheet or Discord replies, and doesn’t keep the ones it emails."
+      "The two of you, and anyone you share your Google Sheet, inbox or app with. BotForm has no database of answers, though its analytics can record what’s shown on the screen. The privacy page explains how."
     ]
   ],
   "form": {

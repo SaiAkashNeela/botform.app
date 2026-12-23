@@ -115,7 +115,7 @@ const fill = (html) => html.replace(/\{\{(\w+)(?::(\w+))?(?::(\w+))?\}\}/g, (all
   return PIECES[name](one, two);
 });
 
-const LINKS = '<a href="/templates/">Templates</a><a href="/guides/google-sheets/">Sheet guide</a><a href="/guides/email/">Email guide</a><a href="/typeform-alternative/">Compared with Typeform</a><a href="/google-forms-alternative/">Compared with Google Forms</a><a href="/about/">About</a><a href="/privacy/">Privacy</a>';
+const LINKS = '<a href="/templates/">Templates</a><a href="/guides/google-sheets/">Google Sheets guide</a><a href="/guides/email/">Email guide</a><a href="/guides/webhook/">Webhook guide</a><a href="/typeform-alternative/">Compared with Typeform</a><a href="/google-forms-alternative/">Compared with Google Forms</a><a href="/about/">About</a><a href="/privacy/">Privacy</a>';
 
 const header = (path) => {
   const link = (href, label, more = '') => `<a href="${href}"${path === href ? ' aria-current="page"' : ''}${more}>${label}</a>`;
@@ -134,7 +134,7 @@ ${LINKS}
 
 const APP = {
   '@type': 'WebApplication', '@id': `${SITE}/#app`, name: 'BotForm', url: `${SITE}/`,
-  description: 'Forms that work like a chat with a friendly bot. Answers go to the form owner’s Google Sheet, Discord channel or email.',
+  description: 'Forms that work like a chat with a friendly bot. Answers go to the form owner’s email, Google Sheet or any app that takes a webhook.',
   applicationCategory: 'BusinessApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript',
   isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   license: 'https://opensource.org/license/mit', author: { '@type': 'Person', name: 'Sai Akash Neela', url: AUTHOR },
@@ -195,7 +195,7 @@ ${mods.map((m) => `<link rel="modulepreload" href="${JS}/${m}">`).join('\n')}
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 ${structured(page)}
-<script defer src="https://pilotfox.app/api/s.js" data-site="${PILOTFOX}"></script>
+${page.tidy ? `<script src="${JS}/${page.tidy}.js"></script>\n` : ''}<script defer src="https://pilotfox.app/api/s.js" data-site="${PILOTFOX}"></script>
 </head>`;
   const foot = `${page.js ? `<script type="module" src="${JS}/${page.js}.js"></script>\n` : ''}</body>\n</html>\n`;
   const body = page.bare
@@ -234,7 +234,7 @@ for (const [i, t] of templates.entries()) {
 <section class="under">
 <details><summary>All ${t.form.qs.filter((q) => q.type !== 'say').length} questions in this form</summary><ol class="qlist">${t.form.qs.map(shown).join('')}</ol></details>
 ${t.faq.map(([q, a]) => `<details class="q"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n')}
-<details class="q"><summary>Where do the answers go?</summary><p>To the Google Sheet, Discord channel or email address you choose. Sheet and Discord answers go straight there from the person’s browser. Emailed answers pass through BotForm to be sent, and we don’t keep them. Setup guides: <a href="/guides/google-sheets/">Google Sheets</a> and <a href="/guides/email/">email</a>.</p></details>
+<details class="q"><summary>Where do the answers go?</summary><p>To your email, your Google Sheet, or any app that takes a webhook, such as Zapier, Make or n8n. Setup guides: <a href="/guides/google-sheets/">Google Sheets</a>, <a href="/guides/email/">email</a> and <a href="/guides/webhook/">webhooks</a>.</p></details>
 </section>
 <section class="next"><h2>More templates</h2><ul class="tiles">${more.map(tile).join('')}</ul></section>
 <script type="application/json" id="form">${json(t.form)}</script>`,
@@ -254,11 +254,13 @@ const entry = (p) => `- [${p.title.split(' | ')[0]}](${SITE}${p.path}): ${p.desc
 const pick = (test) => open.filter((p) => test(p.path)).map(entry).join('\n');
 write('llms.txt', `# BotForm
 
-> A free, open-source form builder. The form runs as a chat with a bot, and answers go to a Google Sheet, Discord channel or email address the form owner chooses. No account. BotForm sets no limit on Sheet or Discord answers; email is limited to 100 answers a day per address, within a daily total shared by all forms.
+> A free, open-source form builder. The form runs as a chat with a bot, and answers go to the form owner's email, their Google Sheet, or any app that takes a webhook (Zapier, Make, n8n and others). No account. BotForm sets no limit on answers; Google, Cloudflare and other services in between have their own.
 
-How it works: a form gets a short link, ${SITE}/f/ plus 7 characters, and is stored on Cloudflare until its maker deletes the link. A longer private link holds the whole form after the # sign instead, and BotForm doesn't store it. Either link opens a page that runs the chat in the browser.
+How it works: a form gets a short link, ${SITE}/f/ plus 7 characters, and is stored on Cloudflare until its maker deletes the link. A long link holds the whole form after the # sign instead, and isn't saved as a short link. Either link opens a page that runs the chat in the browser.
 
-Where answers go: Google Sheet and Discord answers go straight from the respondent's browser to the owner, and BotForm never receives them. For Google Sheets, the owner pastes a short Apps Script into their own Sheet and deploys it as a web app. Email answers pass through a small open-source Cloudflare Worker, which sends them from forms@mail.botform.app and doesn't store them. The owner verifies their address once with a 6-digit code.
+Where answers go: for Google Sheets, the owner pastes a short Apps Script into their own Sheet, deploys it as a web app and uses its address as the webhook; the respondent's browser posts to it directly, as it does for Zapier. Email and other webhooks pass through a small open-source Cloudflare Worker, which doesn't store the answers. Email comes from forms@mail.botform.app, and the owner verifies their address once with a 6-digit code. Webhooks receive JSON, documented at ${SITE}/guides/webhook/.
+
+What's recorded: the site uses PilotFox analytics with session replay, on forms too. Typed input is masked, but answers shown in the chat can appear in a replay. Global Privacy Control opts out. Details: ${SITE}/privacy/
 
 What it doesn't do: file uploads, payments, a hosted dashboard, or team accounts. A form can't be changed after its link is shared; editing makes a new link.
 

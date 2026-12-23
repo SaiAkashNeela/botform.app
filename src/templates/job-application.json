@@ -20,7 +20,7 @@
     ],
     [
       "Where are applications stored?",
-      "Only where you send them: your own Google Sheet, Discord channel or email. BotForm doesn’t keep a copy, so looking after them is in your hands."
+      "Where you send them: your own Google Sheet, inbox or app. BotForm has no database of answers, though its analytics can record what’s shown on the screen. The privacy page explains how."
     ],
     [
       "Can I use one form for several roles?",

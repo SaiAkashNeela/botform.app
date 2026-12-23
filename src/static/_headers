@@ -1,28 +1,29 @@
 # Pages joins headers from overlapping rules with a comma, and two policies both apply.
 # So a page that needs something looser first removes the site-wide policy (the "!" line), then sets its own.
 
-# script-src names the one PilotFox file, not the whole host, so nothing else from there can run.
+# script-src names PilotFox's two files, the tracker and the session recorder, so nothing else from there can run.
+# style-src-attr is for the recorder, which compares style changes through a style attribute. Style elements stay blocked.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://pilotfox.app/api/s.js; connect-src 'self' https://pilotfox.app; img-src 'self' data:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://pilotfox.app/api/s.js https://pilotfox.app/api/r.js; connect-src 'self' https://pilotfox.app; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 
 # The form itself. Two differences:
-# connect-src: Sheet and Discord answers go from the visitor's browser to the owner's Apps Script (which redirects to
-#   script.googleusercontent.com for its reply) or Discord webhook. No other host can receive them.
-#   Email answers go to /api/ on this site, which 'self' covers.
+# connect-src: the apps that take answers straight from the visitor's browser. Keep it in step with DIRECT in src/js/schema.js.
+#   Google Sheets (Apps Script redirects to script.googleusercontent.com for its reply), and Discord for older links.
+#   Email and every other webhook go to /api/ on this site, which 'self' covers. checkemail.dev checks email addresses.
 # frame-ancestors *: owners embed their forms on their own sites. Only this page can be framed.
 /f/*
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://pilotfox.app/api/s.js; connect-src 'self' https://pilotfox.app https://script.google.com https://script.googleusercontent.com https://discord.com; img-src 'self' data:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors *
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://pilotfox.app/api/s.js https://pilotfox.app/api/r.js; connect-src 'self' https://pilotfox.app https://script.google.com https://script.googleusercontent.com https://discord.com https://hooks.zapier.com https://checkemail.dev; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors *
   X-Robots-Tag: noindex
 
-# The builder sends a test answer to the same three hosts. It also loads Turnstile, Cloudflare's check for bots,
+# The builder sends test answers to the same places and checks the owner's address. It also loads Turnstile, Cloudflare's check for bots,
 # when someone asks for a code to verify their email address, and not before.
 /build/*
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://pilotfox.app/api/s.js https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://pilotfox.app https://script.google.com https://script.googleusercontent.com https://discord.com; img-src 'self' data:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://pilotfox.app/api/s.js https://pilotfox.app/api/r.js https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://pilotfox.app https://script.google.com https://script.googleusercontent.com https://discord.com https://hooks.zapier.com https://checkemail.dev; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
 # Pages end in a slash. Kept apart from /assets/* so the two cache rules never meet.
 /

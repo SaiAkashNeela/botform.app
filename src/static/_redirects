@@ -1,0 +1,2 @@
+# The guides live under /guides/. This catches the singular.
+/guide/* /guides/:splat 301

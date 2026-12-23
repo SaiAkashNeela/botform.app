@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { decode, encode } from '../../src/js/codec.js';
 import { isHidden, normalize } from '../../src/js/schema.js';
-import { nameOf } from '../src/email.js';
+import { nameOf } from '../src/sends.js';
 import { code, ownerSig, stopToken } from '../src/tokens.js';
 
 const [BASE = 'http://127.0.0.1:8797', TOKEN_SECRET = 'local-only'] = process.argv.slice(2);
@@ -41,7 +41,7 @@ assert.match(page.text, /<title>Tom &amp; "Jo" &lt;b&gt;\w+&lt;\/b&gt; \| BotFor
 assert.match(page.text, /property="og:title" content="Tom &amp; &quot;Jo&quot; <b>/);
 assert.match(page.text, new RegExp(`property="og:url" content="[^"]+/f/${link.id}"`));
 assert.equal((await decode(stateIn(page.text))).qs.length, 2);
-assert.doesNotMatch(page.text, /pilotfox/);
+assert.match(page.text, /pilotfox\.app\/api\/s\.js/);
 assert.equal(page.headers.get('x-robots-tag'), 'noindex');
 assert.equal(page.headers.get('cache-control'), 'no-store');
 assert.match(page.headers.get('content-security-policy'), /frame-ancestors \*/);
@@ -49,6 +49,13 @@ ok('a short link’s page carries the form, its name and a preview, all escaped'
 assert.equal((await fetch(`${BASE}/f/${link.id}`, { method: 'HEAD' })).status, 200);
 assert.equal((await call('GET', `/f/${link.id}/`)).status, 200);
 ok('HEAD and a trailing slash work');
+
+// These two look up real mail records, over DNS. Locally, the code is written to a file, not emailed.
+const verify = (email) => call('POST', '/api/verify', { email, turnstile: 'XXXX.DUMMY.TOKEN.XXXX' });
+const [throwaway, real] = [await verify('someone@mailinator.com'), await verify('hello@cloudflare.com')];
+assert.deepEqual([throwaway.status, throwaway.json.say], [400, 'Use a valid email — disposable addresses aren’t allowed.']);
+assert.equal(real.status, 200, real.text);
+ok('a disposable address gets no code, and a real one does');
 
 const sig = await ownerSig(env, owner);
 const { json: { sig: got } } = await call('POST', '/api/confirm', { email: owner, code: await code(env, owner, Date.now()) });
@@ -70,6 +77,13 @@ assert.deepEqual((await send()).json, { ok: true, repeat: true });
 assert.deepEqual((await send({ id: undefined, payload: await encode(form), key: `${key}-2` })).json, { ok: true });
 assert.equal((await send({ answers: { q1: 'x' } })).json.error, 'answers');
 ok('answers are emailed once, by id or by payload');
+
+const hook = 'https://hooks.no-such-host-for-botform-checks.com/in/secret-path';
+const { json: hooked } = await call('POST', '/api/links', { payload: await encode(make({ type: 'webhook', value: hook })) });
+const relayed = await call('GET', `/f/${hooked.id}`);
+assert.ok(isHidden((await decode(stateIn(relayed.text))).to) && !relayed.text.includes('secret-path'));
+assert.equal((await call('POST', '/api/hook', { id: hooked.id, answers, key: `${key}-h` })).json.error, 'hook');
+ok('a relayed webhook’s address isn’t in the page, and one that can’t be reached says so');
 
 const name = await nameOf(await decode(await encode(form)));
 const stop = `/api/stop?f=${name}&o=${sig}&t=${await stopToken(env, sig, name)}`;

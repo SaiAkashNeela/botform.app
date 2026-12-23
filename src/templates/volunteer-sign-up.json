@@ -20,7 +20,7 @@
     ],
     [
       "Is BotForm free for charities and community groups?",
-      "It’s free for everyone, with no account. It sets no limit on answers sent to a Google Sheet or Discord, though their own limits apply. By email, you can get up to 100 a day."
+      "It’s free for everyone, with no account. It sets no limit on answers, though Google, Cloudflare and any app you connect have their own."
     ]
   ],
   "form": {

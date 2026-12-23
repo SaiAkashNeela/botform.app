@@ -20,7 +20,7 @@
     ],
     [
       "Does BotForm charge per registration?",
-      "No. BotForm is free and needs no account. It sets no limit on answers sent to a Google Sheet or Discord, though their own limits apply. By email, you can get up to 100 a day."
+      "No. BotForm is free and needs no account. It sets no limit on answers, though Google, Cloudflare and any app you connect have their own."
     ]
   ],
   "form": {

@@ -14,7 +14,7 @@ export async function createLink(request, env, now) {
   await slowDown(env.LINK_RATE, await visitor(env, ipOf(request), dayOf(now)));
   const { payload } = await readJSON(request, MAX_PAYLOAD + 100);
   if (typeof payload !== 'string') throw new Refusal(400, 'form', 'There’s no form in that request.');
-  if (payload.length > MAX_PAYLOAD) throw new Refusal(413, 'size', 'This form is too long for a short link. Use the private link instead.');
+  if (payload.length > MAX_PAYLOAD) throw new Refusal(413, 'size', 'This form is too long for a short link. Use the long link instead.');
   const form = await decode(payload).catch((error) => { throw new Refusal(400, 'form', error.message); });
   if (problems(form).some((p) => p.level === 'stop')) throw new Refusal(400, 'form', 'This form isn’t finished yet.');
   if (form.to.type === 'email' && !await isConfirmed(env, form.to)) throw new Refusal(403, 'email', 'Verify your email address again, then get the link.');

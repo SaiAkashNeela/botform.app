@@ -5,7 +5,7 @@
   "group": "Business",
   "blurb": "Takes the message, then asks how each person would like to hear back.",
   "title": "Free contact form template | BotForm",
-  "desc": "A contact form that runs as a short chat. It takes the message, asks how to reply, and sends it all to your Google Sheet, Discord or email.",
+  "desc": "A contact form that runs as a short chat. It takes the message, asks how to reply, and sends it all to your email, Google Sheet or an app.",
   "h1": "Contact form template",
   "lede": "A front desk for your website. It finds out who’s writing and why, takes the message, and only asks for the contact detail it needs.",
   "notes": [
@@ -16,11 +16,11 @@
   "faq": [
     [
       "Is this contact form really free?",
-      "Yes. BotForm is free and needs no account. It sets no limit on answers sent to a Google Sheet or Discord, though their own limits apply. By email, you can get up to 100 a day."
+      "Yes. BotForm is free and needs no account. It sets no limit on answers, though Google, Cloudflare and any app you connect have their own."
     ],
     [
       "Where do the messages go?",
-      "To the place you choose: your own Google Sheet, a Discord channel or your email. Sheet and Discord messages go straight there. Emailed ones pass through BotForm to be sent, and we don’t keep them."
+      "To the place you choose: your email, your own Google Sheet, or any app that takes a webhook."
     ],
     [
       "Can I change the form after sharing it?",

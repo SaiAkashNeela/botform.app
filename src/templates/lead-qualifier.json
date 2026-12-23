@@ -16,11 +16,11 @@
   "faq": [
     [
       "Can I send leads to my CRM?",
-      "Not directly. BotForm sends answers to a Google Sheet, a Discord channel or email. Many CRMs can import from a Google Sheet, so that’s usually the easiest route."
+      "Yes, with a webhook. Paste an address from Zapier, Make or n8n, and they can add each lead to HubSpot and other CRMs."
     ],
     [
       "Is it free for business use?",
-      "Yes. BotForm is free and needs no account. It sets no limit on answers sent to a Google Sheet or Discord, though their own limits apply. By email, you can get up to 100 a day."
+      "Yes. BotForm is free and needs no account. It sets no limit on answers, though Google, Cloudflare and any app you connect have their own."
     ],
     [
       "Can I score leads automatically?",

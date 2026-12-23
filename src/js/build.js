@@ -375,7 +375,7 @@ function editor(q) {
     out.push(h('div', { class: 'two' }, ...[['min', 'Lowest allowed'], ['max', 'Highest allowed']].map(([end, label]) => field(label, q[end], (value) => set(patch(id, { [end]: value })), { inputmode: 'decimal', placeholder: 'No limit' }))));
   }
   if (!say) {
-    const column = field('Column in your Sheet', q.key, () => {}, { maxlength: LIMITS.key, 'data-column': true });
+    const column = field('Column name', q.key, () => {}, { maxlength: LIMITS.key, 'data-column': true });
     const input = column.querySelector('input');
     // Applied when typing stops, so a half-written name never collides with another column.
     input.addEventListener('change', () => {
@@ -526,6 +526,12 @@ $('#clear').addEventListener('click', () => {
   });
 });
 
+/** Moves a form from an older link or draft to today's two destinations. A Sheet is a webhook now, at the same address. */
+function current(next) {
+  if (next.to.type === 'sheet') return { ...next, to: { type: 'webhook', value: next.to.value } };
+  return next.to.type === 'discord' ? { ...next, to: { type: 'none', value: '' } } : next;
+}
+
 /** Shows a different form, from the top. */
 function load(next) {
   openId = '';
@@ -538,7 +544,7 @@ function load(next) {
 }
 
 /** Swaps the draft for a template or a link, and offers the old one back when it held real work. */
-function swap(next, name) {
+function swap(next, name, note = '') {
   const before = { form, extras };
   const worked = JSON.stringify(normalize(form)) !== JSON.stringify(normalize(starter())) && JSON.stringify(normalize(form)) !== JSON.stringify(normalize(next));
   extras = { notify: false, kept: { [next.to.type]: next.to.value } };
@@ -546,11 +552,11 @@ function swap(next, name) {
   save();
   if (tab !== 'questions' && wide.matches) show('questions');
   if (worked) {
-    toast(`${name} opened in place of your draft.`, 'Bring it back', () => {
+    toast(`${name} opened in place of your draft.${note && ` ${note}`}`, 'Bring it back', () => {
       extras = before.extras;
       back(before.form, '');
     });
-  }
+  } else if (note) toast(note);
 }
 
 async function template(slug) {
@@ -564,9 +570,10 @@ async function template(slug) {
 async function fromLink(state) {
   const { decode } = await import('./codec.js');
   const next = await decode(state);
+  const { to } = next;
   // A short link doesn't give its owner's address away, so a copy starts without one.
-  if (isHidden(next.to)) next.to = { type: 'none', value: '' };
-  swap(next, 'Form');
+  if (isHidden(to)) next.to = { type: 'none', value: '' };
+  swap(current(next), 'Form', to.type === 'discord' ? 'New links can’t send to Discord, so choose a new place under Share. Links already shared still work.' : '');
 }
 
 /** The form behind a pasted link of either kind. */
@@ -625,8 +632,8 @@ window.addEventListener('hashchange', fromHash);
 
 const draft = saved();
 if (draft) {
-  form = { ...starter(), ...draft.form };
-  extras = { notify: Boolean(draft.notify), kept: draft.kept ?? {} };
+  form = current({ ...starter(), ...draft.form });
+  extras = { notify: Boolean(draft.notify), kept: { webhook: draft.kept?.sheet, ...draft.kept } };
 }
 titleField.value = form.title;
 draw();

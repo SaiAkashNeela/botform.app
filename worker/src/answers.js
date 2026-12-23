@@ -7,7 +7,7 @@ export const MAX_ANSWERS = 20_000;
  * Replays the form. Returns the tidied answers, or null when something doesn't fit:
  * an answer the chat would have refused, one to a question that was never reached, or a form left halfway.
  */
-export function readAnswers(form, raw) {
+export function readAnswers(form, raw, max = MAX_ANSWERS) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const answers = {};
   for (;;) {
@@ -22,7 +22,7 @@ export function readAnswers(form, raw) {
     answers[at] = result.value;
   }
   if (Object.keys(raw).length !== Object.keys(answers).length) return null;
-  return JSON.stringify(answers).length <= MAX_ANSWERS ? answers : null;
+  return JSON.stringify(answers).length <= max ? answers : null;
 }
 
 const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');

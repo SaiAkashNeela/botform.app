@@ -178,3 +178,19 @@ test('form titles can’t break out of the script', () => {
     assert.equal(log.mail[0][1], `New answer: ${title.replace(/\s+/g, ' ')}`);
   }
 });
+
+test('the webhook format fills the same columns as the first one did', () => {
+  const tabs = [sheet('Sheet1')];
+  const body = {
+    id: 'w1', form: { title: 'Party', id: 'abc1234' }, submitted_at: '2026-12-23T10:00:00.000Z',
+    answers: { Name: '=1+1', Food: ['Vegan', 'காய்'] },
+    questions: [{ key: 'Name', text: 'Name?', type: 'text' }, { key: 'Guests', text: 'How many?', type: 'number' }, { key: 'Food', text: 'Food?', type: 'multi' }],
+  };
+  const { post } = run({}, tabs);
+  assert.deepEqual(post(body), { ok: true, repeat: false });
+  const [answers] = tabs.filter((t) => t.name === 'Answers');
+  assert.deepEqual([...answers.rows[0]].slice(1), ['Name', 'Guests', 'Food'], 'question order, even for a question nobody was asked');
+  assert.match(String(answers.rows[1][1]), /^'=1\+1$/, 'a formula is stored as text');
+  assert.match(String(answers.rows[1][3]), /Vegan.*காய்/);
+  assert.equal(post(body).repeat, true);
+});

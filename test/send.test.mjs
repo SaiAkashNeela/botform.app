@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { normalize } from '../src/js/schema.js';
-import { answersText, discordBody, mailtoHref, payload, send } from '../src/js/send.js';
+import { answersText, discordBody, hookBody, mailtoHref, payload, send } from '../src/js/send.js';
 
 const SHEET = `https://script.google.com/macros/s/${'A'.repeat(40)}/exec`;
 const make = (type, value, qs) => normalize({
@@ -76,4 +76,64 @@ test('mailto follows RFC 6068', async () => {
 test('copied answers read like a note', () => {
   assert.equal(answersText(make('none', ''), { q1: 'Priya', q3: null }), 'RSVP\n\nName: Priya\nNote: Skipped');
   assert.equal(payload(make('none', ''), { q1: 'x' }, { trap: 'y' }).trap, 'y');
+});
+
+const ZAP = 'https://hooks.zapier.com/hooks/catch/1234567/f8f22dgg/';
+
+test('the webhook body is what the guide documents', () => {
+  const form = make('webhook', ZAP, [{ type: 'text', text: 'Name?', key: 'Name' }, { type: 'say', text: 'Hi' }, { type: 'multi', text: 'Food?', key: 'Food', options: ['Vegan', 'No nuts'] }, { type: 'long', text: 'Note?', key: 'Note', required: false }]);
+  const now = new Date('2026-12-23T18:04:11Z');
+  assert.deepEqual(hookBody(form, { q1: 'Ada', q3: ['Vegan'], q4: null }, { id: 'one', link: 'abc1234', now }), {
+    id: 'one', form: { title: 'RSVP', id: 'abc1234' }, submitted_at: '2026-12-23T18:04:11.000Z',
+    answers: { Name: 'Ada', Food: ['Vegan'], Note: '' },
+    questions: [{ key: 'Name', text: 'Name?', type: 'text' }, { key: 'Food', text: 'Food?', type: 'multi' }, { key: 'Note', text: 'Note?', type: 'long' }],
+  });
+  assert.deepEqual(hookBody(form, {}, { id: 'one', now }).form, { title: 'RSVP' }, 'no id for a long link');
+});
+
+test('Zapier is posted to directly, without a preflight', async () => {
+  let seen;
+  const source = { id: 'abc1234' };
+  assert.equal((await send(make('webhook', ZAP), answers, { id: 'one', source }, async (url, init) => { seen = { url, ...init }; return new Response('{}'); })).status, 'sent');
+  assert.equal(seen.url, ZAP);
+  assert.deepEqual(Object.keys(seen.headers), ['Content-Type']);
+  assert.match(seen.headers['Content-Type'], /^text\/plain/);
+  assert.deepEqual(Object.keys(JSON.parse(seen.body)), ['id', 'form', 'submitted_at', 'answers', 'questions']);
+  assert.equal((await send(make('webhook', ZAP), answers, {}, reply(410, ''))).final, true);
+  assert.match((await send(make('webhook', ZAP), answers, {}, async () => { throw new TypeError('x'); })).note, /could arrive twice/);
+});
+
+test('other webhooks go through the Worker, with no address in the request for a short link', async () => {
+  for (const to of ['https://hook.eu1.make.com/abc', 'https://acme.app.n8n.cloud/webhook/x', 'https://n8n.acme-tools.com/webhook/x']) {
+    let seen;
+    await send(make('webhook', to), answers, { id: 'one', source: { id: 'abc1234' } }, async (url, init) => { seen = { url, body: init.body }; return new Response('{"ok":true}'); });
+    assert.equal(seen.url, '/api/hook');
+    assert.ok(!seen.body.includes(to));
+  }
+});
+
+test('a Sheet through the webhook gets both formats, so scripts already deployed keep working', async () => {
+  const bodies = [];
+  const catcher = async (url, init) => { bodies.push(JSON.parse(init.body)); return new Response('{"ok":true}'); };
+  await send(make('sheet', SHEET), answers, { id: 'one' }, catcher);
+  await send(make('webhook', SHEET), answers, { id: 'one' }, catcher);
+  const [old, now] = bodies;
+  assert.deepEqual(Object.keys(old), ['formId', 'id', 'submittedAt', 'columns', 'answers'], 'links already shared send exactly what they did');
+  for (const name of ['id', 'columns', 'answers']) assert.deepEqual(now[name], old[name]);
+  assert.ok(now.formId && now.submittedAt && now.submitted_at && now.questions && now.form);
+});
+
+test('only public https addresses can be webhooks', async () => {
+  const { checkDestination, hookRoute } = await import('../src/js/schema.js');
+  for (const bad of ['http://acme-tools.com/x', 'https://localhost/x', 'https://10.0.0.1/', 'https://[::1]/', 'https://nas.local/', 'https://botform.app/api/hook', 'https://me:pw@acme-tools.com/', 'acme', 'https://discord.com/api/webhooks/123456/' + 'a'.repeat(68)]) assert.equal(checkDestination('webhook', bad).ok, false, bad);
+  assert.deepEqual([SHEET, ZAP, 'https://hooks.zapier.com.evil.com/'].map(hookRoute), ['sheet', 'direct', 'relay']);
+});
+
+test('the policy lets pages reach exactly the places that are posted to directly', async () => {
+  const { readFileSync } = await import('node:fs');
+  const headers = readFileSync(new URL('../src/static/_headers', import.meta.url), 'utf8');
+  const policies = [...headers.matchAll(/^(\/\S*)\n(?:  !.*\n)?  Content-Security-Policy: .*?connect-src ([^;]+);/gm)].map(([, path, to]) => [path, to]);
+  assert.deepEqual(policies.map(([path]) => path), ['/*', '/f/*', '/build/*']);
+  assert.equal(policies[0][1], "'self' https://pilotfox.app");
+  for (const [, to] of policies.slice(1)) for (const host of ['script.google.com', 'script.googleusercontent.com', 'hooks.zapier.com', 'discord.com', 'checkemail.dev']) assert.ok(to.split(' ').includes(`https://${host}`), host);
 });

@@ -74,6 +74,8 @@ details > :not(summary) { padding-block-end: var(--s4); max-width: 66ch; color: 
 .doc li::marker { color: var(--ink-3); }
 .doc .note { color: var(--ink-3); font-size: .9063rem; }
 .doc code { font: 500 .9em/1.4 var(--mono); background: var(--bg-2); padding: .12em .36em; border-radius: 5px; overflow-wrap: anywhere; }
+.doc pre { margin-block: var(--s3) var(--s4); padding: var(--s4); overflow-x: auto; background: var(--bg-2); border-radius: 12px; }
+.doc pre code { padding: 0; background: none; font-size: .8438rem; line-height: 1.55; overflow-wrap: normal; }
 .tw { overflow-x: auto; }
 .cmp { width: 100%; border-collapse: collapse; font-size: .9688rem; line-height: 1.4; }
 .cmp caption { text-align: start; padding-block-end: var(--s2); color: var(--ink-3); font-size: .9063rem; }

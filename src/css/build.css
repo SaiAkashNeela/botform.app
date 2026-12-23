@@ -151,6 +151,8 @@ select.in-field { padding-inline-end: 30px; appearance: none; text-overflow: ell
 .older li small { margin-inline-start: var(--s3); color: var(--ink-3); font-size: .9063rem; }
 .verified { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s4); padding: 4px 14px; border-radius: var(--r2); background: var(--accent-soft); line-height: 1.45; }
 .verified b { font-weight: 600; overflow-wrap: anywhere; }
+.badge { margin-inline-start: var(--s3); padding: 2px 9px 3px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-deep); font-weight: 550; font-size: .8125rem; }
+.badge:empty { display: none; }
 .human:empty { display: none; }
 .inline .in-field { flex: 1; min-width: 0; }
 .todo { display: grid; gap: var(--s2); }

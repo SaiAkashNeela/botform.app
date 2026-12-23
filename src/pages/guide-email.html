@@ -12,8 +12,8 @@ og: home
 
 <h2>The four steps</h2>
 <ol class="nums">
-<li><h3>Choose Email</h3><p>In the builder, open <strong>Share</strong> and choose <strong>Email</strong>.</p></li>
-<li><h3>Type your address</h3><p>Use the inbox where you want the answers. After a quick check that you’re not a bot, we’ll send it a six-digit code.</p></li>
+<li><h3>Choose Email me</h3><p>In the builder, open <strong>Share</strong> and choose <strong>Email me</strong>.</p></li>
+<li><h3>Type your address</h3><p>Use the inbox where you want the answers. Disposable addresses don’t work. After a quick check that you’re not a bot, we’ll send it a six-digit code.</p></li>
 <li><h3>Type the code</h3><p>Look for an email from <strong>forms@mail.botform.app</strong> and copy the code into the builder. This browser remembers the address, so you won’t need a code for your next form.</p></li>
 <li><h3>Get your link</h3><p>Press <strong>Get link</strong>. Before you share it, open the form and answer it yourself, so you can see what arrives.</p></li>
 </ol>
@@ -21,10 +21,11 @@ og: home
 <h2>Questions</h2>
 <details class="q"><summary>The code didn’t arrive. What now?</summary><p>Check your spam folder and the spelling of your address. Give it a few minutes, then send another code. If emails to your address have bounced or been marked as spam before, Cloudflare, which delivers them, may refuse to send there. Try a different address.</p></details>
 <details class="q"><summary>Can I reply to the person who answered?</summary><p>Yes, if your form has an email question and they answered it. Hit reply and your message goes to them. They’ll see the address you reply from.</p></details>
-<details class="q"><summary>How many answers can I get?</summary><p>Up to 100 emails a day for each address. All BotForm forms also share a daily limit. When either is reached, the person sees a “Copy my answers” button, so they can send them to you another way. If you expect a rush, <a href="/guides/google-sheets/">use a Google Sheet</a>.</p></details>
+<details class="q"><summary>How many answers can I get?</summary><p>We don’t set a limit. Cloudflare, which sends the emails, has a daily sending limit that all BotForm forms share. If that’s ever reached, the person is told and gets a “Copy my answers” button, so they can send them to you another way. If you expect a rush, <a href="/guides/google-sheets/">use a Google Sheet</a>.</p></details>
 <details class="q"><summary>How do I stop the emails?</summary><p>Open “Stop emails from this form” at the bottom of any answer. That page can also stop all BotForm emails to your address. If you stop them all and change your mind, verify the address again.</p></details>
-<details class="q"><summary>Can people see my email address?</summary><p>Not in a short link, where it’s removed before the page is sent. A private link contains the whole form, so anyone who has it can read your address.</p></details>
-<details class="q"><summary>Does BotForm keep the answers?</summary><p>No. They pass through a small open-source program that sends the email and doesn’t store them. We can’t send an answer again, so keep the emails you need.</p></details>
+<details class="q"><summary>My address was refused. Why?</summary><p>We check that an address can receive email and isn’t from a disposable service, using <a href="https://checkemail.dev">checkemail.dev</a>. If yours is turned away by mistake, look for a typo, then try another address.</p></details>
+<details class="q"><summary>Can people see my email address?</summary><p>Not in a short link, where it’s removed before the page is sent. A long link contains the whole form, so anyone who has it can read your address.</p></details>
+<details class="q"><summary>Does BotForm keep the answers?</summary><p>Our email program doesn’t store them, so we can’t send an answer again. Keep the emails you need. Our analytics tool does record visits, and that can include answers shown on the screen. The <a href="/privacy/">privacy page</a> explains it.</p></details>
 <details class="q"><summary>What does Cloudflare keep?</summary><p>A delivery log, for 31 days: from, to, subject, status and similar details. The subject includes your form’s title, so keep private details out of it. The log doesn’t include the answers. If your address bounces or an email is marked as spam, Cloudflare also adds the address to a list it won’t send to.</p></details>
 <p class="note">Cloudflare details are from its pages on <a href="https://developers.cloudflare.com/email-service/observability/metrics-analytics/">delivery data</a> and <a href="https://developers.cloudflare.com/email-service/concepts/suppressions/">blocked addresses</a>. Checked 23 December 2026. The <a href="/privacy/">privacy page</a> has the rest.</p>
 </article>

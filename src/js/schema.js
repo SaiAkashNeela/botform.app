@@ -32,9 +32,10 @@ export const COLORS = {
 // is/not compare text; gte/lte compare numbers; any matches whatever was answered, even a skip.
 export const OPS = { is: 'is', not: 'is not', gte: 'is at least', lte: 'is at most', any: 'is anything' };
 
-export const DESTINATIONS = ['none', 'sheet', 'discord', 'email'];
+// The builder offers email and webhook. Sheet and discord are older kinds that shared links still use, so they stay.
+export const DESTINATIONS = ['none', 'sheet', 'discord', 'email', 'webhook'];
 
-export const LIMITS = { questions: 60, options: 40, text: 600, option: 120, key: 60, title: 90, name: 24, message: 900, url: 600, rules: 12 };
+export const LIMITS = { questions: 60, options: 40, text: 600, option: 120, key: 60, title: 90, name: 24, message: 900, url: 600, rules: 12, hook: 1000 };
 
 const hasOptions = (type) => type === 'choice' || type === 'multi';
 
@@ -75,6 +76,37 @@ export function uniqueKey(key, taken) {
 // Google Workspace accounts get their domain in the path, in one of two places.
 const SCRIPT_URL = /^https:\/\/script\.google\.com\/(?:a\/macros\/[a-z0-9.-]+|a\/[a-z0-9.-]+\/macros|macros)\/s\/[\w-]{20,200}\/exec$/i;
 const DISCORD_URL = /^https:\/\/(?:(?:ptb|canary)\.)?discord(?:app)?\.com\/api\/(?:v\d+\/)?webhooks\/(\d{5,25})\/([\w-]{20,120})$/;
+// Names that only mean something on someone's own network, and bare IP addresses.
+const PRIVATE_HOST = /(?:^|\.)(?:localhost|local|internal|lan|home|test|invalid|example)$|^[\d.]+$|^\[/i;
+
+// Kept in step with connect-src for /f/ and /build/ in _headers.
+const DIRECT = [/^hooks\.zapier\.com$/];
+
+export const isSheet = (url) => SCRIPT_URL.test(url);
+
+/** An address answers may be posted to, or '' when it isn't one. */
+export function hookUrl(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password || !url.hostname.includes('.') || PRIVATE_HOST.test(url.hostname)) return '';
+    if (/(?:^|\.)botform\.app$/i.test(url.hostname)) return '';
+    url.hash = '';
+    return url.href.length <= LIMITS.hook ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * How answers get to a webhook. 'sheet' and 'direct' go from the person's browser to the owner's app. Zapier documents
+ * posting from a page. Make doesn't, and if its reply can't be read, an answer that arrived would look lost. n8n can be on
+ * any address, and allowing those would open /f/ to the whole internet. So everything else goes through our Worker.
+ */
+export function hookRoute(url) {
+  if (isSheet(url)) return 'sheet';
+  return DIRECT.some((host) => host.test(new URL(url).hostname)) ? 'direct' : 'relay';
+}
+
 const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@.]+(?:\.[^\s@.]+)+$/u;
 
 export const isEmail = (value) => EMAIL.test(value) && value.length <= 254;
@@ -84,7 +116,9 @@ const SIG = /^[\w-]{43}$/;
 
 /** Stands in for the owner's address in short links, so people filling in the form can't read it. */
 export const HIDDEN = { type: 'email', value: 'hidden@botform.invalid', sig: '0'.repeat(43) };
-export const isHidden = (to) => to.value === HIDDEN.value;
+/** The same for a webhook that our Worker posts to: the page never needs its address. */
+export const HIDDEN_HOOK = { type: 'webhook', value: 'https://hidden.example.com/' };
+export const isHidden = (to) => to.value === HIDDEN.value || to.value === HIDDEN_HOOK.value;
 
 /** A normalised http(s) address, or '' when the text isn't one. */
 export function webUrl(value) {
@@ -111,6 +145,14 @@ export function checkDestination(type, raw) {
     if (/docs\.google\.com/.test(value)) return { ok: false, why: 'That is the Sheet itself. BotForm needs the Web app URL from the Apps Script window.' };
     if (/script\.google\.com/.test(value)) return { ok: false, why: 'That is the script editor. Use Deploy, then copy the Web app URL ending in /exec.' };
     return { ok: false, why: 'A Web app URL starts with https://script.google.com/macros/s/ and ends with /exec.' };
+  }
+  if (type === 'webhook') {
+    // A Sheet's address has its own ways of going wrong, and its own advice.
+    if (/^https:\/\/(?:docs|script)\.google\.com\//.test(value)) return checkDestination('sheet', value);
+    if (DISCORD_URL.test(value.replace(/[?#].*$/, ''))) return { ok: false, why: 'Discord only takes messages in its own format. Send answers to Zapier, Make or n8n first, and on to Discord from there.' };
+    if (/^http:/i.test(value)) return { ok: false, why: 'Webhook URLs have to start with https://' };
+    const url = hookUrl(value);
+    return url ? { ok: true, value: url } : { ok: false, why: 'That isn’t a complete webhook URL. It starts with https:// and anyone on the internet can reach it.' };
   }
   if (type === 'discord') {
     const match = DISCORD_URL.exec(value.replace(/[?#].*$/, ''));
@@ -220,6 +262,6 @@ export function problems(form) {
     if (hasOptions(q.type) && !q.options.length) stop(`Question ${i + 1} needs at least one choice.`);
     if (q.type === 'number' && q.min > q.max) stop(`Question ${i + 1}: the lowest number is above the highest.`);
   });
-  if (form.to.type === 'none') list.push({ level: 'warn', text: 'No destination yet, so people can only copy their answers and send them to you.' });
+  if (form.to.type === 'none') list.push({ level: 'warn', text: 'You haven’t chosen where answers go, so people can only copy them and send them to you.' });
   return list;
 }

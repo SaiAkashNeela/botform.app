@@ -49,6 +49,8 @@
 .dock .go { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r2); background: var(--bot); color: var(--paper); transition: transform 160ms var(--out), background-color 140ms ease; }
 .dock .go svg { width: 22px; height: 22px; }
 .dock .go:active { transform: scale(.94); }
+.dock .go[aria-busy] { animation: wait 900ms ease-in-out infinite alternate; }
+@keyframes wait { to { background: var(--bot-deep); opacity: .55; } }
 .dock .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
 .dock .chips.many { max-height: 212px; padding: 2px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .dock .chip { min-height: 46px; max-width: 100%; padding: 8px 16px; border-radius: var(--r2); background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--bot); color: var(--bot-deep); font-weight: 550; line-height: 1.25; text-align: start; overflow-wrap: anywhere; transition: background-color 120ms ease, color 120ms ease, transform 160ms var(--out); }

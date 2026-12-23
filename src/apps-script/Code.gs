@@ -2,7 +2,8 @@
  * BotForm answers -> this Google Sheet.
  * Made at https://botform.app for: __FORM__
  *
- * Runs in your account, on your Sheet. BotForm has no server and never sees the answers.
+ * Runs in your account, on your Sheet. Answers come here straight from the browser of the person who gave them.
+ * It takes BotForm's webhook format, described at https://botform.app/guides/webhook/
  * After any change here: Deploy > Manage deployments > Edit > new version > Deploy. The address stays the same.
  *
  * @OnlyCurrentDoc
@@ -50,9 +51,10 @@ function save(data) {
     var header = width ? sheet.getRange(1, 1, 1, width).getValues()[0].map(String) : [];
     var known = header.length;
     if (!known) header.push('Received');
-    // The form sends its full list of columns, so the first row already lines up with the questions.
-    (Array.isArray(data.columns) ? data.columns : []).concat(Object.keys(data.answers)).forEach(function (name) {
-      name = String(name).slice(0, 80);
+    // The form sends its full list of questions, so the first row already lines up with them. Older links call it columns.
+    var asked = Array.isArray(data.questions) ? data.questions.map(function (q) { return q && q.key; }) : data.columns;
+    (Array.isArray(asked) ? asked : []).concat(Object.keys(data.answers)).forEach(function (name) {
+      name = String(name == null ? '' : name).slice(0, 80);
       if (name && header.indexOf(name) === -1 && header.length < MAX_COLUMNS) header.push(name);
     });
     if (header.length > known) {

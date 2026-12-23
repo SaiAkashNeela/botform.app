@@ -1,48 +1,57 @@
 <!--
 path: /privacy/
-title: Privacy: where your answers go | BotForm
-desc: Sheet and Discord answers never reach BotForm. Emailed answers pass through and aren’t kept. What links, email logs and this site store, and for how long.
+title: Privacy: where answers go and what’s recorded | BotForm
+desc: Where form answers go, what passes through BotForm, what our analytics record (including session replays), and how to opt out. In plain words.
 crumb: Privacy
 -->
 <article class="doc">
-<h1>Where your answers go, and what gets stored</h1>
-<p class="lede">Answers sent to a Google Sheet or Discord never reach BotForm. Answers sent by email pass through us on the way, and we don’t keep them.</p>
+<h1>Where answers go, and what gets recorded</h1>
+<p class="lede">Answers go to the person who made the form. BotForm has no database of answers. Our analytics tool does record visits to this site, forms included, and a recording can show answers on the screen.</p>
 
 <h2>If you’re filling in a form</h2>
 <ul>
-<li>Your answers stay in the page until you press Send. Close it before then and they’re gone.</li>
-<li><strong>Google Sheet or Discord:</strong> your browser delivers your answers straight to the form’s owner. BotForm doesn’t receive a copy.</li>
-<li><strong>Email:</strong> your answers go through a small program of ours on Cloudflare (a Worker), which emails them to the owner and doesn’t store them. If the form asks for your email address, the owner can reply to you.</li>
-<li>Google, Discord or the owner’s email provider then handle the answers under their own terms. We can’t look answers up or delete them for you, so ask the person who sent you the form.</li>
+<li>Your answers are sent to the form’s owner when you press Send, not before.</li>
+<li><strong>Google Sheets and Zapier:</strong> your browser delivers your answers straight to the owner’s Sheet or Zapier account.</li>
+<li><strong>Email and other apps:</strong> your answers go through a small program of ours on Cloudflare (a Worker), which passes them to the owner’s inbox or app. It doesn’t store or log them. If the form asks for your email address, the owner can reply to you.</li>
+<li><strong>Email questions:</strong> when you give an email address, your browser asks <a href="https://checkemail.dev">checkemail.dev</a> whether it can receive email. That’s an open-source service by Sai, who also makes BotForm. It doesn’t store or log addresses.</li>
+<li><strong>Recordings:</strong> PilotFox, described below, records how the page is used.</li>
+<li>The owner, and the services they use, then handle your answers under their own terms. We can’t look answers up or delete them for you, so ask the person who sent you the form.</li>
 <li>BotForm doesn’t check who makes a form. Don’t type passwords or card numbers into one.</li>
 </ul>
+
+<h2>What PilotFox records</h2>
+<p>We use <a href="https://pilotfox.app">PilotFox</a>, a cookieless analytics tool, on every page, forms included. It records:</p>
+<ul>
+<li>The pages you open, including the part of the address after <code>#</code>. A long form link keeps the whole form there, so PilotFox receives it too.</li>
+<li>Clicks, links to other sites, copying, and how forms and boxes are used.</li>
+<li>Errors and page speed.</li>
+<li><strong>Session replays:</strong> a recording of the page as you use it. What you type into boxes is masked. Text shown on the page isn’t, and in a chat that includes your answers once they appear as bubbles.</li>
+</ul>
+<p><strong>To opt out,</strong> turn on <a href="https://globalprivacycontrol.org">Global Privacy Control</a> in your browser or with an extension. PilotFox respects it and won’t record your visit. Forms work the same either way.</p>
 
 <h2>If you’re making a form</h2>
 <ul>
 <li>Your draft is kept in this browser’s local storage so you don’t lose it. <strong>Clear draft</strong> in the builder removes it.</li>
-<li><strong>Short link:</strong> pressing <strong>Get link</strong> stores the form with Cloudflare: its questions, its bot, and where answers go, including your email, webhook or script address. It stays until you press <strong>Delete short link</strong> in the same browser. The link can take a minute or so to stop working everywhere.</li>
-<li><strong>Private link:</strong> the whole form is packed into a longer link, after the <code>#</code>. Browsers don’t send that part to websites, and we don’t store the form. If it sends answers by email, the form passes through our Worker along with each set of answers.</li>
-<li>Anyone with either link can open the form. A short link hides your email address, but someone who digs into the page can find a script or webhook address. A private link shows everything in it, including your email address. Don’t put secrets in a form.</li>
+<li><strong>Short link:</strong> pressing <strong>Get link</strong> stores the form with Cloudflare: its questions, its bot, and where answers go, including your email or webhook address. It stays until you press <strong>Delete short link</strong> in the same browser. The link can take a minute or so to stop working everywhere.</li>
+<li><strong>Long link:</strong> the whole form is packed into the link, after the <code>#</code>, and isn’t saved as a short link. PilotFox receives it as part of the page address. If answers go by email or through our Worker, the form passes through there with each set of answers.</li>
+<li>Anyone with either link can open the form. A short link hides your email address, and hides webhook addresses that our Worker delivers to. Google Sheet and Zapier addresses can be found by someone who digs into the page. A long link shows everything in it. Don’t put secrets in a form.</li>
 <li>You decide what to ask, and you’re responsible for the answers you collect. Tell people what they’re for.</li>
 </ul>
 
 <h2>If you get answers by email</h2>
 <ul>
-<li><strong>Your address:</strong> we email you a code to check it’s yours. We keep no list of checked addresses. The proof is a signature, saved in your form and in your browser.</li>
-<li><strong>Bot check:</strong> when you verify an address, the builder loads Cloudflare Turnstile from challenges.cloudflare.com. It looks at details such as your IP address and browser, under <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Cloudflare’s Turnstile terms</a>. It doesn’t load before then.</li>
+<li><strong>Your address:</strong> checkemail.dev checks it as you type. Then we email you a code to confirm it’s yours. We keep no list of confirmed addresses. The proof is a signature, saved in your form and in your browser.</li>
+<li><strong>Bot check:</strong> when you ask for a code, the builder loads Cloudflare Turnstile from challenges.cloudflare.com. It looks at details such as your IP address and browser, under <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Cloudflare’s Turnstile terms</a>. It doesn’t load before then.</li>
 <li><strong>Delivery log:</strong> for 31 days, Cloudflare keeps a record of each email: from, to, subject, status and similar delivery details. The subject includes your form’s title. The log doesn’t include the message, and Cloudflare’s separate preview feature, which would keep messages for about seven days, is switched off.</li>
 <li><strong>Bounces and spam reports:</strong> if your address bounces or an email is marked as spam, Cloudflare puts the address on a list it won’t send to. Some entries never expire.</li>
-<li><strong>Limits:</strong> to prevent abuse, we keep counters for up to two days. They’re labelled with signatures, not email or IP addresses.</li>
+<li><strong>Counters:</strong> to stop people misusing the codes, and to avoid sending an answer twice, we keep counters and receipts for up to two days. They’re labelled with signatures, not email or IP addresses.</li>
 <li><strong>Stopping:</strong> every email has a <strong>Stop emails from this form</strong> link. We remember your choice as a signature, without your address, until it’s undone.</li>
 </ul>
 
-<h2>What the site counts</h2>
-<p>We use <a href="https://pilotfox.app">PilotFox</a>, a cookieless analytics tool, to see which pages are visited. It records page views, errors and page speed measurements. Capture of clicks, outbound links, forms, typing and copying is off, and so is session replay. It isn’t on short-link forms or the page for stopping emails. On private links it runs, but the part after <code>#</code> is never sent.</p>
-
 <h2>What isn’t here</h2>
-<p>No BotForm cookies, no adverts and no accounts. The only scripts from elsewhere are PilotFox and, when you verify an email address, Turnstile. The site is hosted on Cloudflare, which handles the usual technical details of each request, such as IP address, to deliver the pages.</p>
+<p>No BotForm cookies, no adverts and no accounts. The only scripts from elsewhere are PilotFox’s and, when you verify an email address, Turnstile. The site is hosted on Cloudflare, which handles the usual technical details of each request, such as IP address, to deliver the pages.</p>
 
 <h2>Check for yourself</h2>
-<p>The whole site is <a href="{{repo}}">open source</a>, and so is the Worker that sends the emails. Privacy questions can go in the repository’s issues, which are public, so leave out anything personal.</p>
+<p>The whole site is <a href="{{repo}}">open source</a>, and so are the Worker and <a href="https://github.com/SaiAkashNeela/checkemail">checkemail</a>. Privacy questions can go in the repository’s issues, which are public, so leave out anything personal.</p>
 <p class="note">Email log and list details follow Cloudflare’s pages on <a href="https://developers.cloudflare.com/email-service/observability/metrics-analytics/">delivery data</a> and <a href="https://developers.cloudflare.com/email-service/concepts/suppressions/">blocked addresses</a>. Last updated 23 December 2026.</p>
 </article>

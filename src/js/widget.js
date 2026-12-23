@@ -3,7 +3,7 @@
    Adds one button to the page. The form loads in a frame when someone opens it, and not before. */
 (() => {
   const tag = document.currentScript;
-  // A short link or its id, a private link, or only the part of one after the #.
+  // A short link or its id, a long link, or only the part of one after the #.
   const given = (tag?.dataset.form ?? '').trim();
   const short = /^(?:.*\/f\/)?([A-Za-z0-9]{7})\/?$/.exec(given)?.[1];
   const state = given.split('#').pop();

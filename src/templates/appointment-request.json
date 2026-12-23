@@ -16,7 +16,7 @@
   "faq": [
     [
       "Does this book straight into my calendar?",
-      "No. BotForm collects the request and sends it to your Google Sheet, Discord or email. You check your diary and confirm with the person yourself."
+      "No. BotForm collects the request and sends it to your email, Google Sheet or any app with a webhook. You check your diary and confirm with the person yourself."
     ],
     [
       "Is it suitable for clinics and therapists?",

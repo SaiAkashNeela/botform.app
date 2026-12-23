@@ -20,7 +20,7 @@
     ],
     [
       "Who can see the feedback?",
-      "You, and whoever you share your Google Sheet, Discord channel or inbox with. BotForm never receives Sheet or Discord answers, and doesn’t keep the ones it emails."
+      "You, and whoever you share your Google Sheet, inbox or app with. BotForm has no database of answers, though its analytics can record what’s shown on the screen. The privacy page explains how."
     ]
   ],
   "form": {

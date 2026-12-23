@@ -5,13 +5,13 @@
   "group": "Work",
   "blurb": "Steps, expected result, how often and where. The report you’d write yourself.",
   "title": "Free bug report form template | BotForm",
-  "desc": "A bug report form your users will finish. Asks for the steps, expected result, frequency and device, then sends it to a Google Sheet or Discord.",
+  "desc": "A bug report form your users will finish. Asks for the steps, expected result, frequency and device, then sends it to your Sheet, inbox or tracker.",
   "h1": "Bug report form template",
   "lede": "Turns “it’s broken” into something you can reproduce. One calm question at a time: what happened, what should have, how often, and on what.",
   "notes": [
     "It runs straight through with no branches, so every report arrives with the same columns filled in.",
     "The hello asks people to leave out passwords and private data. Please keep that line.",
-    "Send it to a Discord channel and reports turn up where your team already talks."
+    "Send reports to a webhook and they can turn up in the tracker your team already uses."
   ],
   "faq": [
     [
@@ -19,8 +19,8 @@
       "BotForm has no file uploads, so the form asks for a link to a screenshot or recording instead. It’s optional, so people without one can skip it."
     ],
     [
-      "Can bug reports go to Discord?",
-      "Yes. Pick Discord as the destination and paste a webhook URL from your channel’s settings. Reports go there directly, without passing through BotForm."
+      "Can bug reports go to my issue tracker?",
+      "Yes, through Zapier, Make or n8n, if they connect to it. Choose Webhook as the destination and paste the address they give you. Each report can then become an issue."
     ]
   ],
   "form": {

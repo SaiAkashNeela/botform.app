@@ -23,8 +23,8 @@
       "Not as a file, because BotForm has no uploads. They can paste a link to a picture in their order details, or you can add a “Link” question for it."
     ],
     [
-      "Can I get enquiries in Discord?",
-      "Yes. Choose Discord as the destination and paste a webhook URL from your channel’s settings. Answers go there directly from the customer’s browser, without passing through BotForm."
+      "Can enquiries go to the app I already use?",
+      "Yes, if Zapier, Make or n8n connects to it. Choose Webhook as the destination and paste the address they give you. You can also get enquiries by email or in a Google Sheet."
     ]
   ],
   "form": {

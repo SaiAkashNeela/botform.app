@@ -24,7 +24,7 @@
     ],
     [
       "How many people can play?",
-      "BotForm sets no limit on results sent to a Google Sheet or Discord, though their own limits apply. By email, you can get up to 100 a day."
+      "BotForm sets no limit on results. Google, Cloudflare and any app you connect have their own."
     ]
   ],
   "form": {

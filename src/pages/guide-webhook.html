@@ -1,0 +1,77 @@
+<!--
+path: /guides/webhook/
+title: Send form answers to any app with a webhook | BotForm
+desc: Send chat form answers to Google Sheets, Zapier, Make or n8n, and on to Notion, Airtable, HubSpot or Excel. Short steps and the exact JSON.
+crumb: Webhook guide
+og: home
+-->
+<article class="doc">
+<h1>Send answers to any app with a webhook</h1>
+<p class="lede">A webhook is a web address that takes data. Paste one into your form, and each finished answer goes there as soon as it’s sent.</p>
+<p class="acts"><a class="btn primary" href="/build/">Make a form</a></p>
+
+<h2>Google Sheets</h2>
+<p>You don’t need another service for this one. Paste a short script into your Sheet and use its address as the webhook. <a href="/guides/google-sheets/">Follow the four steps</a>.</p>
+
+<h2>Zapier</h2>
+<p>Good for reaching Notion, Airtable, HubSpot, Excel and thousands of other apps. Webhooks need a paid Zapier plan or its trial.</p>
+<ol class="nums">
+<li><h3>Add the trigger</h3><p>In a Zap, choose <strong>Webhooks by Zapier</strong> as the trigger and <strong>Catch Hook</strong> as the event. Press <strong>Continue</strong>. Leave “Pick Off A Child Key” empty.</p></li>
+<li><h3>Copy the address</h3><p>In the <strong>Test</strong> tab, press <strong>Copy</strong>. In BotForm, open <strong>Share</strong>, choose <strong>Webhook</strong> and paste it.</p></li>
+<li><h3>Send a test</h3><p>Press <strong>Send a test answer</strong> in BotForm, then <strong>Test trigger</strong> in Zapier. The made-up answers appear.</p></li>
+<li><h3>Choose what happens next</h3><p>Add the app you want as the action, match its fields to your questions, and press <strong>Publish</strong>.</p></li>
+</ol>
+<p class="note">From <a href="https://help.zapier.com/hc/en-us/articles/8496288690317-Trigger-Classic-Zaps-from-webhooks">Zapier’s webhook guide</a>.</p>
+
+<h2>Make</h2>
+<ol class="nums">
+<li><h3>Add the webhook</h3><p>In a scenario, add <strong>Webhooks › Custom webhook</strong>. Next to Webhook press <strong>Add</strong>, give it a name and press <strong>Save</strong>.</p></li>
+<li><h3>Copy the address</h3><p>Copy the address Make shows. In BotForm, open <strong>Share</strong>, choose <strong>Webhook</strong> and paste it.</p></li>
+<li><h3>Send a test</h3><p>Press <strong>Send a test answer</strong> in BotForm. Make says <strong>Successfully determined</strong> when it has read your questions.</p></li>
+<li><h3>Switch it on</h3><p>Add the next module and save. Set the schedule to <strong>Immediately as data arrives</strong>, then turn the scenario on.</p></li>
+</ol>
+<p class="note">From <a href="https://apps.make.com/gateway">Make’s webhook guide</a>. After you add a question, use <strong>Detect new values</strong> there and send another test.</p>
+
+<h2>n8n</h2>
+<ol class="nums">
+<li><h3>Add the node</h3><p>Add a <strong>Webhook</strong> node and set <strong>HTTP Method</strong> to <strong>POST</strong>.</p></li>
+<li><h3>Try it with the test address</h3><p>Copy the <strong>Test URL</strong> into BotForm, under <strong>Share</strong> and <strong>Webhook</strong>. Press <strong>Listen for test event</strong> in n8n, then <strong>Send a test answer</strong> in BotForm. Your answers are under <code>body</code>.</p></li>
+<li><h3>Publish it</h3><p>Add the nodes you want after it, then press <strong>Publish</strong>.</p></li>
+<li><h3>Swap the address</h3><p>Copy the <strong>Production URL</strong> into BotForm before you share the form. The test one only works while n8n is listening.</p></li>
+</ol>
+<p class="note">From <a href="https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/">n8n’s Webhook node page</a>. Your n8n needs a public address that starts with https.</p>
+
+<h2>What your app receives</h2>
+<p>One JSON object for each finished form, sent with POST:</p>
+<pre tabindex="0"><code>{
+  "id": "0b9f6c1e-5a55-4c1e-9f0e-6d1f7a3f2b10",
+  "form": { "title": "Party", "id": "abc1234" },
+  "submitted_at": "2026-12-23T18:04:11.000Z",
+  "answers": {
+    "Name": "Ada",
+    "Coming": "Yes",
+    "Guests": 2,
+    "Food": ["Vegan", "No nuts"]
+  },
+  "questions": [
+    { "key": "Name", "text": "What’s your name?", "type": "text" },
+    { "key": "Coming", "text": "Can you make it?", "type": "yesno" },
+    { "key": "Guests", "text": "How many of you?", "type": "number" },
+    { "key": "Food", "text": "Anything we should know?", "type": "multi" }
+  ]
+}</code></pre>
+<ul>
+<li><code>id</code> stays the same when someone retries, so you can use it to skip duplicates.</li>
+<li><code>form.id</code> is there when the answer came through a short link.</li>
+<li><code>answers</code> has the questions that person was asked. A skipped one is an empty string.</li>
+<li><code>questions</code> lists every question in order, with the <strong>column name</strong> you gave it as <code>key</code>.</li>
+</ul>
+<p>We may add fields, but won’t rename or remove these. Google Sheets and Zapier get the same JSON labelled <code>text/plain</code>, because browsers can’t send them <code>application/json</code>. A Sheet also gets a few older field names.</p>
+
+<h2>Questions</h2>
+<details class="q"><summary>Do the answers pass through BotForm?</summary><p>For Google Sheets and Zapier, no: the person’s browser sends them. For every other address, our open-source Worker passes them on and doesn’t store or log them. The <a href="/privacy/">privacy page</a> has the details, including what our analytics record.</p></details>
+<details class="q"><summary>Can other people find my webhook address?</summary><p>Treat it as public if you use Google Sheets, Zapier or a long link: someone who digs into the page can find it and send junk to it, though it doesn’t let them read anything. For other apps, a short link keeps the address hidden.</p></details>
+<details class="q"><summary>What if my app is down?</summary><p>The person is told their answer didn’t arrive. They can try again or copy their answers. Your app has five seconds to reply, so answer first and do slow work afterwards. We don’t retry later on our own.</p></details>
+<details class="q"><summary>The test says it arrived, but nothing happened</summary><p>Check that the Zap, scenario or workflow is switched on. Zapier can accept answers for a while even when a Zap is off or the address has a typo.</p></details>
+<p class="note">Names of buttons and menus checked 23 December 2026.</p>
+</article>

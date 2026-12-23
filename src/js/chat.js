@@ -246,6 +246,22 @@ export function createChat(root, form, options = {}) {
     area.removeAttribute('aria-invalid');
   }
 
+  /** An address gets a second look, at whether it can receive email. The answer stays put until that's known. */
+  async function verify(question, value, source) {
+    const mine = run;
+    locked = true;
+    field.readOnly = true;
+    const go = dock.querySelector('.go');
+    go?.setAttribute('aria-busy', 'true');
+    const why = await options.checkEmail(value).catch(() => '');
+    field.readOnly = false;
+    go?.removeAttribute('aria-busy');
+    if (mine !== run) return;
+    locked = false;
+    if (why) complain(why);
+    else accept(question, value, source.getBoundingClientRect());
+  }
+
   /** Builds the input for a question. `value` is what it held before, when an answer is being changed. */
   function ask(question, value) {
     const label = fill(question.text);
@@ -253,8 +269,9 @@ export function createChat(root, form, options = {}) {
       engaged = true;
       if (locked) return;
       const result = check(question, raw);
-      if (result.ok) accept(question, result.value, source.getBoundingClientRect());
-      else complain(result.say);
+      if (!result.ok) complain(result.say);
+      else if (question.type === 'email' && result.value && options.checkEmail) verify(question, result.value, source);
+      else accept(question, result.value, source.getBoundingClientRect());
     };
     const nodes = [];
     if (editing) {
@@ -537,8 +554,10 @@ export function createChat(root, form, options = {}) {
 
   const summaryNote = {
     sheet: 'Goes straight to the form owner’s Google Sheet.',
+    direct: 'Goes straight to an app the form’s owner uses.',
+    relay: 'BotForm passes these on to an app the form’s owner uses.',
     discord: 'Goes straight to the form owner’s Discord channel.',
-    email: 'BotForm emails these to the form’s owner and doesn’t keep them.',
+    email: 'BotForm emails these to the form’s owner.',
   };
 
   async function finish() {
@@ -566,7 +585,7 @@ export function createChat(root, form, options = {}) {
       return;
     }
     const button = h('button', { type: 'button', class: 'btn send', onclick: deliver }, handoff && !preview ? 'Open my email' : 'Send answers');
-    setDock(h('div', { class: 'acts' }, button), h('p', { class: 'fine' }, preview ? 'Preview: nothing is sent.' : `${handoff ? 'Opens your email app with the answers filled in. You press send there.' : summaryNote[type]} Tap an answer to change it.`), trap);
+    setDock(h('div', { class: 'acts' }, button), h('p', { class: 'fine' }, preview ? 'Preview: nothing is sent.' : `${handoff ? 'Opens your email app with the answers filled in. You press send there.' : summaryNote[options.route?.(form.to) ?? type]} Tap an answer to change it.`), trap);
     focusOn(button);
   }
 

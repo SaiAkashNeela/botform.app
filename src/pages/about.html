@@ -7,15 +7,15 @@ css: tokens faces site about
 -->
 <article class="doc">
 <h1>Forms should be easier to answer</h1>
-<p class="lede">A page full of boxes looks like work. One friendly question at a time doesn’t. BotForm turns a form into a short chat, and puts the answers in a Google Sheet you own.</p>
+<p class="lede">A page full of boxes looks like work. One friendly question at a time doesn’t. BotForm turns a form into a short chat, and sends the answers to your email, your Google Sheet or any app that takes a webhook.</p>
 <div class="cast" aria-hidden="true">{{face:pip:happy}}{{face:lou}}{{face:wren}}{{face:tal}}{{face:sage}}{{face:marlo}}{{face:tuck}}{{face:chai}}{{face:rye}}{{face:fitz}}</div>
 
 <h2>What happens behind the chat</h2>
-<p>A form is a small amount of text. BotForm compresses it and stores it behind a short link, or packs it into a longer private link that we don’t store. Opening the link unpacks the form, the bot asks its questions, and the browser sends the answers straight to the owner’s Sheet or Discord channel. Email takes one extra step: a small open-source Worker on Cloudflare sends it, and doesn’t keep the answers. That’s also why it’s free: there’s very little to run.</p>
+<p>A form is a small amount of text. BotForm compresses it and stores it behind a short link, or packs it into a longer link that holds the whole form. Opening the link unpacks the form, the bot asks its questions, and the browser sends the answers to the owner’s Google Sheet. Email and most other apps take one extra step: a small open-source Worker on Cloudflare passes the answers on and doesn’t store them. That’s also why it’s free: there’s very little to run.</p>
 
 <h2>What it leaves out</h2>
 <ul>
-<li>No results dashboard. Your Sheet is the dashboard.</li>
+<li>No results dashboard. Your Sheet, inbox or app does that job.</li>
 <li>No file uploads, payments or team accounts.</li>
 <li>No editing behind a shared link. A changed form is a new link.</li>
 <li>Only basic spam protection. A form that gets heavy abuse needs something stronger.</li>

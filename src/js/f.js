@@ -2,6 +2,7 @@
 import { createChat, h } from './chat.js';
 import { decode, stateFrom } from './codec.js';
 import { faceSVG } from './faces.js';
+import { hookRoute } from './schema.js';
 
 const body = document.body;
 const main = document.querySelector('main');
@@ -38,7 +39,7 @@ function lost(message) {
 }
 
 async function start() {
-  // A short link's page arrives with its form inside. A private link carries it after the #.
+  // A short link's page arrives with its form inside. A long link carries it after the #.
   const { id, state = stateFrom(location.href) } = body.dataset;
   const source = id ? { id } : { payload: state };
   let form;
@@ -61,6 +62,8 @@ async function start() {
       // Lets a page that embeds the form react. No answers are included.
       if (framed) window.parent.postMessage({ botform: 'done' }, '*');
     },
+    route: ({ type, value }) => (type === 'webhook' ? hookRoute(value) : type),
+    checkEmail: async (email) => (await import('./mailcheck.js')).checkAddress(email),
     send: async (current, answers, more) => {
       const { send } = await import('./send.js');
       // Opening the email app counts as leaving the page, and nobody should be asked whether they're sure.
@@ -74,6 +77,7 @@ async function start() {
   createChat(stage, form, options).restart();
   // Fetched early so a shaky connection later on can only affect the answers themselves.
   import('./send.js').catch(() => {});
+  if (form.qs.some((q) => q.type === 'email')) import('./mailcheck.js').catch(() => {});
 }
 
 // Leaving halfway loses the answers, because they are not stored anywhere.

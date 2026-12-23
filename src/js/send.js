@@ -1,10 +1,25 @@
-// Delivers finished answers to the place the form owner chose. Sheets and Discord are reached straight from this browser.
-// Email goes through the small Worker in worker/, because a browser can't send any.
+// Delivers finished answers to the place the form owner chose. Google Sheets and the webhooks that allow it are reached
+// straight from this browser. Email and other webhooks go through the small Worker in worker/.
 import { collect, formId, summary } from './engine.js';
+import { hookRoute } from './schema.js';
 
 const TIMEOUT = 25000;
 
-/** The body every Sheet script receives. `columns` lets the first row come out in question order. */
+/**
+ * What a webhook receives. People build automations on these names, so they can gain fields but never lose or rename one.
+ * `answers` has the questions that were asked; a skipped one is ''. `questions` always has all of them.
+ */
+export function hookBody(form, answers, { id, link, now = new Date() }) {
+  return {
+    id,
+    form: { title: form.title, ...(link ? { id: link } : {}) },
+    submitted_at: now.toISOString(),
+    answers: collect(form, answers),
+    questions: form.qs.filter((q) => q.type !== 'say').map(({ key, text, type }) => ({ key, text, type })),
+  };
+}
+
+/** The body the first Sheet scripts were written for. `columns` lets the first row come out in question order. */
 export function payload(form, answers, { id, trap = '', now = new Date() } = {}) {
   return {
     formId: formId(form),
@@ -49,13 +64,16 @@ export function mailtoHref(form, answers) {
 const offline = () => globalThis.navigator?.onLine === false;
 
 async function toSheet(form, answers, options, fetcher) {
+  const old = payload(form, answers, options);
+  // Scripts pasted before webhooks existed read the old names, so a Sheet gets both.
+  const body = form.to.type === 'sheet' ? old : { ...hookBody(form, answers, { ...options, link: options.source?.id }), ...old };
   let response;
   try {
     // text/plain keeps this a simple request: Apps Script can't answer the preflight that JSON would trigger.
     response = await fetcher(form.to.value, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(payload(form, answers, options)),
+      body: JSON.stringify(body),
       redirect: 'follow',
       credentials: 'omit',
       signal: AbortSignal.timeout?.(TIMEOUT),
@@ -91,13 +109,37 @@ async function toDiscord(form, answers, options, fetcher) {
   return { status: 'failed', note: 'Discord didn’t accept that. Your answers are still here.' };
 }
 
+async function toHook(form, answers, { id, source, trap }, fetcher) {
+  if (trap) return { status: 'sent' };
+  let response;
+  try {
+    // text/plain for the same reason as above: no preflight. The body is JSON all the same.
+    response = await fetcher(form.to.value, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(hookBody(form, answers, { id, link: source?.id })),
+      credentials: 'omit',
+      signal: AbortSignal.timeout?.(TIMEOUT),
+    });
+  } catch {
+    return offline()
+      ? { status: 'failed', note: 'You seem to be offline. Your answers are still here.' }
+      : { status: 'failed', unsure: true, note: 'I didn’t get a receipt, so I can’t be sure that arrived. If you try again, it could arrive twice.' };
+  }
+  if (response.ok) return { status: 'sent' };
+  if (response.status === 429) return { status: 'failed', note: 'The form owner’s app is busy. Give it a minute, then try again.' };
+  const gone = response.status === 404 || response.status === 410;
+  return { status: 'failed', final: gone, note: gone ? 'The form owner’s app isn’t taking answers any more. Copy yours and send them to whoever shared this form.' : 'The form owner’s app didn’t accept that. Your answers are still here.', detail: `${response.status}` };
+}
+
 // Trying again won't help with these, so copying the answers comes first.
 const FINAL = ['later', 'owner', 'gone', 'sig', 'stopped', 'size'];
 
-async function toEmail(answers, { source, id: key, trap }, fetcher) {
+/** Through our Worker: /api/send for email, /api/hook for webhooks. */
+async function throughUs(path, answers, { source, id: key, trap }, fetcher) {
   let response;
   try {
-    response = await fetcher('/api/send', {
+    response = await fetcher(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...source, answers, key, ...(trap ? { trap } : {}) }),
@@ -110,14 +152,19 @@ async function toEmail(answers, { source, id: key, trap }, fetcher) {
   }
   const result = await response.json().catch(() => null);
   if (response.ok && result?.ok) return { status: 'sent', repeat: Boolean(result.repeat) };
-  return { status: 'failed', final: FINAL.includes(result?.error), note: result?.say ?? 'That didn’t go through. Your answers are still here.' };
+  return { status: 'failed', final: FINAL.includes(result?.error), ...(result?.error === 'unsure' ? { unsure: true } : {}), note: result?.say ?? 'That didn’t go through. Your answers are still here.' };
 }
 
 /** Resolves to { status: 'sent' | 'handoff' | 'failed', note? }. Never throws. */
 export async function send(form, answers, options = {}, fetcher = (...args) => fetch(...args)) {
   if (form.to.type === 'sheet') return toSheet(form, answers, options, fetcher);
   if (form.to.type === 'discord') return toDiscord(form, answers, options, fetcher);
-  if (form.to.type === 'email' && form.to.sig) return toEmail(answers, options, fetcher);
+  if (form.to.type === 'webhook') {
+    const route = hookRoute(form.to.value);
+    if (route === 'relay') return throughUs('/api/hook', answers, options, fetcher);
+    return (route === 'sheet' ? toSheet : toHook)(form, answers, options, fetcher);
+  }
+  if (form.to.type === 'email' && form.to.sig) return throughUs('/api/send', answers, options, fetcher);
   if (form.to.type === 'email') {
     (options.open ?? ((href) => { location.href = href; }))(mailtoHref(form, answers));
     return { status: 'handoff', note: 'No email app? Copy your answers instead.' };
