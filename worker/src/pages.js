@@ -1,6 +1,7 @@
 // Pages the Worker finishes before they reach the browser: a short link's form, and short notices in the site's own style.
 import { encode } from '../../src/js/codec.js';
 import { HIDDEN, HIDDEN_HOOK, hookRoute } from '../../src/js/schema.js';
+import { readText } from './http.js';
 import { findLink } from './links.js';
 import { same, stopToken } from './tokens.js';
 
@@ -112,8 +113,9 @@ export async function stopPage(request, env) {
       acts: button('form', 'Stop this form', ' primary') + button('all', 'Stop every BotForm email'),
     });
   }
+  // Only our own buttons say which one. Anything else is a mail app's unsubscribe button, which means this form.
   const type = request.headers.get('content-type') ?? '';
-  const what = /form/.test(type) ? (await request.formData().catch(() => new FormData())).get('do') : 'form';
+  const what = type.includes('urlencoded') ? new URLSearchParams(await readText(request, 1000)).get('do') : 'form';
   if (what === 'undo') {
     await Promise.all([env.STATE.delete(one), env.STATE.delete(all)]);
     return notice(request, env, 200, { title: 'Emails are back on', mood: 'happy', lede: 'New answers will be emailed to you again. It can take a minute.', acts: HOME });
