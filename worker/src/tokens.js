@@ -46,7 +46,10 @@ export const stopToken = async (env, sig, form) => b64url(await hmac(env.TOKEN_S
 
 /** A visitor's network as an unreadable daily label, for counting. IPv6 counts by /64, which is one household. */
 export async function visitor(env, ip, day) {
-  const network = ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip;
+  // "::" stands for as many zero groups as are missing. Without them, part of the host would count as the network.
+  const [head, tail] = ip.split('::').map((part) => part.split(':').filter(Boolean));
+  const groups = tail ? [...head, ...new Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail] : head;
+  const network = ip.includes(':') ? groups.slice(0, 4).join(':') : ip;
   return b64url(await hmac(env.TOKEN_SECRET, `ip:${day}:${network}`)).slice(0, 22);
 }
 

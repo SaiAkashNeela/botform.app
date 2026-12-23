@@ -206,7 +206,11 @@ test('visitors are counted without keeping their address', async () => {
   const label = await visitor(env, '203.0.113.9', '2026-12-23');
   assert.doesNotMatch(label, /203/);
   assert.notEqual(label, await visitor(env, '203.0.113.9', '2026-12-24'));
-  assert.equal(await visitor(env, '2001:db8:1:2:3::1', 'd'), await visitor(env, '2001:db8:1:2:ffff::9', 'd'));
+  const same = async (a, b) => await visitor(env, a, 'd') === await visitor(env, b, 'd');
+  assert.ok(await same('2001:db8:1:2:3::1', '2001:db8:1:2:ffff::9'));
+  assert.ok(await same('2001:db8::a:b:c:d', '2001:db8::e:b:c:d'), 'one household, written short');
+  assert.ok(await same('2001:db8::1', '2001:db8:0:0:9::1'));
+  assert.ok(!await same('2001:db8:0:1::1', '2001:db8::1'));
 });
 
 test('verify, then confirm, gives a signature the form can carry', async () => {
