@@ -10,7 +10,7 @@ const DIR = new URL('../src/templates/', import.meta.url);
 const ORDER = ['contact-form', 'event-rsvp', 'customer-feedback', 'nps-survey', 'job-application', 'appointment-request', 'order-enquiry',
   'workshop-registration', 'bug-report', 'product-waitlist', 'wedding-rsvp', 'lead-qualifier', 'quiz', 'volunteer-sign-up'];
 const GROUPS = ['Business', 'Events', 'Feedback', 'Work'];
-const FIELDS = ['slug', 'order', 'name', 'group', 'blurb', 'title', 'desc', 'h1', 'lede', 'notes', 'faq', 'form'];
+const FIELDS = ['slug', 'order', 'name', 'group', 'blurb', 'title', 'desc', 'updated', 'h1', 'lede', 'notes', 'faq', 'form'];
 
 const files = readdirSync(DIR).filter((name) => name.endsWith('.json'));
 const templates = files

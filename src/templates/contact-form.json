@@ -6,6 +6,7 @@
   "blurb": "Takes the message, then asks how each person would like to hear back.",
   "title": "Free contact form template | BotForm",
   "desc": "A contact form that runs as a short chat. It takes the message, asks how to reply, and sends it all to your email, Google Sheet or an app.",
+  "updated": "2026-12-23",
   "h1": "Contact form template",
   "lede": "A front desk for your website. It finds out who’s writing and why, takes the message, and only asks for the contact detail it needs.",
   "notes": [

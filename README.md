@@ -151,7 +151,8 @@ If `/f/` doesn't reach the static site, set the `PAGES` variable to the Pages pr
 
 ```
 build.mjs          builds every page, the sitemap and llms.txt
-src/pages/         one HTML file per page, with its title and description at the top
+src/pages/         one HTML file per page, with its title and description at the top. Change `updated` when you
+                   change what a page or template says: it's the date in the sitemap
 src/templates/     one JSON file per template
 src/js/            browser code, plain ES modules
 src/css/           tokens.css holds the colours, type and spacing

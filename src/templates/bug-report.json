@@ -6,6 +6,7 @@
   "blurb": "Steps, expected result, how often and where. The report you’d write yourself.",
   "title": "Free bug report form template | BotForm",
   "desc": "A bug report form your users will finish. Asks for the steps, expected result, frequency and device, then sends it to your Sheet, inbox or tracker.",
+  "updated": "2026-12-23",
   "h1": "Bug report form template",
   "lede": "Turns “it’s broken” into something you can reproduce. One calm question at a time: what happened, what should have, how often, and on what.",
   "notes": [

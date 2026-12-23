@@ -6,6 +6,7 @@
   "blurb": "One score from 0 to 10, then a different “why” for each kind of answer.",
   "title": "Free NPS survey template | BotForm",
   "desc": "A Net Promoter Score survey in a chat. Below 7 asks what went wrong, 9 or 10 asks what they loved, and the scores land in your own Google Sheet.",
+  "updated": "2026-12-23",
   "h1": "NPS survey template",
   "lede": "The standard 0 to 10 question, followed by the one that matters. Critics, fence-sitters and fans each get their own “why”.",
   "notes": [

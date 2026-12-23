@@ -12,7 +12,6 @@ const AUTHOR = 'https://github.com/SaiAkashNeela';
 const PILOTFOX = 'ba7a2e1uaik3kjhr';
 // Turnstile's public key. Cloudflare's test key, 1x00000000000000000000AA, works on localhost: TURNSTILE_SITEKEY=… node build.mjs
 const SITEKEY = process.env.TURNSTILE_SITEKEY ?? '0x4AAAAAAG-AukVM7UeXb7bL';
-const UPDATED = '2026-12-23';
 const OUT = 'dist';
 
 const read = (path) => readFileSync(path, 'utf8');
@@ -166,6 +165,7 @@ const pages = [];
 function render(page) {
   const { path, title, desc } = page;
   if (title.length > 60) throw new Error(`${path}: title is ${title.length} characters`);
+  if (page.updated && !/^20\d\d-\d\d-\d\d$/.test(page.updated)) throw new Error(`${path}: updated is not a date`);
   if (desc.length > 155) throw new Error(`${path}: description is ${desc.length} characters`);
   const url = SITE + path;
   const css = stylesheet((page.css ?? 'tokens faces site').split(' '));
@@ -224,7 +224,7 @@ const shown = (q) => `<li><span>${esc(q.text.replace(/\{([^}|]*)[^}]*\}/g, '[$1]
 for (const [i, t] of templates.entries()) {
   const more = [1, 2, 3].map((n) => templates[(i + n) % templates.length]);
   render({
-    path: `/templates/${t.slug}/`, title: t.title, desc: t.desc, crumb: t.name, og: `t-${t.slug}`,
+    path: `/templates/${t.slug}/`, title: t.title, desc: t.desc, updated: t.updated, crumb: t.name, og: `t-${t.slug}`,
     css: 'tokens faces chat site template', js: 'template',
     body: `<article class="tpl" data-color="${t.form.bot.color}">
 <div class="about">
@@ -251,7 +251,7 @@ ${t.faq.map(([q, a]) => `<details class="q"><summary>${esc(q)}</summary><p>${esc
 const open = pages.filter((p) => !p.noindex);
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${open.map((p) => `<url><loc>${SITE}${p.path}</loc><lastmod>${UPDATED}</lastmod></url>`).join('\n')}
+${open.map((p) => `<url><loc>${SITE}${p.path}</loc>${p.updated ? `<lastmod>${p.updated}</lastmod>` : ''}</url>`).join('\n')}
 </urlset>
 `);
 
