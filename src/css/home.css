@@ -68,12 +68,12 @@
 .deal dt { font-weight: 620; padding-block-end: var(--s2); }
 .deal dd { display: grid; grid-template-columns: 24px minmax(0, 1fr); padding: 7px 0; line-height: 1.4; }
 .deal dd::before { content: ""; width: 12px; height: 7px; margin-block-start: 5px; border: solid var(--spark); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
-.deal .less dd::before { height: 0; margin-block-start: 10px; border-color: oklch(0.7 0.015 220); border-inline-start: 0; transform: none; }
 .deal :focus-visible { outline-color: var(--paper); }
 
 @media (min-width: 480px) { .pitch .acts { display: flex; margin-block-start: var(--s4); } }
 @media (min-width: 640px) {
-  .deal dl { grid-template-columns: 1fr 1fr; gap: var(--s8); }
+  .deal dl > div { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s8); }
+  .deal dt { grid-column: 1 / -1; }
   .pitch .lede { display: block; margin-block-start: var(--s3); }
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .steps li { padding: var(--s4) var(--s4) var(--s4) 0; grid-template-columns: 28px minmax(0, 1fr); }
