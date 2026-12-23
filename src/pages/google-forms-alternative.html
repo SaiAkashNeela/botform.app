@@ -15,7 +15,7 @@ og: google-forms
 <tr><th scope="row">Price</th><td>Free</td><td>Free for personal use</td></tr>
 <tr><th scope="row">Feels like</th><td>A chat with a bot</td><td>A page of questions</td></tr>
 <tr><th scope="row">Account to build</th><td>None</td><td>Google account</td></tr>
-<tr><th scope="row">Responses</th><td>No BotForm limit</td><td>500,000 per form</td></tr>
+<tr><th scope="row">Responses</th><td>No BotForm limit; email 100 a day</td><td>500,000 per form</td></tr>
 <tr><th scope="row">Google Sheets</th><td>Paste a small script</td><td>Built in</td></tr>
 <tr><th scope="row">Logic</th><td>Jump to a question</td><td>Jump to a section</td></tr>
 <tr><th scope="row">File uploads</th><td>No</td><td>Yes, with sign-in</td></tr>
@@ -34,7 +34,7 @@ og: google-forms
 <ul>
 <li>The form is part of the welcome: an RSVP, an enquiry, a sign-up, a bit of feedback.</li>
 <li>You want one question at a time, from a bot with a name and a face.</li>
-<li>You’d like answers in a Discord channel or an email draft instead of a Sheet.</li>
+<li>You’d like answers in a Discord channel or <a href="/guides/email/">your inbox</a> instead of a Sheet.</li>
 <li>You want to build without signing in. You’ll only need a Google account if you connect a Sheet.</li>
 </ul>
 <h2>How to switch</h2>
@@ -44,8 +44,8 @@ og: google-forms
 <li><a href="/guides/google-sheets/">Connect a new Google Sheet</a>, send a test answer, then share the link.</li>
 </ol>
 <h2>Questions</h2>
-<details class="q"><summary>Can BotForm save answers to Google Sheets?</summary><div><p>Yes. You paste a small Apps Script into your own Sheet and give BotForm its web address. Answers then go straight from the respondent’s browser to your Sheet, without passing through a BotForm server.</p></div></details>
+<details class="q"><summary>Can BotForm save answers to Google Sheets?</summary><div><p>Yes. You paste a small Apps Script into your own Sheet and give BotForm its web address. Answers then go straight from the respondent’s browser to your Sheet, without passing through BotForm.</p></div></details>
 <details class="q"><summary>Is there a response limit on Google Forms?</summary><div><p>Yes, a high one. Google’s help page says each form can receive up to 500,000 responses and hold 1 GB of data, not counting uploaded files. It also says responses may stop syncing to Sheets above 100,000.</p></div></details>
-<details class="q"><summary>Does BotForm avoid Google’s limits?</summary><div><p>No. BotForm adds no response limit of its own, but a connected Sheet still runs on Google’s Apps Script and Sheets quotas. For a very large survey, Google Forms is the safer choice.</p></div></details>
-<details class="q"><summary>Can I edit a BotForm after sharing it?</summary><div><p>Not behind the same link. The whole form is stored in the link itself, so an edited form gets a new link, and anyone with the old link still sees the old version.</p></div></details>
+<details class="q"><summary>Does BotForm avoid Google’s limits?</summary><div><p>No. BotForm adds no limit of its own to a connected Sheet, but the Sheet still runs on Google’s Apps Script and Sheets quotas. For a very large survey, Google Forms is the safer choice.</p></div></details>
+<details class="q"><summary>Can I edit a BotForm after sharing it?</summary><div><p>Not behind the same link. An edited form gets a new link, and the old link still opens the old version. If the old one is a short link, you can delete it.</p></div></details>
 </article>

@@ -79,6 +79,13 @@ const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@.]+(?:\.[^\s@.]+)+$/u;
 
 export const isEmail = (value) => EMAIL.test(value) && value.length <= 254;
 
+// What the Worker signs once an address has been confirmed: 32 bytes as base64url. Email is only delivered with one.
+const SIG = /^[\w-]{43}$/;
+
+/** Stands in for the owner's address in short links, so people filling in the form can't read it. */
+export const HIDDEN = { type: 'email', value: 'hidden@botform.invalid', sig: '0'.repeat(43) };
+export const isHidden = (to) => to.value === HIDDEN.value;
+
 /** A normalised http(s) address, or '' when the text isn't one. */
 export function webUrl(value) {
   try {
@@ -198,7 +205,7 @@ export function normalize(input) {
     hello: clip(input.hello, LIMITS.message),
     bye: clip(input.bye, LIMITS.message),
     redirect: webUrl(line(input.redirect, LIMITS.url)),
-    to: dest.ok ? { type, value: dest.value } : { type: 'none', value: '' },
+    to: dest.ok ? { type, value: dest.value, ...(type === 'email' && SIG.test(input.to.sig ?? '') ? { sig: input.to.sig } : {}) } : { type: 'none', value: '' },
     qs,
   };
 }

@@ -3,8 +3,11 @@
    Adds one button to the page. The form loads in a frame when someone opens it, and not before. */
 (() => {
   const tag = document.currentScript;
-  const state = (tag?.dataset.form ?? '').split('#').pop().trim();
-  if (!/^[\w-]+$/.test(state)) {
+  // A short link or its id, a private link, or only the part of one after the #.
+  const given = (tag?.dataset.form ?? '').trim();
+  const short = /^(?:.*\/f\/)?([A-Za-z0-9]{7})\/?$/.exec(given)?.[1];
+  const state = given.split('#').pop();
+  if (!short && !/^[01][\w-]{8,}$/.test(state)) {
     console.error('BotForm: data-form is missing or isn’t a form link.');
     return;
   }
@@ -50,7 +53,7 @@
       if (open && !frame) {
         frame = document.createElement('iframe');
         frame.title = label;
-        frame.src = `${origin}/f/#${state}`;
+        frame.src = `${origin}/f/${short ?? `#${state}`}`;
         panel.append(frame);
       }
       panel.hidden = !open;

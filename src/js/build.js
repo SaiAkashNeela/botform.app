@@ -1,9 +1,9 @@
-// /build/: write the script on one side, watch the chat on the other. Nothing leaves the page.
+// /build/: write the script on one side, watch the chat on the other. The draft stays in this browser.
 import { createChat, h } from './chat.js';
 import { blankQuestion, changeOptions, changeText, changeType, duplicate, move, remove, renameKey, samplesBefore, starter } from './draft.js';
 import { FACES, faceSVG } from './faces.js';
 import { icon } from './icons.js';
-import { COLORS, LIMITS, normalize, OPS, opsFor, TYPES, uniqueKey, webUrl } from './schema.js';
+import { COLORS, isHidden, LIMITS, normalize, OPS, opsFor, TYPES, uniqueKey, webUrl } from './schema.js';
 
 const STORE = 'botform.draft';
 const $ = (selector) => document.querySelector(selector);
@@ -563,7 +563,21 @@ async function template(slug) {
 
 async function fromLink(state) {
   const { decode } = await import('./codec.js');
-  swap(await decode(state), 'Form');
+  const next = await decode(state);
+  // A short link doesn't give its owner's address away, so a copy starts without one.
+  if (isHidden(next.to)) next.to = { type: 'none', value: '' };
+  swap(next, 'Form');
+}
+
+/** The form behind a pasted link of either kind. */
+async function stateOf(text) {
+  const { shortId, stateFrom } = await import('./codec.js');
+  const id = shortId(text);
+  if (!id) return stateFrom(text);
+  const response = await fetch(`/f/${id}`).catch(() => null);
+  const page = new DOMParser().parseFromString(response?.ok ? await response.text() : '', 'text/html');
+  if (!page.body.dataset.state) throw new Error(response?.status === 404 ? 'That form isn’t here any more.' : 'That link didn’t load. Check your connection and try again.');
+  return page.body.dataset.state;
 }
 
 $('#starts').addEventListener('click', async (e) => {
@@ -583,8 +597,7 @@ $('#paste').addEventListener('submit', async (e) => {
   const bad = $('#linkbad');
   bad.hidden = true;
   try {
-    const { stateFrom } = await import('./codec.js');
-    await fromLink(stateFrom($('#link').value));
+    await fromLink(await stateOf($('#link').value));
     $('#link').value = '';
     $('#starts').open = false;
     window.scrollTo({ top: 0 });

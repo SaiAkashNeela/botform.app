@@ -20,7 +20,7 @@
     ],
     [
       "Is there a limit on the number of guests?",
-      "Not from BotForm, which is free and takes unlimited responses. If replies go to a Google Sheet, Google’s own quotas apply, and few parties will trouble them."
+      "Not from BotForm if replies go to a Google Sheet or Discord. Their own limits apply, and few parties will trouble them. By email, you can get up to 100 replies a day."
     ],
     [
       "Can I add up the headcount?",

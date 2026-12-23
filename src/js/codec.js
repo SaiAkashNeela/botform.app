@@ -32,18 +32,18 @@ export function pack(form) {
     if (Object.keys(extra).length) row.push(extra);
     return row;
   });
-  return [VERSION, form.title, form.bot.name, form.bot.face, form.bot.color, form.hello, form.bye, form.redirect, DEST_CODES.indexOf(form.to.type), dest, qs];
+  return [VERSION, form.title, form.bot.name, form.bot.face, form.bot.color, form.hello, form.bye, form.redirect, DEST_CODES.indexOf(form.to.type), dest, qs, ...(form.to.sig ? [form.to.sig] : [])];
 }
 
 export function unpack(row) {
   if (!Array.isArray(row) || !Array.isArray(row[10])) throw new Error('This link is damaged.');
-  const [v, title, name, face, color, hello, bye, redirect, destCode, dest, qs] = row;
+  const [v, title, name, face, color, hello, bye, redirect, destCode, dest, qs, sig] = row;
   const type = DEST_CODES[destCode] ?? 'none';
   const value = type === 'sheet' ? SHEET_PREFIX + dest : type === 'discord' ? DISCORD_PREFIX + dest : dest;
   return normalize({
     v, title, hello, bye, redirect,
     bot: { name, face, color },
-    to: { type, value },
+    to: { type, value, sig },
     qs: qs.filter(Array.isArray).map((q, i) => {
       const say = TYPE_CODES[q[0]] === 'say';
       const extra = (say ? q[2] : q[4]) ?? {};
@@ -128,6 +128,12 @@ export async function decode(state) {
   }
   return unpack(json);
 }
+
+// 7 characters picked by the Worker. A form's own state is always much longer.
+const SHORT = /^(?:https?:\/\/[^/?#]+)?\/f\/([A-Za-z0-9]{7})\/?(?:[?#].*)?$/;
+
+/** The id in a short link, or '' when it isn't one. Also takes a bare path. */
+export const shortId = (text) => SHORT.exec(String(text ?? '').trim())?.[1] ?? '';
 
 /** Pulls the state out of a pasted form link, or returns '' when there is none. */
 export function stateFrom(text) {

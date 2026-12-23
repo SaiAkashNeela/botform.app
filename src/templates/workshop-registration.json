@@ -16,11 +16,11 @@
   "faq": [
     [
       "Can I close registration when the workshop is full?",
-      "Not automatically. BotForm doesn’t count places, so keep an eye on your Google Sheet and take the link down when you’ve reached your number."
+      "Not automatically. BotForm doesn’t count places, so keep an eye on your answers. When you’ve reached your number, press “Delete short link” in the browser you made it in."
     ],
     [
       "Does BotForm charge per registration?",
-      "No. BotForm is free, needs no account and doesn’t limit responses. If you send registrations to a Google Sheet, Google’s own quotas apply."
+      "No. BotForm is free and needs no account. It sets no limit on answers sent to a Google Sheet or Discord, though their own limits apply. By email, you can get up to 100 a day."
     ]
   ],
   "form": {

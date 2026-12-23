@@ -538,12 +538,13 @@ export function createChat(root, form, options = {}) {
   const summaryNote = {
     sheet: 'Goes straight to the form owner’s Google Sheet.',
     discord: 'Goes straight to the form owner’s Discord channel.',
-    email: 'Opens your email app with the answers filled in. You press send there.',
+    email: 'BotForm emails these to the form’s owner and doesn’t keep them.',
   };
 
   async function finish() {
     const plan = options.ending?.(form, answers) ?? {};
-    const type = form.to.type;
+    const { type, sig } = form.to;
+    const handoff = type === 'email' && !sig; // Made before addresses were verified: the person sends it themselves.
     const preview = !options.send;
     const lead = plan.ask ?? (type === 'none' && !preview
       ? 'That’s everything.\n\nThis form isn’t connected to an inbox, so copy your answers and send them to whoever shared the link.'
@@ -564,8 +565,8 @@ export function createChat(root, form, options = {}) {
       mood('happy');
       return;
     }
-    const button = h('button', { type: 'button', class: 'btn send', onclick: deliver }, type === 'email' ? 'Open my email' : 'Send answers');
-    setDock(h('div', { class: 'acts' }, button), h('p', { class: 'fine' }, preview ? 'Preview: nothing is sent.' : `${summaryNote[type]} Tap an answer to change it.`), trap);
+    const button = h('button', { type: 'button', class: 'btn send', onclick: deliver }, handoff && !preview ? 'Open my email' : 'Send answers');
+    setDock(h('div', { class: 'acts' }, button), h('p', { class: 'fine' }, preview ? 'Preview: nothing is sent.' : `${handoff ? 'Opens your email app with the answers filled in. You press send there.' : summaryNote[type]} Tap an answer to change it.`), trap);
     focusOn(button);
   }
 
@@ -604,7 +605,9 @@ export function createChat(root, form, options = {}) {
       mood('oops');
       setDock(
         h('p', { class: 'oops', role: 'alert' }, result.note ?? 'That didn’t go through. Your answers are still here.'),
-        h('div', { class: 'acts' }, h('button', { type: 'button', class: 'btn send', onclick: deliver }, 'Try again'), copyButton()),
+        h('div', { class: 'acts' }, ...(result.final
+          ? [copyButton('btn send'), h('button', { type: 'button', class: 'btn', onclick: deliver }, 'Try again')]
+          : [h('button', { type: 'button', class: 'btn send', onclick: deliver }, 'Try again'), copyButton()])),
       );
       return;
     }

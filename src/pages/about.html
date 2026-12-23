@@ -1,7 +1,7 @@
 <!--
 path: /about/
 title: About BotForm, the chatty form builder | BotForm
-desc: Why BotForm exists, how a form can work without a server, and what it leaves out on purpose. Free, open source, built by Sai Akash Neela.
+desc: Why BotForm exists, what happens behind the chat, and what it leaves out on purpose. Free, open source, built by Sai Akash Neela.
 crumb: About
 css: tokens faces site about
 -->
@@ -10,8 +10,8 @@ css: tokens faces site about
 <p class="lede">A page full of boxes looks like work. One friendly question at a time doesn’t. BotForm turns a form into a short chat, and puts the answers in a Google Sheet you own.</p>
 <div class="cast" aria-hidden="true">{{face:pip:happy}}{{face:lou}}{{face:wren}}{{face:tal}}{{face:sage}}{{face:marlo}}{{face:tuck}}{{face:chai}}{{face:rye}}{{face:fitz}}</div>
 
-<h2>How it works without a server</h2>
-<p>A form is a small amount of text. BotForm compresses it and puts it in the link itself, so there’s nothing to host and no account to make. Opening the link unpacks the form, the bot asks its questions, and the browser sends the answers to the place the owner chose. That’s also why it’s free: your forms and answers cost us nothing to keep, because we don’t keep them.</p>
+<h2>What happens behind the chat</h2>
+<p>A form is a small amount of text. BotForm compresses it and stores it behind a short link, or packs it into a longer private link that we don’t store. Opening the link unpacks the form, the bot asks its questions, and the browser sends the answers straight to the owner’s Sheet or Discord channel. Email takes one extra step: a small open-source Worker on Cloudflare sends it, and doesn’t keep the answers. That’s also why it’s free: there’s very little to run.</p>
 
 <h2>What it leaves out</h2>
 <ul>

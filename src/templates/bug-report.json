@@ -20,7 +20,7 @@
     ],
     [
       "Can bug reports go to Discord?",
-      "Yes. Pick Discord as the destination and paste a webhook URL from your channel’s settings. Reports go there directly, without passing through a BotForm server."
+      "Yes. Pick Discord as the destination and paste a webhook URL from your channel’s settings. Reports go there directly, without passing through BotForm."
     ]
   ],
   "form": {

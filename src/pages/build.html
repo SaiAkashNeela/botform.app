@@ -27,12 +27,12 @@ bare: b
 <div class="more">
 <details id="starts"><summary>Start from a template, or open a form link</summary><div>
 <div class="starts">{{starts}}</div>
-<form class="paste" id="paste"><label for="link">Have a form link already? Paste it to edit a copy.</label><div class="inline"><input class="in-field" id="link" type="url" inputmode="url" placeholder="https://botform.app/f/#…" autocomplete="off"><button class="btn">Open</button></div><p class="bad" id="linkbad" role="alert" hidden></p></form>
+<form class="paste" id="paste"><label for="link">Have a form link already? Paste it to edit a copy.</label><div class="inline"><input class="in-field" id="link" type="url" inputmode="url" placeholder="https://botform.app/f/…" autocomplete="off"><button class="btn">Open</button></div><p class="bad" id="linkbad" role="alert" hidden></p></form>
 </div></details>
-<p class="fine">Your draft stays in this browser until you clear it. Nothing you type here is sent to us.</p>
+<p class="fine">Your draft stays in this browser until you clear it. We only receive the form if you get a short link or have answers emailed to you.</p>
 </div>
 </section>
-<section id="share" role="tabpanel" aria-labelledby="t-share"><p class="fine">Loading…</p></section>
+<section id="share" data-sitekey="{{sitekey}}" role="tabpanel" aria-labelledby="t-share"><p class="fine">Loading…</p></section>
 </div>
 <section id="preview" role="tabpanel" aria-labelledby="t-preview">
 <div class="stagebar"><span>Preview <small>Nothing here is sent</small></span><button type="button" class="plain" id="play">Play from the start</button></div>

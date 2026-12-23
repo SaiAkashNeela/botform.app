@@ -24,7 +24,7 @@
     ],
     [
       "Can I get enquiries in Discord?",
-      "Yes. Choose Discord as the destination and paste a webhook URL from your channel’s settings. BotForm sends answers there directly, with no server of its own in between."
+      "Yes. Choose Discord as the destination and paste a webhook URL from your channel’s settings. Answers go there directly from the customer’s browser, without passing through BotForm."
     ]
   ],
   "form": {

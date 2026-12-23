@@ -20,7 +20,7 @@
     ],
     [
       "Is it free for business use?",
-      "Yes. BotForm is free, needs no account and doesn’t limit responses. If leads go into a Google Sheet, Google’s own quotas apply."
+      "Yes. BotForm is free and needs no account. It sets no limit on answers sent to a Google Sheet or Discord, though their own limits apply. By email, you can get up to 100 a day."
     ],
     [
       "Can I score leads automatically?",

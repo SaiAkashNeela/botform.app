@@ -20,11 +20,11 @@
     ],
     [
       "Can players find the answers?",
-      "A determined one could. A BotForm form travels inside its link, explanations included. That’s fine for fun or practice, but don’t use it for a graded exam."
+      "A determined one could. The whole quiz is sent to their browser, explanations included. That’s fine for fun or practice, but don’t use it for a graded exam."
     ],
     [
       "How many people can play?",
-      "As many as you like. BotForm is free, needs no account and sets no limit on responses. If results go to a Google Sheet, Google’s own quotas apply."
+      "BotForm sets no limit on results sent to a Google Sheet or Discord, though their own limits apply. By email, you can get up to 100 a day."
     ]
   ],
   "form": {

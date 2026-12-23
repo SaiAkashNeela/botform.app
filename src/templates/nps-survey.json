@@ -20,7 +20,7 @@
     ],
     [
       "How many people can answer?",
-      "As many as you like. BotForm is free and sets no limit on responses. If you collect them in a Google Sheet, Google’s own quotas apply."
+      "BotForm sets no limit on answers sent to a Google Sheet or Discord, though their own limits apply. By email, you can get up to 100 a day, so use a Sheet for a big survey."
     ],
     [
       "Do I need an account to run this survey?",

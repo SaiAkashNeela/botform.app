@@ -9,18 +9,20 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 
 # The form itself. Two differences:
-# connect-src: answers go from the visitor's browser to the owner's Apps Script (which redirects to
+# connect-src: Sheet and Discord answers go from the visitor's browser to the owner's Apps Script (which redirects to
 #   script.googleusercontent.com for its reply) or Discord webhook. No other host can receive them.
+#   Email answers go to /api/ on this site, which 'self' covers.
 # frame-ancestors *: owners embed their forms on their own sites. Only this page can be framed.
 /f/*
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'self'; script-src 'self' https://pilotfox.app/api/s.js; connect-src 'self' https://pilotfox.app https://script.google.com https://script.googleusercontent.com https://discord.com; img-src 'self' data:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors *
   X-Robots-Tag: noindex
 
-# The builder sends a test answer to the same three hosts.
+# The builder sends a test answer to the same three hosts. It also loads Turnstile, Cloudflare's check for bots,
+# when someone asks for a code to verify their email address, and not before.
 /build/*
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://pilotfox.app/api/s.js; connect-src 'self' https://pilotfox.app https://script.google.com https://script.googleusercontent.com https://discord.com; img-src 'self' data:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://pilotfox.app/api/s.js https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://pilotfox.app https://script.google.com https://script.googleusercontent.com https://discord.com; img-src 'self' data:; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
 # Pages end in a slash. Kept apart from /assets/* so the two cache rules never meet.
 /

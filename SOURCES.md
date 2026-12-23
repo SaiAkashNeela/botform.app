@@ -55,6 +55,17 @@ Prices in US dollars.
 | Quizzes with answer keys, points and feedback | <https://support.google.com/docs/answer/7032287> | 2026-12-23 |
 | Charts, and editing after a form is made | <https://workspace.google.com/products/forms/> | 2026-12-23 |
 
+## Cloudflare
+
+| Fact | Source | Checked |
+| --- | --- | --- |
+| Email Service keeps delivery data for 31 days, including from, to, subject and status. No message body is among the listed fields | <https://developers.cloudflare.com/email-service/observability/metrics-analytics/> | 2026-12-23 |
+| Email preview stores sent messages for about seven days while it is on. It is on by default for new domains and can be switched off for each domain | <https://developers.cloudflare.com/email-service/configuration/domains/> | 2026-12-23 |
+| Suppressed addresses: spam complaints and lasting hard bounces don’t expire, other hard bounces last seven days, soft bounces 24 hours by default | <https://developers.cloudflare.com/email-service/concepts/suppressions/> | 2026-12-23 |
+| The Turnstile script loads from `challenges.cloudflare.com` | <https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/> | 2026-12-23 |
+| Turnstile processes the IP address, TLS fingerprint, user agent, sitekey and origin to tell people from bots | <https://www.cloudflare.com/turnstile-privacy-policy/> | 2026-12-23 |
+| KV changes can take 60 seconds or more to show everywhere | <https://developers.cloudflare.com/kv/concepts/how-kv-works/> | 2026-12-23 |
+
 ## Standards and hosting
 
 | Fact | Source | Checked |

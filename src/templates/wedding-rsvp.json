@@ -20,11 +20,11 @@
     ],
     [
       "Can we put the RSVP link on a printed invitation?",
-      "Yes. Settle the wording first, though: a BotForm form lives inside its link, so editing it later creates a new link and the printed one would still open the old version."
+      "Yes. Settle the wording first, though: editing the form later creates a new link, and the printed one would still open the old version."
     ],
     [
       "Who can see our guests’ replies?",
-      "Only the two of you and anyone you share your Google Sheet, Discord channel or inbox with. Replies never pass through a BotForm server."
+      "Only the two of you and anyone you share your Google Sheet, Discord channel or inbox with. BotForm never receives Sheet or Discord replies, and doesn’t keep the ones it emails."
     ]
   ],
   "form": {

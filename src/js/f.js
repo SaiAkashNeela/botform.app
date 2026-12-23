@@ -38,9 +38,12 @@ function lost(message) {
 }
 
 async function start() {
+  // A short link's page arrives with its form inside. A private link carries it after the #.
+  const { id, state = stateFrom(location.href) } = body.dataset;
+  const source = id ? { id } : { payload: state };
   let form;
   try {
-    form = await decode(stateFrom(location.href));
+    form = await decode(state);
   } catch (error) {
     lost(error.message);
     return;
@@ -62,7 +65,7 @@ async function start() {
       const { send } = await import('./send.js');
       // Opening the email app counts as leaving the page, and nobody should be asked whether they're sure.
       const open = (href) => { unsent = false; location.href = href; };
-      const result = await send(current, answers, { ...more, open });
+      const result = await send(current, answers, { ...more, open, source });
       if (result.status !== 'failed') unsent = false;
       return result;
     },

@@ -1,4 +1,5 @@
-// Delivers finished answers to the place the form owner chose. There is no BotForm server in between.
+// Delivers finished answers to the place the form owner chose. Sheets and Discord are reached straight from this browser.
+// Email goes through the small Worker in worker/, because a browser can't send any.
 import { collect, formId, summary } from './engine.js';
 
 const TIMEOUT = 25000;
@@ -39,7 +40,7 @@ export function discordBody(form, answers, now = new Date()) {
   return { embeds: [{ title, fields, timestamp: now.toISOString() }], allowed_mentions: { parse: [] } };
 }
 
-/** RFC 6068: percent-encoded, with CRLF line breaks. */
+/** For forms from before addresses were verified: the person's own email app. RFC 6068, so percent-encoded with CRLF line breaks. */
 export function mailtoHref(form, answers) {
   const body = summary(form, answers).map(({ key, text }) => `${key}: ${text}`).join('\n').replace(/\r?\n/g, '\r\n');
   return `mailto:${encodeURIComponent(form.to.value).replace(/%40/g, '@')}?subject=${encodeURIComponent(form.title || 'My answers')}&body=${encodeURIComponent(body)}`;
@@ -86,14 +87,37 @@ async function toDiscord(form, answers, options, fetcher) {
   }
   if (response.ok) return { status: 'sent' };
   if (response.status === 429) return { status: 'failed', note: 'That channel is busy right now. Give it a minute, then try again.' };
-  if (response.status === 404) return { status: 'failed', gone: true, note: 'That channel no longer takes answers. Copy yours and send them to whoever shared this form.' };
+  if (response.status === 404) return { status: 'failed', gone: true, final: true, note: 'That channel no longer takes answers. Copy yours and send them to whoever shared this form.' };
   return { status: 'failed', note: 'Discord didn’t accept that. Your answers are still here.' };
+}
+
+// Trying again won't help with these, so copying the answers comes first.
+const FINAL = ['later', 'owner', 'gone', 'sig', 'stopped', 'size'];
+
+async function toEmail(answers, { source, id: key, trap }, fetcher) {
+  let response;
+  try {
+    response = await fetcher('/api/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...source, answers, key, ...(trap ? { trap } : {}) }),
+      signal: AbortSignal.timeout?.(TIMEOUT),
+    });
+  } catch {
+    return offline()
+      ? { status: 'failed', note: 'You seem to be offline. Your answers are still here.' }
+      : { status: 'failed', unsure: true, note: 'I didn’t get a receipt, so I can’t be sure that arrived. Trying again won’t send it twice.' };
+  }
+  const result = await response.json().catch(() => null);
+  if (response.ok && result?.ok) return { status: 'sent', repeat: Boolean(result.repeat) };
+  return { status: 'failed', final: FINAL.includes(result?.error), note: result?.say ?? 'That didn’t go through. Your answers are still here.' };
 }
 
 /** Resolves to { status: 'sent' | 'handoff' | 'failed', note? }. Never throws. */
 export async function send(form, answers, options = {}, fetcher = (...args) => fetch(...args)) {
   if (form.to.type === 'sheet') return toSheet(form, answers, options, fetcher);
   if (form.to.type === 'discord') return toDiscord(form, answers, options, fetcher);
+  if (form.to.type === 'email' && form.to.sig) return toEmail(answers, options, fetcher);
   if (form.to.type === 'email') {
     (options.open ?? ((href) => { location.href = href; }))(mailtoHref(form, answers));
     return { status: 'handoff', note: 'No email app? Copy your answers instead.' };

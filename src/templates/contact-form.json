@@ -16,15 +16,15 @@
   "faq": [
     [
       "Is this contact form really free?",
-      "Yes. BotForm is free, needs no account and sets no limit on responses. If you send answers to a Google Sheet, Google’s own quotas apply."
+      "Yes. BotForm is free and needs no account. It sets no limit on answers sent to a Google Sheet or Discord, though their own limits apply. By email, you can get up to 100 a day."
     ],
     [
       "Where do the messages go?",
-      "To the place you choose: your own Google Sheet, a Discord channel or your email. They never pass through a BotForm server, because there isn’t one holding answers."
+      "To the place you choose: your own Google Sheet, a Discord channel or your email. Sheet and Discord messages go straight there. Emailed ones pass through BotForm to be sent, and we don’t keep them."
     ],
     [
       "Can I change the form after sharing it?",
-      "Yes, but a BotForm form lives inside its link, so editing it creates a new link. Swap the new one in wherever you shared the old one."
+      "Yes, but the changed form gets a new link, and the old one still opens the old version. Swap the new one in wherever you shared the old one."
     ]
   ],
   "form": {

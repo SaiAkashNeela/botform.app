@@ -20,7 +20,7 @@
     ],
     [
       "Is there a cap on sign-ups?",
-      "BotForm doesn’t set one, and it’s free. If your list lives in a Google Sheet, Google’s own quotas apply."
+      "BotForm doesn’t set one for a Google Sheet or Discord, though their own limits apply. By email, you can get up to 100 sign-ups a day, so use a Sheet for a big launch."
     ],
     [
       "Can I share the link on social media?",
