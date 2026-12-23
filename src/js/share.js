@@ -105,7 +105,9 @@ export function createShare(root, { get, setTo, setNotify, goTo }) {
     const intro = h('p', {}, 'We email you each answer from forms@mail.botform.app. Verify your address once.');
 
     if (sig) {
-      return [h('p', { class: 'verified' }, h('span', {}, 'Answers go to ', h('b', {}, value)), change),
+      // The way back for someone who stopped every BotForm email: only a new code undoes that.
+      const anew = h('button', { type: 'button', class: 'plain', onclick: () => { forgetProof(value); setTo({ type: 'email', value }); again('#address'); } }, 'Verify again');
+      return [h('p', { class: 'verified' }, h('span', {}, 'Answers go to ', h('b', {}, value)), change, anew),
         tester('Sent. It should reach your inbox in a minute. Check spam if it doesn’t.', 'It may have been sent. Look in your inbox before you try again.'), said];
     }
 

@@ -98,6 +98,7 @@ ok('opening the stop link changes nothing by itself');
 const press = async (what) => (await fetch(BASE + stop, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: what })).text();
 assert.match(await press('List-Unsubscribe=One-Click'), /Stopped/);
 assert.equal((await send({ key: `${key}-4` })).json.error, 'stopped');
+assert.match((await call('GET', stop)).text, /These emails are stopped[\s\S]*Turn them back on/);
 assert.match(await press('do=undo'), /Emails are back on/);
 assert.equal((await send({ key: `${key}-5` })).status, 200);
 assert.match(await press('do=all'), /No more BotForm emails/);

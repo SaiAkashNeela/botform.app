@@ -99,6 +99,13 @@ export async function stopPage(request, env) {
   const all = `stop:${owner}:all`;
 
   if (request.method !== 'POST') {
+    const stopped = await Promise.all([env.STATE.get(one), env.STATE.get(all)]);
+    if (stopped.some((value) => value !== null)) {
+      return notice(request, env, 200, {
+        title: 'These emails are stopped', mood: 'neutral', acts: button('undo', 'Turn them back on', ' primary'),
+        lede: stopped[1] === null ? 'Answers to this form aren’t emailed to you.' : 'No BotForm form can email this address.',
+      });
+    }
     return notice(request, env, 200, {
       title: 'Stop emails from this form?', mood: 'neutral',
       lede: 'People can still open the form, but their answers won’t be emailed to you.',
