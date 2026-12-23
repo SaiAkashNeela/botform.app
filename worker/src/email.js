@@ -56,6 +56,9 @@ export async function sendCode(request, env, now, { checkMailbox }) {
   // The burst limit resets every minute. This one keeps a patient visitor from mailing codes to strangers all day.
   const room = await env.METER.getByName(`visitor:${from}`).take([{ label: `code:${from}`, limit: 10, until: endOfDay(now) }], now);
   if (!room) throw new Refusal(429, 'fast', 'That’s enough codes for today. Use the last one we sent, or try again tomorrow.');
+  // And this one protects the inbox: many visitors together can't fill it. Stopped addresses count too, as a code is their way back.
+  const welcome = await env.METER.getByName(`tries:${await ownerSig(env, email)}`).take([{ label: `code:${day}`, limit: 5, until: endOfDay(now) }], now);
+  if (!welcome) throw new Refusal(429, 'fast', 'That address has had enough codes for today. Use the last one we sent, or try again tomorrow.');
 
   try {
     await env.EMAIL.send({ to: email, from: FROM, ...codeEmail(await code(env, email, now)), headers: { 'Auto-Submitted': 'auto-generated' } });

@@ -233,6 +233,15 @@ test('one visitor gets ten codes a day, and an address five guesses', async () =
   assert.equal((await call('POST', '/api/confirm', { email: OWNER, code: right })).status, 429, 'even the right one, after that');
 });
 
+test('nobody’s inbox can be filled with codes, however many people ask', async () => {
+  const ask = async (email, i) => (await call('POST', '/api/verify', { email, turnstile: 't' }, { 'cf-connecting-ip': `203.0.113.${i}` })).status;
+  const codes = [];
+  for (let i = 0; i < 7; i += 1) codes.push(await ask(OWNER, i));
+  assert.deepEqual(codes, [200, 200, 200, 200, 200, 429, 429]);
+  assert.equal(mail.length, 5);
+  assert.equal(await ask('other@example.com', 9), 200);
+});
+
 test('no code goes to an address that fails the mailbox check', async () => {
   mailbox = async () => THROWAWAY;
   const { status, body } = await call('POST', '/api/verify', { email: 'x@mailinator.com', turnstile: 't' });
