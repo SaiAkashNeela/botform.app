@@ -449,6 +449,7 @@ export function createChat(root, form, options = {}) {
       pinned = true;
       toEnd(true);
     } else {
+      sendId = ''; // Changed answers are a new set. With the old id they'd be taken for a repeat and dropped.
       reconcile(question, value);
     }
     if (question.type !== 'long') area.value = '';
