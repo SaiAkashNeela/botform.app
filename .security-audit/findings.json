@@ -1,0 +1,1205 @@
+{
+  "project": "botform.app",
+  "audited_commit": "039487c",
+  "date": "2026-12-23",
+  "summary": {
+    "critical": 0,
+    "high": 2,
+    "medium": 7,
+    "low": 9,
+    "info": 1
+  },
+  "note": "infrastructure_actions are open and outside this repository. The merge gate reads only \"findings\".",
+  "findings": [
+    {
+      "id": "SEC-007",
+      "category": "security",
+      "title": "A 219-byte request could hold the Worker for seconds",
+      "severity": "high",
+      "status": "fixed",
+      "cwe": "CWE-1333",
+      "owasp": "API4:2023 / A04:2021",
+      "locations": [
+        {
+          "file": "src/js/codec.js",
+          "line": 119
+        },
+        {
+          "file": "src/js/schema.js",
+          "line": 144
+        },
+        {
+          "file": "src/js/schema.js",
+          "line": 154
+        }
+      ],
+      "description": "Three patterns trimmed the end of a text by retrying from every position, so a long run of `=`, `/` or `?` cost n². Compression made the hostile text tiny. Path: `POST /api/hook`, `/api/send` or `/api/links` → `decode(payload)` → `checkDestination`. No sign-in needed; any script can set the `Origin` header.",
+      "impact": "One small request took 6 seconds of processor time, and other people’s requests waited behind it. The same text in a link froze the visitor’s tab.",
+      "remediation": "Length is checked before any pattern runs, and the padding is matched in one pass. In Cloudflare’s local runtime the same inputs now take 15 to 102 ms.",
+      "fix_commit": "3fbcd25",
+      "test": "test/codec.test.mjs: “no short text can keep the decoder busy”",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SEC-018",
+      "category": "security",
+      "title": "One script can use up the day’s email quota",
+      "severity": "high",
+      "status": "accepted",
+      "cwe": "CWE-770",
+      "owasp": "API4:2023",
+      "locations": [
+        {
+          "file": "worker/src/email.js",
+          "line": 90
+        },
+        {
+          "file": "worker/wrangler.jsonc",
+          "line": 26
+        }
+      ],
+      "description": "Sending answers has no limit of ours, and the account can send 5,000 emails a day. Path: Any public email form, or an address the attacker has verified → about 5,000 `POST /api/send` requests with valid answers and a new `key` each time.",
+      "impact": "Every form’s email, and verification codes, would fail until the quota resets. People are offered “Copy my answers”, so an answer isn’t lost silently.",
+      "remediation": "Not changed. The owner decided that answers have no limits. Options are under Open action items.",
+      "fix_commit": null,
+      "test": null,
+      "requires_human_action": true,
+      "accepted_reason": "Owner decision recorded in IRONCLAD.md: no limits on answers (“dont limit”). Any guard on answer delivery needs a new decision.",
+      "accepted_by": "Sai Akash Neela (owner), in IRONCLAD.md",
+      "human_action": "Decide between a higher quota with an alert, and a burst-only guard. See SECURITY_AUDIT_REPORT.md section 2."
+    },
+    {
+      "id": "SEC-001",
+      "category": "security",
+      "title": "A form title could run code in the owner’s Apps Script",
+      "severity": "medium",
+      "status": "fixed",
+      "cwe": "CWE-94",
+      "owasp": "A03:2021",
+      "locations": [
+        {
+          "file": "src/js/script.js",
+          "line": 12
+        }
+      ],
+      "description": "The Sheet script was filled in slot by slot. A title that contained the next slot’s name was filled in again, unescaped. Path: A shared “template” link with a crafted title → the victim copies the Sheet script, pastes it into Google and approves it.",
+      "impact": "The attacker’s code would run as the victim, with at least access to the Sheet of answers.",
+      "remediation": "All slots are filled in one pass, so filled-in text is never searched again.",
+      "fix_commit": "70b1572",
+      "test": "test/script.test.mjs",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SEC-002",
+      "category": "security",
+      "title": "A copied form kept its maker’s destination",
+      "severity": "medium",
+      "status": "fixed",
+      "cwe": "CWE-345",
+      "owasp": "A04:2021",
+      "locations": [
+        {
+          "file": "src/js/build.js",
+          "line": 570
+        }
+      ],
+      "description": "Opening someone else’s form in the builder kept the address its answers went to. Path: The attacker shares a useful form → the victim edits it and presses Get link → answers go to the attacker.",
+      "impact": "Other people’s answers would reach a stranger, without anyone noticing.",
+      "remediation": "A destination is kept only if this browser has used it before. The cost: owners who open their own link in a new browser must enter it again.",
+      "fix_commit": "b60bd26",
+      "test": "test/links.test.mjs",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SEC-006",
+      "category": "security",
+      "title": "A stranger’s inbox could be filled with codes",
+      "severity": "medium",
+      "status": "fixed",
+      "cwe": "CWE-770",
+      "owasp": "API4:2023",
+      "locations": [
+        {
+          "file": "worker/src/email.js",
+          "line": 46
+        }
+      ],
+      "description": "Codes were limited for each visitor, not for each address that receives them. Path: Many networks, each passing Turnstile → `POST /api/verify` for one victim.",
+      "impact": "Email bombing from `mail.botform.app`, and spam reports against the domain that carries every form’s answers.",
+      "remediation": "An address gets at most five codes a day.",
+      "fix_commit": "f0ae87d",
+      "test": "test/worker.test.mjs: “nobody’s inbox can be filled with codes…”",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SEC-008",
+      "category": "security",
+      "title": "Links were unpacked before their size was checked",
+      "severity": "medium",
+      "status": "fixed",
+      "cwe": "CWE-409",
+      "owasp": "API4:2023",
+      "locations": [
+        {
+          "file": "src/js/codec.js",
+          "line": 71
+        }
+      ],
+      "description": "The browser’s `DecompressionStream` unpacks tens of megabytes before the code can count them. Path: A 60 KB payload to `/api/hook` or `/api/send` that unpacks to 44 MB.",
+      "impact": "Twelve requests at once raised memory from 93 to 353 MB locally; production allows 128 MB. Whether Cloudflare counts this memory wasn’t checked.",
+      "remediation": "The site’s own small unpacker is always used. It stops at the limit while it writes. A 44 MB bomb now takes 19 ms.",
+      "fix_commit": "2fb672f",
+      "test": "test/codec.test.mjs: “a decompression bomb is refused before it unpacks”",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SEC-016",
+      "category": "security",
+      "title": "The stop link’s token reached analytics",
+      "severity": "medium",
+      "status": "fixed",
+      "cwe": "CWE-598",
+      "owasp": "A01:2021",
+      "locations": [
+        {
+          "file": "src/js/tidy.js",
+          "line": 1
+        },
+        {
+          "file": "worker/src/pages.js",
+          "line": 96
+        }
+      ],
+      "description": "The token was removed from the address bar, but PilotFox’s page-speed event still sent the first address, and replays recorded the two buttons’ addresses. Path: Owner opens the stop link → PilotFox’s scripts read the navigation entry and the page.",
+      "impact": "Anyone with access to the analytics could stop an owner’s email or turn it back on. Until SEC-013 the address also held the key to emailing them.",
+      "remediation": "The navigation entry is cleaned, and the buttons send the token as form data. They still work without JavaScript.",
+      "fix_commit": "1f8a1ee",
+      "test": "Checked in Chromium with PilotFox’s live scripts and settings, all requests caught locally; worker/checks/local.mjs",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SEC-019",
+      "category": "security",
+      "title": "The webhook relay can be aimed at anyone",
+      "severity": "medium",
+      "status": "accepted",
+      "cwe": "CWE-406",
+      "owasp": "API4:2023",
+      "locations": [
+        {
+          "file": "worker/src/hook.js",
+          "line": 12
+        }
+      ],
+      "description": "A form can name any public https address, without proof of owning it, and answers have no limit. Path: A form with 60 long questions → repeated `POST /api/hook`. A 54-byte body produced a 38 KB one.",
+      "impact": "A flood of requests at a third party, with BotForm’s name on it. Nothing leaks back.",
+      "remediation": "Not changed, for the same reason as SEC-018. REL-011 removes the storage it left behind.",
+      "fix_commit": null,
+      "test": null,
+      "requires_human_action": true,
+      "accepted_reason": "Owner decision recorded in IRONCLAD.md: no limits on answers (“dont limit”). Any guard on answer delivery needs a new decision.",
+      "accepted_by": "Sai Akash Neela (owner), in IRONCLAD.md",
+      "human_action": "Decide between a higher quota with an alert, and a burst-only guard. See SECURITY_AUDIT_REPORT.md section 2."
+    },
+    {
+      "id": "SEC-003",
+      "category": "security",
+      "title": "A trailing dot got past the webhook host check",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": "CWE-918",
+      "owasp": "A10:2021",
+      "locations": [
+        {
+          "file": "src/js/schema.js",
+          "line": 80
+        }
+      ],
+      "description": "`https://localhost./` and `https://botform.app./` were accepted. Path: Form destination, or a redirect → `hookUrl` → `fetch`.",
+      "impact": "Probably small: a Worker isn’t on a private network. It matters more to other people’s copies.",
+      "remediation": "The dot is removed before the check.",
+      "fix_commit": "558f7e6",
+      "test": "test/send.test.mjs",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SEC-004",
+      "category": "security",
+      "title": "Opening a link overwrote the saved draft",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": "CWE-352",
+      "owasp": "A01:2021",
+      "locations": [
+        {
+          "file": "src/js/build.js",
+          "line": 547
+        }
+      ],
+      "description": "A visit to `/build/#edit=` replaced the draft at once. Path: Any link to the builder.",
+      "impact": "Unsaved work was lost for good.",
+      "remediation": "The old draft stays saved until something is changed.",
+      "fix_commit": "2d012db",
+      "test": "Checked in Chromium; no automated test",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SEC-009",
+      "category": "security",
+      "title": "A code worked for an address that never asked",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": "CWE-307",
+      "owasp": "A07:2021",
+      "locations": [
+        {
+          "file": "worker/src/email.js",
+          "line": 71
+        }
+      ],
+      "description": "Codes are calculated, so one was valid whether or not it had been sent. Path: Guess codes across many addresses, never calling `/api/verify`.",
+      "impact": "About one stranger’s address confirmed for every 500,000 guesses, with no email to warn them.",
+      "remediation": "A code counts only for half an hour after somebody asked for one.",
+      "fix_commit": "9785e08",
+      "test": "test/worker.test.mjs: “a code is worth nothing for an address nobody asked about”",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SEC-010",
+      "category": "security",
+      "title": "Short-link storage could be filled slowly",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": "CWE-770",
+      "owasp": "API4:2023",
+      "locations": [
+        {
+          "file": "worker/src/links.js",
+          "line": 13
+        }
+      ],
+      "description": "Ten links a minute, all day, was 14,400 links that never expire. Path: `POST /api/links` from a patient script.",
+      "impact": "Storage cost.",
+      "remediation": "200 links a day for each visitor. The long link still works after that.",
+      "fix_commit": "12040f9",
+      "test": "test/worker.test.mjs: “one visitor gets 200 short links a day”",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SEC-011",
+      "category": "security",
+      "title": "One IPv6 household could look like thousands",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": "CWE-799",
+      "owasp": "API4:2023",
+      "locations": [
+        {
+          "file": "worker/src/tokens.js",
+          "line": 49
+        }
+      ],
+      "description": "A shortened address (`2001:db8::a:b:c:d`) was split in the wrong place. Path: A network whose middle groups are zero.",
+      "impact": "Per-visitor limits didn’t hold for it.",
+      "remediation": "Missing groups are filled in first.",
+      "fix_commit": "6a34d23",
+      "test": "test/worker.test.mjs: “visitors are counted without keeping their address”",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SEC-012",
+      "category": "security",
+      "title": "The stop page read a body of any size",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": "CWE-770",
+      "owasp": "API4:2023",
+      "locations": [
+        {
+          "file": "worker/src/pages.js",
+          "line": 109
+        }
+      ],
+      "description": "It used `request.formData()` with no limit. Path: A valid stop link → a POST of up to 100 MB.",
+      "impact": "Memory use; a 90 MB body was accepted locally.",
+      "remediation": "It reads 1,000 bytes at most.",
+      "fix_commit": "517c872",
+      "test": "worker/checks/local.mjs",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SEC-013",
+      "category": "security",
+      "title": "Stop links held the key to emailing their owner",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": "CWE-598",
+      "owasp": "A07:2021",
+      "locations": [
+        {
+          "file": "worker/src/email.js",
+          "line": 100
+        }
+      ],
+      "description": "The link contained the permanent proof of the owner’s address. Path: An owner forwards an answer → the reader uses the address and proof in a form of their own.",
+      "impact": "Unwanted email to that owner, with wording the attacker chose.",
+      "remediation": "The link holds a one-way label instead. The Worker isn’t live yet, so no old links are affected.",
+      "fix_commit": "3e08c00",
+      "test": "test/worker.test.mjs: “answers reach the owner once…”",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SEC-014",
+      "category": "security",
+      "title": "Form titles were sent to analytics",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": "CWE-359",
+      "owasp": "A01:2021",
+      "locations": [
+        {
+          "file": "worker/src/pages.js",
+          "line": 69
+        },
+        {
+          "file": "src/js/f.js",
+          "line": 57
+        }
+      ],
+      "description": "The page title carried the form’s title, and PilotFox sends page titles. Path: Opening any form.",
+      "impact": "What a form is about was stored with each visit.",
+      "remediation": "The title is always “Form”. Link previews still name the form.",
+      "fix_commit": "a585881",
+      "test": "worker/checks/local.mjs",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SEC-015",
+      "category": "security",
+      "title": "Recordings of a short link held the packed form",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": "CWE-359",
+      "owasp": "A01:2021",
+      "locations": [
+        {
+          "file": "worker/src/pages.js",
+          "line": 68
+        }
+      ],
+      "description": "The form’s data sat in the page, where session replay copied it. For a Google Sheet or Zapier form it includes the delivery address. Path: Opening a short link.",
+      "impact": "Delivery addresses were stored in recordings.",
+      "remediation": "The data is taken off the page before the recorder loads.",
+      "fix_commit": "cad7b4d",
+      "test": "Checked in Chromium with PilotFox’s live scripts, all requests caught locally",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SEC-005",
+      "category": "security",
+      "title": "The builder’s policy still allowed discord.com",
+      "severity": "info",
+      "status": "fixed",
+      "cwe": "CWE-1188",
+      "owasp": "A05:2021",
+      "locations": [
+        {
+          "file": "src/static/_headers",
+          "line": 26
+        }
+      ],
+      "description": "The builder never posts there. Path: None known.",
+      "impact": "A place to send data if a script were ever injected.",
+      "remediation": "Removed from `/build/`. `/f/` needs it for old links.",
+      "fix_commit": "eb8e109",
+      "test": "test/send.test.mjs",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "REL-001",
+      "category": "reliability",
+      "title": "A full Sheet lost answers and still said “sent”",
+      "severity": "medium",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/apps-script/Code.gs",
+          "line": 56
+        }
+      ],
+      "description": "A full Sheet lost answers and still said “sent”",
+      "impact": "",
+      "remediation": "Answers to new questions were skipped once the Sheet had 100 columns. The script now refuses, and the person can copy their answers.",
+      "fix_commit": "8d8f76c",
+      "test": "test/script.test.mjs",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "REL-002",
+      "category": "reliability",
+      "title": "A corrected answer was dropped after a lost receipt",
+      "severity": "medium",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/js/chat.js",
+          "line": 612
+        }
+      ],
+      "description": "A corrected answer was dropped after a lost receipt",
+      "impact": "",
+      "remediation": "The corrected answers reused the first send’s id, so they were treated as a repeat. A changed answer now gets a new id.",
+      "fix_commit": "50ba1f4",
+      "test": "Checked in Chromium; no automated test",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "REL-005",
+      "category": "reliability",
+      "title": "No working way back after “stop every email”",
+      "severity": "medium",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/js/share.js",
+          "line": 41
+        }
+      ],
+      "description": "No working way back after “stop every email”",
+      "impact": "",
+      "remediation": "The browser kept the old proof and never asked for a new code. There’s now a “Verify again” button, and the stop page shows the current state.",
+      "fix_commit": "96eff7e",
+      "test": "worker/checks/local.mjs",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "REL-006",
+      "category": "reliability",
+      "title": "International domains such as müller.de were refused",
+      "severity": "medium",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/js/mailcheck.js",
+          "line": 26
+        }
+      ],
+      "description": "International domains such as müller.de were refused",
+      "impact": "",
+      "remediation": "The domain is converted before it’s checked.",
+      "fix_commit": "e466741",
+      "test": "test/mailcheck.test.mjs",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "REL-011",
+      "category": "reliability",
+      "title": "Counters were never fully deleted",
+      "severity": "medium",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "worker/src/tally.js",
+          "line": 50
+        }
+      ],
+      "description": "Counters were never fully deleted",
+      "impact": "",
+      "remediation": "Rows were removed, but one empty database stayed for each visitor, address and form. An empty one now deletes itself.",
+      "fix_commit": "13aefce",
+      "test": "test/worker.test.mjs: “the tally forgets on time…”",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "REL-003",
+      "category": "reliability",
+      "title": "Two tabs lost each other’s delete keys",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/js/links.js",
+          "line": 55
+        }
+      ],
+      "description": "Two tabs lost each other’s delete keys",
+      "impact": "",
+      "remediation": "Each tab now merges what the other one saved.",
+      "fix_commit": "c0769af",
+      "test": "test/links.test.mjs",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "REL-004",
+      "category": "reliability",
+      "title": "Text such as “Dec 24” became a date in the Sheet",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/apps-script/Code.gs",
+          "line": 89
+        }
+      ],
+      "description": "Text such as “Dec 24” became a date in the Sheet",
+      "impact": "",
+      "remediation": "Text that Sheets would convert is marked as text. Not tried in a real Sheet.",
+      "fix_commit": "9177aad",
+      "test": "test/script.test.mjs",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "REL-007",
+      "category": "reliability",
+      "title": "The test button hid why an email was refused",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/js/share.js",
+          "line": 83
+        }
+      ],
+      "description": "The test button hid why an email was refused",
+      "impact": "",
+      "remediation": "It now says whether emails are stopped, refused or need verifying again.",
+      "fix_commit": "60cd2cd",
+      "test": "test/send.test.mjs",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "REL-008",
+      "category": "reliability",
+      "title": "A brief sending limit lost the email",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "worker/src/email.js",
+          "line": 61
+        }
+      ],
+      "description": "A brief sending limit lost the email",
+      "impact": "",
+      "remediation": "That one error is retried twice, after a short wait. No other error is.",
+      "fix_commit": "8a9ee61",
+      "test": "test/worker.test.mjs: “a moment of sending too fast…”",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "REL-009",
+      "category": "reliability",
+      "title": "Misspelt domains got no useful hint",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/js/mailcheck.js",
+          "line": 16
+        }
+      ],
+      "description": "Misspelt domains got no useful hint",
+      "impact": "",
+      "remediation": "Common slips get “Did you mean me@gmail.com?”.",
+      "fix_commit": "31d4341",
+      "test": "test/mailcheck.test.mjs",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "REL-010",
+      "category": "reliability",
+      "title": "Emails promised a reply address they didn’t have",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "worker/src/email.js",
+          "line": 108
+        }
+      ],
+      "description": "Emails promised a reply address they didn’t have",
+      "impact": "",
+      "remediation": "The line is left out when the reply address was refused.",
+      "fix_commit": "ea258c3",
+      "test": "test/worker.test.mjs: “one unusual reply address…”",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "REL-012",
+      "category": "reliability",
+      "title": "A new short link could be “not here” for a minute",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "worker/src/links.js",
+          "line": 25
+        }
+      ],
+      "description": "A new short link could be “not here” for a minute",
+      "impact": "",
+      "remediation": "Checking that an id was free made Cloudflare remember “not there”. The check now uses a call that isn’t described as cached. Based on Cloudflare’s documentation; not reproduced.",
+      "fix_commit": "109c864",
+      "test": "test/worker.test.mjs: “a taken id is never overwritten”",
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "DOC-001",
+      "category": "docs",
+      "title": "The privacy page and README said PilotFox receives the part after #. It doesn’t.",
+      "severity": "high",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/pages/privacy.html",
+          "line": 25
+        }
+      ],
+      "description": "The privacy page and README said PilotFox receives the part after `#`. It doesn’t.",
+      "impact": "",
+      "remediation": "Corrected.",
+      "fix_commit": "233554c",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "DOC-003",
+      "category": "docs",
+      "title": "Nothing said that tapped choices are recorded at once, before Send.",
+      "severity": "high",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/pages/privacy.html",
+          "line": 26
+        }
+      ],
+      "description": "Nothing said that tapped choices are recorded at once, before Send.",
+      "impact": "",
+      "remediation": "Corrected.",
+      "fix_commit": "b613341",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "DOC-005",
+      "category": "docs",
+      "title": "Visit details and how long they’re kept were missing.",
+      "severity": "medium",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/pages/privacy.html",
+          "line": 24
+        }
+      ],
+      "description": "Visit details and how long they’re kept were missing.",
+      "impact": "",
+      "remediation": "Corrected.",
+      "fix_commit": "ff27857",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "DOC-006",
+      "category": "docs",
+      "title": "Nothing said that recordings of the builder can show questions, a confirmed address and a long link.",
+      "severity": "medium",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/pages/privacy.html",
+          "line": 34
+        }
+      ],
+      "description": "Nothing said that recordings of the builder can show questions, a confirmed address and a long link.",
+      "impact": "",
+      "remediation": "Corrected.",
+      "fix_commit": "a719b0b",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "DOC-010",
+      "category": "docs",
+      "title": "Instructions for your own copy left out SITE, REPO and the analytics id.",
+      "severity": "medium",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "README.md",
+          "line": 141
+        }
+      ],
+      "description": "Instructions for your own copy left out `SITE`, `REPO` and the analytics id.",
+      "impact": "",
+      "remediation": "Corrected.",
+      "fix_commit": "2e6d827",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "DOC-012",
+      "category": "docs",
+      "title": "No AGENTS.md, CLAUDE.md or example settings files.",
+      "severity": "medium",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "AGENTS.md",
+          "line": 1
+        }
+      ],
+      "description": "No AGENTS.md, CLAUDE.md or example settings files.",
+      "impact": "",
+      "remediation": "Corrected.",
+      "fix_commit": "2eba4c2",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "DOC-007",
+      "category": "docs",
+      "title": "Clear draft leaves saved links and addresses, and the page didn’t say so.",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/pages/privacy.html",
+          "line": 34
+        }
+      ],
+      "description": "Clear draft leaves saved links and addresses, and the page didn’t say so.",
+      "impact": "",
+      "remediation": "Corrected.",
+      "fix_commit": "a719b0b",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "DOC-008",
+      "category": "docs",
+      "title": "Older Discord and email links deliver differently.",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/pages/privacy.html",
+          "line": 14
+        }
+      ],
+      "description": "Older Discord and email links deliver differently.",
+      "impact": "",
+      "remediation": "Corrected.",
+      "fix_commit": "5a906e1",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "DOC-009",
+      "category": "docs",
+      "title": "README misdescribed what happens under /f/.",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "README.md",
+          "line": 98
+        }
+      ],
+      "description": "README misdescribed what happens under `/f/`.",
+      "impact": "",
+      "remediation": "Corrected.",
+      "fix_commit": "5ae33be",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "DOC-011",
+      "category": "docs",
+      "title": "Three claims had no source.",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "SOURCES.md",
+          "line": 1
+        }
+      ],
+      "description": "Three claims had no source.",
+      "impact": "",
+      "remediation": "Corrected.",
+      "fix_commit": "ce09437",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "DOC-013",
+      "category": "docs",
+      "title": "Answer emails said BotForm “doesn’t keep them”. The Worker doesn’t, but recordings can show answers.",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "worker/src/answers.js",
+          "line": 37
+        }
+      ],
+      "description": "Answer emails said BotForm “doesn’t keep them”. The Worker doesn’t, but recordings can show answers.",
+      "impact": "",
+      "remediation": "Corrected.",
+      "fix_commit": "ffa3254",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "DOC-014",
+      "category": "docs",
+      "title": "The email guide didn’t say that a long link’s proof can be reused in other forms.",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/pages/guide-email.html",
+          "line": 28
+        }
+      ],
+      "description": "The email guide didn’t say that a long link’s proof can be reused in other forms.",
+      "impact": "",
+      "remediation": "Corrected.",
+      "fix_commit": "12e3295",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SEO-001",
+      "category": "seo",
+      "title": "All pages shared one date in the sitemap",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "build.mjs",
+          "line": 249
+        }
+      ],
+      "description": "All pages shared one date in the sitemap",
+      "impact": "",
+      "remediation": "Each page and template has its own `updated` date. All are the same today, because the whole site changed today.",
+      "fix_commit": "de60635",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SEO-002",
+      "category": "seo",
+      "title": "The Typeform page left out email and webhooks",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/pages/typeform-alternative.html",
+          "line": 4
+        }
+      ],
+      "description": "The Typeform page left out email and webhooks",
+      "impact": "",
+      "remediation": "Description and opening paragraph now name all three.",
+      "fix_commit": "1cf4c6a",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SOC-001",
+      "category": "social",
+      "title": "A shared form showed BotForm’s own advert",
+      "severity": "medium",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/pages/f.html",
+          "line": 1
+        }
+      ],
+      "description": "A shared form showed BotForm’s own advert",
+      "impact": "",
+      "remediation": "Forms have a neutral picture: “A few quick questions”.",
+      "fix_commit": "14698d9",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SOC-002",
+      "category": "social",
+      "title": "Long links pointed previews at an empty page",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "build.mjs",
+          "line": 192
+        }
+      ],
+      "description": "Long links pointed previews at an empty page",
+      "impact": "",
+      "remediation": "Pages that aren’t indexed no longer send `og:url`. The effect in each app wasn’t confirmed.",
+      "fix_commit": "b525391",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SOC-003",
+      "category": "social",
+      "title": "The email and webhook guides reused the home picture",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "src/pages/guide-email.html",
+          "line": 6
+        }
+      ],
+      "description": "The email and webhook guides reused the home picture",
+      "impact": "",
+      "remediation": "Each has its own.",
+      "fix_commit": "693eb1a",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    },
+    {
+      "id": "SOC-004",
+      "category": "social",
+      "title": "Share pictures had no alt text",
+      "severity": "low",
+      "status": "fixed",
+      "cwe": null,
+      "owasp": null,
+      "locations": [
+        {
+          "file": "build.mjs",
+          "line": 193
+        }
+      ],
+      "description": "Share pictures had no alt text",
+      "impact": "",
+      "remediation": "Added for Open Graph and X.",
+      "fix_commit": "c606f6e",
+      "test": null,
+      "requires_human_action": false,
+      "accepted_reason": null,
+      "accepted_by": null,
+      "human_action": null
+    }
+  ],
+  "infrastructure_actions": [
+    {
+      "id": "SEC-017",
+      "severity": "medium",
+      "status": "open",
+      "title": "botform.app has no DMARC or SPF record",
+      "owner": "parent",
+      "action": "Add TXT _dmarc = \"v=DMARC1; p=reject; sp=reject;\" and TXT @ = \"v=spf1 -all\" after confirming nothing sends as @botform.app."
+    },
+    {
+      "id": "REL-013",
+      "severity": "low",
+      "status": "open",
+      "title": "Bounces, complaints and a paused email account alert nobody",
+      "owner": "parent",
+      "action": "Weekly look at Email Service delivery figures and the Worker log, or a queue subscribed to bounce events."
+    }
+  ]
+}
