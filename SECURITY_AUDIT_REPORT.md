@@ -561,7 +561,7 @@ DOC-002 and DOC-004 from the hunt became SEC-015 and SEC-016.
 **High** · Corrected in `233554c`.
 
 ### DOC-003 — Nothing said that tapped choices are recorded at once, before Send.
-**High** · Corrected in `b613341`.
+**High** · Corrected in `b613341`, `5371790`.
 
 ### DOC-005 — Visit details and how long they’re kept were missing.
 **Medium** · Corrected in `ff27857`.
@@ -678,7 +678,7 @@ The gate reads only the findings in this repository. SEC-017 and REL-013 are ope
 | SOC-003 | The email and webhook guides reused the home picture | `693eb1a` | — |  |
 | SOC-004 | Share pictures had no alt text | `c606f6e` | — |  |
 | DOC-001 | The privacy page and README said PilotFox receives the part after `#`. It doesn’t. | `233554c` | — |  |
-| DOC-003 | Nothing said that tapped choices are recorded at once, before Send. | `b613341` | — |  |
+| DOC-003 | Nothing said that tapped choices are recorded at once, before Send. | `b613341`, `5371790` | — |  |
 | DOC-005 | Visit details and how long they’re kept were missing. | `ff27857` | — |  |
 | DOC-006 | Nothing said that recordings of the builder can show questions, a confirmed address and a long link. | `a719b0b` | — |  |
 | DOC-010 | Instructions for your own copy left out `SITE`, `REPO` and the analytics id. | `2e6d827` | — |  |
