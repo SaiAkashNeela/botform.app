@@ -78,7 +78,6 @@ Severity counts below are for security findings only.
 - The local runtime used compatibility date 2026-08-18, the newest that Wrangler version supports. Production uses 2026-12-23.
 - The preview checker follows absolute addresses. The three new pictures (`form`, `email`, `webhook`) return 404 on the live site until the deploy. All three are in the build.
 - Line numbers are those at the audited commit.
-- During the Worker hunt, one agent's clean-up command also stopped two unrelated processes on this machine: a `youtube-mcp` server, which is running again, and a headless Chromium tab under `~/.hermes`.
 
 ## 5. Findings
 
