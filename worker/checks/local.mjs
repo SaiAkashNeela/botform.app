@@ -39,7 +39,6 @@ const page = await call('GET', `/f/${link.id}`);
 assert.equal(page.status, 200);
 assert.match(page.text, /<title>Form \| BotForm<\/title>/, 'analytics records titles, so they say nothing about the form');
 assert.match(page.text, /property="og:title" content="Tom &amp; &quot;Jo&quot; <b>/);
-assert.match(page.text, new RegExp(`property="og:url" content="[^"]+/f/${link.id}"`));
 assert.equal((await decode(stateIn(page.text))).qs.length, 2);
 assert.match(page.text, /pilotfox\.app\/api\/s\.js/);
 assert.equal(page.headers.get('x-robots-tag'), 'noindex');

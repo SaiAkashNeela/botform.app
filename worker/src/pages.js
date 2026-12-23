@@ -38,7 +38,7 @@ async function notice(request, env, status, { title, lede, acts, mood, framed })
   const html = new HTMLRewriter()
     .on('title', fill(`${title} | BotForm`)).on('#notice h1', fill(title)).on('#notice .lede', fill(lede))
     .on('#notice .acts', acts ? fill(acts, true) : drop).on('#notice .fc', set('data-mood', mood))
-    .on('meta[property="og:title"]', set('content', title)).on('meta[name="description"], meta[property="og:description"]', set('content', lede)).on('meta[property="og:url"]', drop)
+    .on('meta[property="og:title"]', set('content', title)).on('meta[name="description"], meta[property="og:description"]', set('content', lede))
     .transform(shell);
   let policy = (shell.headers.get('content-security-policy') ?? "default-src 'self'; form-action 'none'; frame-ancestors 'none'").replace("form-action 'none'", "form-action 'self'");
   // A form embedded in someone's site should say it's gone in there too. Nobody may frame the stop page.
@@ -71,7 +71,6 @@ export async function formPage(request, env, id) {
     .on('meta[name="description"]', set('content', about))
     .on('meta[property="og:title"]', set('content', title))
     .on('meta[property="og:description"]', set('content', about))
-    .on('meta[property="og:url"]', set('content', `${env.SITE}/f/${id}`))
     .transform(shell);
   return finish(request, html, 200);
 }
