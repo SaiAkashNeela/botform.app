@@ -58,9 +58,11 @@ async function start() {
       // Lets a page that embeds the form react. No answers are included.
       if (framed) window.parent.postMessage({ botform: 'done' }, '*');
     },
-    send: async (...args) => {
+    send: async (current, answers, more) => {
       const { send } = await import('./send.js');
-      const result = await send(...args);
+      // Opening the email app counts as leaving the page, and nobody should be asked whether they're sure.
+      const open = (href) => { unsent = false; location.href = href; };
+      const result = await send(current, answers, { ...more, open });
       if (result.status !== 'failed') unsent = false;
       return result;
     },

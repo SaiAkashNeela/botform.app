@@ -77,6 +77,8 @@ export function createChat(root, form, options = {}) {
 
   function dress() {
     root.dataset.color = form.bot.color;
+    // Hebrew, Arabic and their neighbours: the whole room turns around, not only the words.
+    root.dir = /^[^\p{L}]*[\u0590-\u08ff]/u.test(form.hello || form.qs[0]?.text || '') ? 'rtl' : 'ltr';
     name.textContent = form.bot.name;
     if (mate.dataset.face !== form.bot.face) {
       mate.dataset.face = form.bot.face;
@@ -606,7 +608,10 @@ export function createChat(root, form, options = {}) {
     mood('happy');
     setDock(h('div', { class: 'row idle' }));
     blocks = blocks.filter((b) => b.id !== 'bye');
-    const bye = form.bye || (result.status === 'handoff' ? 'Your email app should be open with everything filled in. Press send there and you’re done.' : 'Thank you, {Name}. All sent.');
+    // An email isn't sent until the person sends it, so the form's own goodbye waits for that.
+    const bye = result.status === 'handoff'
+      ? `One last step: your email app should be open with everything filled in. Press send there.${form.bye ? `\n\n${form.bye}` : ''}`
+      : form.bye || 'Thank you, {Name}. All sent.';
     if (!await open('bye', bye)) return;
     mood('happy');
     const acts = h('div', { class: 'acts' });
