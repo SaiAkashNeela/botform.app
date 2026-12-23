@@ -4,11 +4,11 @@ A free form builder where the form is a short chat with a friendly bot, and the 
 
 **Use it at [botform.app](https://botform.app).** No account, no response limit from us, and no BotForm server that receives answers.
 
-![The home page: a working chat on the right fills a small spreadsheet on the left](docs/home.png)
+![The home page: a working chat, with an arrow down to the small spreadsheet it fills in](docs/home.png)
 
 | Filling in a form | Trying it on the home page |
 | --- | --- |
-| <img src="docs/form-phone.png" width="300" alt="A wedding RSVP on a phone, asked one question at a time by a bot called Sage"> | <img src="docs/home-phone.png" width="300" alt="The home page on a phone, with the same chat and spreadsheet"> |
+| <img src="docs/form-phone.png" width="300" alt="A wedding RSVP on a phone, asked one question at a time by a bot called Sage"> | <img src="docs/home-phone.png" width="300" alt="The home page on a phone, with the same chat and the row it fills in below"> |
 
 ## What it does
 

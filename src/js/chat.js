@@ -52,6 +52,7 @@ export function createChat(root, form, options = {}) {
   let locked = false;
   let shown = form; // The builder shows part of a form: same questions, later start.
   let sample = {};
+  let served = Boolean(root.querySelector('.bub')); // The page may arrive with the first line already in it.
 
   const mate = h('div', { class: 'mate', 'aria-hidden': 'true' });
   const flow = h('div', { class: 'flow' }, mate);
@@ -105,7 +106,8 @@ export function createChat(root, form, options = {}) {
 
   function seat(smooth = true) {
     const last = [...flow.querySelectorAll('.bub.bot')].at(-1);
-    mate.classList.toggle('still', !smooth || still());
+    // It takes its first seat without a walk.
+    mate.classList.toggle('still', !smooth || still() || !mate.classList.contains('seated'));
     if (!last) return;
     mate.classList.add('seated');
     mate.style.transform = `translateY(${last.offsetTop + last.offsetHeight - mate.offsetHeight}px)`;
@@ -131,7 +133,7 @@ export function createChat(root, form, options = {}) {
       }
     } else {
       flow.insertBefore(el, before ?? null);
-      if (!still()) el.animate([{ opacity: 0, transform: 'translateY(8px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: EASE_OUT });
+      if (!still() && !served) el.animate([{ opacity: 0, transform: 'translateY(8px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: EASE_OUT });
     }
     return el;
   }
@@ -174,11 +176,14 @@ export function createChat(root, form, options = {}) {
         if (root.dataset.mood !== 'happy') mood('typing');
         seat();
         toEnd(true);
-        await Promise.race([wait(Math.min(1000, 340 + text.length * 9)), new Promise((skip) => { hurry = skip; })]);
+        // Quick until the first answer, so the question and its choices are there almost at once.
+        const pause = Object.keys(answers).length ? Math.min(1000, 340 + text.length * 9) : 300;
+        await Promise.race([wait(pause), new Promise((skip) => { hurry = skip; })]);
         hurry = null;
         if (mine !== run) return false;
       }
       block.bots.push(botBubble(text));
+      served = false;
       if (root.dataset.mood === 'typing') mood('neutral');
       seat();
       toEnd(true);
@@ -194,7 +199,7 @@ export function createChat(root, form, options = {}) {
   // ── The dock: whatever input the current question needs.
 
   function setDock(...nodes) {
-    const before = dock.offsetHeight;
+    const before = log.scrollTop;
     const typed = nodes.some((node) => node.contains?.(field)) && dock.contains(field);
     if (typed) {
       // Leave the focused field where it is and only change what surrounds it.
@@ -206,10 +211,10 @@ export function createChat(root, form, options = {}) {
     } else {
       dock.replaceChildren(...nodes);
     }
-    const grew = dock.offsetHeight - before;
     if (pinned) toEnd(false);
+    const moved = log.scrollTop - before;
     if (!still()) {
-      if (grew && blocks.length) flow.animate([{ transform: `translateY(${grew}px)` }, { transform: 'none' }], { duration: 260, easing: EASE_OUT });
+      if (moved && blocks.length) flow.animate([{ transform: `translateY(${moved}px)` }, { transform: 'none' }], { duration: 260, easing: EASE_OUT });
       if (!typed) dock.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: EASE_OUT });
     }
   }
@@ -256,6 +261,8 @@ export function createChat(root, form, options = {}) {
       nodes.push(h('p', { class: 'changing' }, 'Changing your answer', h('button', { type: 'button', class: 'plain', onclick: stopEditing }, 'Keep it as it was')));
     }
     const skip = question.required ? null : h('button', { type: 'button', class: 'plain skip', onclick: (e) => { field.value = ''; give(question.type === 'multi' ? [] : '', e.currentTarget); } }, 'Skip');
+    /** Short choices share two even columns. Longer ones wrap, or take a line each when the chat is narrow. */
+    const choices = (list) => (list.length > 9 ? 'many' : list.every((o) => o.length <= 18) ? 'even' : 'free');
     const group = (kind, ...items) => h('div', { class: `chips ${kind}`, role: 'group', 'aria-label': label }, ...items);
     const chip = (text, more = {}) => h('button', { type: 'button', class: 'chip', dir: 'auto', onclick: (e) => give(text, e.currentTarget), ...more }, text);
     let first;
@@ -306,7 +313,7 @@ export function createChat(root, form, options = {}) {
 
     switch (question.type) {
       case 'choice':
-        nodes.push(group(question.options.length > 9 ? 'many' : '', ...question.options.map((o) => chip(o, { 'aria-pressed': value === undefined ? null : String(o === value) })), question.other ? h('button', { type: 'button', class: 'chip open', onclick: other }, 'Something else…') : null));
+        nodes.push(group(choices(question.options), ...question.options.map((o) => chip(o, { 'aria-pressed': value === undefined ? null : String(o === value) })), question.other ? h('button', { type: 'button', class: 'chip open', onclick: other }, 'Something else…') : null));
         break;
       case 'yesno':
         nodes.push(group('pair', chip('Yes'), chip('No')));
@@ -328,7 +335,7 @@ export function createChat(root, form, options = {}) {
           },
         }, o);
         const extras = [...picked].filter((v) => !question.options.includes(v));
-        const list = group(question.options.length > 9 ? 'many' : '', ...[...question.options, ...extras].map(toggle));
+        const list = group(choices([...question.options, ...extras]), ...[...question.options, ...extras].map(toggle));
         if (question.other) {
           const add = h('input', { class: 'chip add', type: 'text', placeholder: 'Something else…', 'aria-label': 'Add something else', dir: 'auto', maxlength: '120' });
           const commit = () => {
@@ -639,6 +646,7 @@ export function createChat(root, form, options = {}) {
     field.value = '';
     area.value = '';
     root.classList.remove('editing');
+    mate.classList.remove('seated');
     root.dataset.stage = 'talk';
     flow.querySelectorAll('.bub').forEach((el) => el.remove());
     mood('neutral');
@@ -646,28 +654,13 @@ export function createChat(root, form, options = {}) {
     options.onreset?.();
   }
 
-  async function restart({ greet = true } = {}) {
+  async function restart() {
     clear();
     shown = form;
     sample = {};
     instant = false;
     setDock(h('div', { class: 'row idle' }));
     tally();
-    const mine = run;
-    if (greet && !still()) {
-      // The bot arrives full size, says hello with its face, then takes its seat by the first message.
-      mate.classList.remove('seated');
-      mate.classList.add('still');
-      const scale = 2.6;
-      mate.style.transform = `translate(${(flow.clientWidth - mate.offsetWidth) / 2}px, ${Math.max(0, log.clientHeight / 2 - mate.offsetHeight)}px) scale(${scale})`;
-      mate.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });
-      await wait(140);
-      if (mine !== run) return;
-      mood('happy');
-      await wait(620);
-      if (mine !== run) return;
-      mood('neutral');
-    }
     if (form.hello && !await open('hello', form.hello)) return;
     await proceed();
   }

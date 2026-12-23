@@ -10,24 +10,23 @@ og: home
 <div class="pitch">
 <h1>A form that chats. Answers land in your Google Sheet.</h1>
 <p class="lede">Free, with no response limit and no account. Nothing passes through us: we don’t have a server.</p>
-<p class="acts"><a class="btn primary" href="/build/">Make your form</a><a class="btn" href="/templates/">Browse templates</a></p>
-</div>
-<div class="sheet" id="sheet">
-<div class="tw"><table>
-<caption class="sr">Example Sheet that fills in as you answer the bot</caption>
-<thead aria-hidden="true"><tr><td></td><td>A</td><td>B</td><td>C</td><td>D</td></tr></thead>
-<tbody>
-<tr class="keys"><td>1</td><th scope="col">Received</th><th scope="col">Name</th><th scope="col">Building</th><th scope="col">Likes forms</th></tr>
-<tr><td>2</td><td></td><td></td><td></td><td></td></tr>
-<tr><td>3</td><td></td><td></td><td></td><td></td></tr>
-<tr class="spare"><td>4</td><td></td><td></td><td></td><td></td></tr>
-</tbody>
-</table></div>
-<p class="note">Your answers appear here as you give them. This demo stays in your browser.</p>
+<p class="acts"><a class="btn primary" href="/build/">Make a form</a><a class="btn" href="/templates/">Browse templates</a></p>
 </div>
 <div class="demo">
 <div class="cast" role="group" aria-label="Choose who asks the questions">{{faces}}</div>
-<section class="panel" aria-label="Try a BotForm"><div id="chat"></div></section>
+<section class="panel" aria-label="Try a BotForm">{{opener}}</section>
+<p class="wire" id="wire"><i aria-hidden="true"></i>Answers land here. This demo sends nothing.</p>
+<div class="sheet" id="sheet">
+<table>
+<caption class="sr">Example Sheet that fills in as you answer the bot</caption>
+<thead aria-hidden="true"><tr><td></td><td class="at">A</td><td>B</td><td>C</td><td>D</td></tr></thead>
+<tbody>
+<tr class="keys"><td>1</td><th scope="col" class="at">Received</th><th scope="col">Building</th><th scope="col">Name</th><th scope="col">Likes forms</th></tr>
+<tr class="now"><td>2</td><td class="at"></td><td></td><td></td><td></td></tr>
+<tr><td>3</td><td class="at"></td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+</div>
 </div>
 </section>
 

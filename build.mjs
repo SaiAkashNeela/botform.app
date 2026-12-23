@@ -91,7 +91,13 @@ const gallery = () => `<div class="gal" id="gallery">
 <div class="pages"><button type="button" class="btn" data-go="-1">Previous</button><span aria-live="polite"></span><button type="button" class="btn" data-go="1">Next</button></div>
 </div>`;
 
+/** The chat as it stands before any script runs: the bot and its first line, so the box is never empty. */
+const opener = ({ bot, hello }) => `<div id="chat" class="chat" data-color="${bot.color}" data-mood="neutral">
+<div class="top"><b>${esc(bot.name)}</b></div>
+<div class="log"><div class="flow served"><div class="mate" aria-hidden="true">${faceSVG(bot.face)}</div><div class="bub bot">${esc(opening({ form: { hello } }))}</div></div></div></div>`;
+
 const PIECES = {
+  opener: () => opener({ bot: { name: 'Pip', face: 'pip', color: 'viridian' }, hello: 'Hi, I’m Pip. I’m a form, just chattier. Answer me and watch the Sheet fill in.' }),
   mark: () => markSVG(),
   face: (id, mood = 'neutral') => `<span class="fc" data-mood="${mood}">${faceSVG(id)}</span>`,
   faces: () => FACES.map((f) => `<button type="button" class="who" data-face="${f.id}" aria-pressed="${f.id === 'pip'}" aria-label="${f.name}" data-mood="neutral">${faceSVG(f.id)}</button>`).join(''),
@@ -106,15 +112,19 @@ const fill = (html) => html.replace(/\{\{(\w+)(?::(\w+))?(?::(\w+))?\}\}/g, (all
   return PIECES[name](one, two);
 });
 
+const LINKS = '<a href="/templates/">Templates</a><a href="/guides/google-sheets/">Sheet guide</a><a href="/typeform-alternative/">Compared with Typeform</a><a href="/google-forms-alternative/">Compared with Google Forms</a><a href="/about/">About</a><a href="/privacy/">Privacy</a>';
+
 const header = (path) => {
   const link = (href, label, more = '') => `<a href="${href}"${path === href ? ' aria-current="page"' : ''}${more}>${label}</a>`;
   return `<a class="jump" href="#main">Skip to content</a>
 <header class="head"><a class="logo" href="/" aria-label="BotForm home">${markSVG()}<span>BotForm</span></a>
-<nav aria-label="Main">${link('/templates/', 'Templates')}${link('/guides/google-sheets/', 'Connect a Sheet', ' class="wide"')}<a class="btn primary" href="/build/">Make a form</a></nav></header>`;
+<nav aria-label="Main">${link('/templates/', 'Templates', ' class="wide"')}${link('/guides/google-sheets/', 'Connect a Sheet', ' class="wide"')}<a class="btn primary" href="/build/">Make a form</a>
+<button type="button" class="burger" popovertarget="menu" aria-label="Menu"><i></i></button></nav>
+<nav class="menu" id="menu" popover aria-label="All pages">${LINKS}</nav></header>`;
 };
 
 const footer = `<footer class="base"><nav aria-label="More">
-<a href="/templates/">Templates</a><a href="/guides/google-sheets/">Sheet guide</a><a href="/typeform-alternative/">Compared with Typeform</a><a href="/google-forms-alternative/">Compared with Google Forms</a><a href="/about/">About</a><a href="/privacy/">Privacy</a>
+${LINKS}
 </nav><p>Built by <a href="${AUTHOR}" rel="author noopener">Sai Akash Neela</a>. <a href="${REPO}" rel="noopener">Open source (MIT)</a>.</p></footer>`;
 
 // ── Structured data: only what the page itself says.
@@ -213,10 +223,10 @@ for (const [i, t] of templates.entries()) {
 <p class="back"><a href="/templates/">All templates</a></p>
 <h1>${esc(t.h1)}</h1>
 <p class="lede">${esc(t.lede)}</p>
-<p class="acts"><a class="btn primary" href="/build/#t=${t.slug}">Use this template</a></p>
+<p class="acts"><a class="btn primary" href="/build/#t=${t.slug}">Make a form from this</a></p>
 <ul class="ticks">${t.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
 </div>
-<section class="try" aria-label="Try the ${esc(t.name.toLowerCase())} form"><div id="chat"></div></section>
+<section class="try hug" aria-label="Try the ${esc(t.name.toLowerCase())} form">${opener(t.form)}</section>
 </article>
 <section class="under">
 <details><summary>All ${t.form.qs.filter((q) => q.type !== 'say').length} questions in this form</summary><ol class="qlist">${t.form.qs.map(shown).join('')}</ol></details>

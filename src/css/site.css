@@ -13,8 +13,18 @@
 .head nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .4em; text-decoration-color: var(--accent); }
 .head .wide { display: none !important; }
 .head .btn { padding: 0 14px; margin-inline-start: var(--s1); }
+/* Phones: the other pages sit behind one button. A popover closes on Escape or a tap outside, with no script. */
+.burger { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r2); }
+@media (max-width: 639px) { .head > nav:first-of-type { margin-inline-end: -10px; } }
+.burger i { width: 22px; height: 14px; border-block: 2.5px solid; background: linear-gradient(currentColor, currentColor) center / 100% 2.5px no-repeat; }
+.head .menu:not(:popover-open) { display: none; }
+.head .menu:popover-open { display: grid; gap: 0; }
+.menu { position: fixed; inset: 60px 12px auto auto; width: min(290px, 100vw - 24px); margin: 0; padding: var(--s2); border: 0; border-radius: var(--r3); background: var(--paper); color: var(--ink); box-shadow: var(--shadow), 0 0 0 1px var(--line); }
+.head .menu a:not(.btn) { min-height: 48px; padding: 0 var(--s3); border-radius: var(--r1); }
+.menu::backdrop { background: oklch(0.23 0.025 230 / .18); }
+@supports not selector(:popover-open) { .burger, .menu { display: none; } }
 @media (hover: hover) { .head nav a:not(.btn, [aria-current]):hover, .base a:hover { text-decoration: underline; } }
-@media (min-width: 640px) { .head .wide { display: inline-flex !important; } .head nav { gap: var(--s2); } }
+@media (min-width: 640px) { .burger, .menu { display: none !important; } .head .wide { display: inline-flex !important; } .head nav { gap: var(--s2); } }
 
 .base { display: grid; gap: var(--s2); margin-block-start: var(--s12); padding: var(--s4) 0 var(--s6); border-top: 1px solid var(--line); color: var(--ink-2); font-size: .9375rem; }
 .base nav { display: flex; flex-wrap: wrap; gap: 0 var(--s4); }

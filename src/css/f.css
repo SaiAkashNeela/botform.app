@@ -1,8 +1,10 @@
 /* /f/: nothing but the conversation. --vh follows the visual viewport, so the keyboard never covers the input. */
 html:has(.f) { scrollbar-gutter: auto; }
-.f { position: fixed; inset: 0; height: var(--vh, 100dvh); transform: translateY(var(--vt, 0)); display: grid; place-items: center; overflow: hidden; background: var(--paper); }
-.f main { width: 100%; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--paper); overflow: hidden; }
-.f .foot { display: flex; align-items: center; justify-content: center; gap: var(--s1) var(--s3); min-height: 30px; padding: 0 var(--s3) max(4px, env(safe-area-inset-bottom)); color: var(--ink-3); font-size: .8125rem; white-space: nowrap; }
+.f { position: fixed; inset: 0; height: var(--vh, 100dvh); transform: translateY(var(--vt, 0)); display: grid; place-items: center; overflow: hidden; background: var(--bot-soft); }
+/* The chat is as tall as what's been said, on the bot's own colour, until it fills the screen. */
+.f main { width: 100%; height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; }
+.f .chat { align-self: start; height: auto; max-height: 100%; border-radius: 0 0 22px 22px; box-shadow: var(--shadow); overflow: hidden; }
+.f .foot { display: flex; align-items: center; justify-content: center; gap: var(--s1) var(--s3); min-height: 30px; padding: 0 var(--s3) max(4px, env(safe-area-inset-bottom)); color: var(--ink-2); font-size: .8125rem; white-space: nowrap; }
 .f .foot a { position: relative; color: inherit; }
 .f .foot a::after { content: ""; position: absolute; inset: -14px -8px; }
 .f.typing .foot { display: none; }
@@ -12,8 +14,9 @@ html:has(.f) { scrollbar-gutter: auto; }
 .f .lost p { max-width: 38ch; color: var(--ink-2); }
 .f .lost .btn { margin-block-start: var(--s2); }
 @media (min-width: 720px) and (min-height: 560px) {
-  .f:not(.embed) { background: var(--bot-soft); }
-  .f:not(.embed) main { width: min(660px, 100% - 64px); height: min(820px, 100% - 64px); border-radius: 22px; box-shadow: var(--shadow); }
+  .f:not(.embed) { align-items: start; }
+  .f:not(.embed) main { width: min(660px, 100% - 64px); height: auto; min-height: 340px; max-height: min(820px, 100% - 12vh - 32px); margin-block-start: 12vh; background: var(--paper); border-radius: 22px; box-shadow: var(--shadow); }
+  .f:not(.embed) .chat { box-shadow: none; border-radius: 0; }
   .f:not(.embed) .chat .dock { padding-inline: var(--s4); }
   .f:not(.embed) .foot { padding-block-end: var(--s2); }
 }
