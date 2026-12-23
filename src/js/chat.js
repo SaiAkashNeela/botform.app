@@ -670,6 +670,7 @@ export function createChat(root, form, options = {}) {
   async function show(next, id, stand = {}) {
     form = next;
     clear();
+    engaged = false; // Whoever is writing the form keeps the cursor.
     instant = true;
     sample = stand;
     const i = form.qs.findIndex((item) => item.id === id);

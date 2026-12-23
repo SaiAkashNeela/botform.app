@@ -96,6 +96,8 @@ const PIECES = {
   face: (id, mood = 'neutral') => `<span class="fc" data-mood="${mood}">${faceSVG(id)}</span>`,
   faces: () => FACES.map((f) => `<button type="button" class="who" data-face="${f.id}" aria-pressed="${f.id === 'pip'}" aria-label="${f.name}" data-mood="neutral">${faceSVG(f.id)}</button>`).join(''),
   gallery,
+  starts: () => templates.map((t) => `<button type="button" class="pick" data-slug="${t.slug}">${esc(t.name)}</button>`).join(''),
+  footer: () => footer,
   repo: () => REPO,
   count: () => String(templates.length),
 };

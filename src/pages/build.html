@@ -1,0 +1,44 @@
+<!--
+path: /build/
+title: Make a chat form, free and without an account | BotForm
+desc: Write your questions, pick a bot and watch the chat play as you type. Connect a Google Sheet, then share a link, a QR code or a chat bubble.
+crumb: Make a form
+css: tokens faces chat site build
+js: build
+og: home
+bare: b
+-->
+<a class="jump" href="#main">Skip to the form</a>
+<header class="bench"><div class="in">
+<a class="logo" href="/" aria-label="BotForm home">{{mark}}</a>
+<h1 class="sr">Make a chat form</h1>
+<label class="sr" for="title">Form name</label>
+<input id="title" class="name" type="text" maxlength="90" placeholder="Name your form" autocomplete="off" dir="auto">
+<span id="saved" class="saved">Saved in this browser</span>
+<button type="button" class="plain" id="clear">Clear draft</button>
+<button type="button" class="btn primary" id="toshare">Share</button>
+</div>
+<div class="tabs" role="tablist" aria-label="Steps"><button type="button" role="tab" id="t-questions" aria-controls="questions" aria-selected="true">Questions</button><button type="button" role="tab" id="t-preview" aria-controls="preview" aria-selected="false" tabindex="-1">Preview</button><button type="button" role="tab" id="t-share" aria-controls="share" aria-selected="false" tabindex="-1">Share</button></div>
+</header>
+<main id="main" class="desk" data-tab="questions">
+<div class="side">
+<section id="questions" role="tabpanel" aria-labelledby="t-questions">
+<ol class="script" id="script"></ol>
+<div class="more">
+<details id="starts"><summary>Start from a template, or open a form link</summary><div>
+<div class="starts">{{starts}}</div>
+<form class="paste" id="paste"><label for="link">Have a form link already? Paste it to edit a copy.</label><div class="inline"><input class="in-field" id="link" type="url" inputmode="url" placeholder="https://botform.app/f/#…" autocomplete="off"><button class="btn">Open</button></div><p class="bad" id="linkbad" role="alert" hidden></p></form>
+</div></details>
+<p class="fine">Your draft stays in this browser until you clear it. Nothing you type here is sent to us.</p>
+</div>
+</section>
+<section id="share" role="tabpanel" aria-labelledby="t-share"><p class="fine">Loading…</p></section>
+</div>
+<section id="preview" role="tabpanel" aria-labelledby="t-preview">
+<div class="stagebar"><span>Preview <small>Nothing you answer here is sent</small></span><button type="button" class="plain" id="play">Play from the start</button></div>
+<div class="stage"><div id="chat"></div></div>
+</section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<noscript><p class="fine">The builder needs JavaScript.</p></noscript>
+{{footer}}
