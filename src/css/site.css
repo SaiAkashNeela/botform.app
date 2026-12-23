@@ -487,9 +487,9 @@ main { flex: 1; padding-block: var(--s4) var(--s8); }
 .sec { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); }
 .lede + .sec { border-color: var(--ink); }
 .sec h2 { margin-bottom: 2px; font-size: var(--t-md); line-height: 1.5; }
-.prose p + p, .prose ol { margin-top: var(--s2); }
+.prose p + p, .prose :is(ol, ul:not(.plain)), .prose ul + p { margin-top: var(--s2); }
 .prose .lede { font-size: var(--t-lg); color: var(--ink); }
-.prose ol { padding-inline-start: 1.3em; }
+.prose :is(ol, ul:not(.plain)) { padding-inline-start: 1.3em; }
 .sec ol { margin-top: 0; }
 .prose li + li { margin-top: var(--s1); }
 .plain { list-style: none; margin-top: var(--s4); border-top: 1px solid var(--ink); }

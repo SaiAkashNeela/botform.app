@@ -26,7 +26,7 @@ Forms that write the small text files bots, crawlers and ad systems read, and ch
 - What you type is processed in your browser and never sent anywhere.
 - Form state lives after the `#` in the address, which browsers do not send to servers. That is what makes links shareable, so anyone with the link can read it.
 - No cookies, no local storage.
-- Anonymous page views are counted with PilotFox, without cookies. The [privacy page](https://botform.app/privacy/) lists what that sends.
+- PilotFox records anonymous page views, errors and web vitals, without cookies. Click, outbound-link, form, input and copy capture and session replay are off. The [privacy page](https://botform.app/privacy/) lists what that sends.
 
 ## How it works
 

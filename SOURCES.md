@@ -94,8 +94,9 @@ Fields the page does not state are marked as not stated.
 | Yandex: `YandexAdditional`, `YandexAdditionalBot` | <https://yandex.com/support/webmaster/en/robot-workings/check-yandex-robots> | 2026-12-22 |
 | You.com: `YouBot` | <https://you.com/docs/youbot> | 2026-12-22 |
 
-## What the page-view counter sends
+## What the PilotFox script sends
 
 | Facts | Source | Checked |
 | --- | --- | --- |
 | Fields listed on the privacy page, read from the script itself | <https://pilotfox.app/api/s.js> | 2026-12-22 |
+| What is switched on for this site: page views, errors and web vitals only | Site owner's PilotFox settings | 2026-12-23 |
