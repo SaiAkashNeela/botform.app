@@ -13,6 +13,8 @@ export class Meter extends DurableObject {
 
   take(rows, now) { return this.tally.take(rows, now); }
 
+  has(label, now) { return this.tally.has(label, now); }
+
   begin(id, now) { return this.tally.begin(id, now); }
 
   finish(id, sent) { return this.tally.finish(id, sent); }

@@ -69,7 +69,11 @@ export async function sendCode(request, env, now, { checkMailbox }) {
   const room = await env.METER.getByName(`visitor:${from}`).take([{ label: `code:${from}`, limit: 10, until: endOfDay(now) }], now);
   if (!room) throw new Refusal(429, 'fast', 'That’s enough codes for today. Use the last one we sent, or try again tomorrow.');
   // And this one protects the inbox: many visitors together can't fill it. Stopped addresses count too, as a code is their way back.
-  const welcome = await env.METER.getByName(`tries:${await ownerSig(env, email)}`).take([{ label: `code:${day}`, limit: 5, until: endOfDay(now) }], now);
+  const welcome = await env.METER.getByName(`tries:${await ownerSig(env, email)}`).take([
+    { label: `code:${day}`, limit: 5, until: endOfDay(now) },
+    // Codes can be worked out for any address, so one only counts while somebody has asked for it.
+    { label: 'asked', limit: Infinity, until: now + 2 * QUARTER },
+  ], now);
   if (!welcome) throw new Refusal(429, 'fast', 'That address has had enough codes for today. Use the last one we sent, or try again tomorrow.');
 
   try {
@@ -88,12 +92,14 @@ export async function confirmCode(request, env, now) {
   const { email: raw, code: given } = await readJSON(request, 1000);
   const email = addressOf(raw);
   const sig = await ownerSig(env, email);
-  const room = await env.METER.getByName(`tries:${sig}`).take([
+  const meter = env.METER.getByName(`tries:${sig}`);
+  const room = await meter.take([
     { label: `try:${Math.floor(now / QUARTER)}`, limit: 5, until: now + QUARTER },
     { label: `try:${dayOf(now)}`, limit: 20, until: endOfDay(now) },
   ], now);
   if (!room) throw new Refusal(429, 'fast', 'Too many tries. Wait 15 minutes, then ask for a new code.');
-  if (!await codeMatches(env, email, String(given ?? '').replace(/\D/g, ''), now)) throw new Refusal(403, 'code', 'That code doesn’t match. Check the newest email from us.');
+  const right = await codeMatches(env, email, String(given ?? '').replace(/\D/g, ''), now);
+  if (!right || !await meter.has('asked', now)) throw new Refusal(403, 'code', 'That code doesn’t match. Check the newest email from us.');
   // Asking for emails again is the way back from "stop all".
   await env.STATE.delete(`stop:${sig}:all`);
   return json({ sig });

@@ -66,7 +66,7 @@ beforeEach(() => {
     LINKS: kv(), STATE: kv(), LINK_RATE: open, CODE_RATE: open, CHECK_RATE: open,
     METER: { getByName: (name) => {
       const tally = tallies[name] ??= new Tally(storage());
-      return { take: async (...a) => tally.take(...a), begin: async (...a) => tally.begin(...a), finish: async (...a) => tally.finish(...a) };
+      return { take: async (...a) => tally.take(...a), has: async (...a) => tally.has(...a), begin: async (...a) => tally.begin(...a), finish: async (...a) => tally.finish(...a) };
     } },
     EMAIL: { send: async (m) => { if (mailError) throw Object.assign(new Error('no'), { code: mailError }); mail.push(m); } },
   };
@@ -209,6 +209,14 @@ test('verify, then confirm, gives a signature the form can carry', async () => {
   assert.equal(body.sig, await ownerSig(env, OWNER));
   const carried = await decode(await encode(form({ type: 'email', value: OWNER, sig: body.sig })));
   assert.equal(carried.to.sig, body.sig);
+});
+
+test('a code is worth nothing for an address nobody asked about', async () => {
+  const right = await code(env, OWNER, Date.now());
+  const { status, body } = await call('POST', '/api/confirm', { email: OWNER, code: right });
+  assert.deepEqual([status, body.error, body.sig], [403, 'code', undefined]);
+  await call('POST', '/api/verify', { email: OWNER, turnstile: 't' });
+  assert.equal((await call('POST', '/api/confirm', { email: OWNER, code: await code(env, OWNER, Date.now()) })).status, 200);
 });
 
 test('no code goes out unless Turnstile says it’s a person on this site', async () => {
@@ -465,6 +473,7 @@ test('a stopped form or owner gets nothing', async () => {
   assert.equal((await sendIt(await mine({ title: 'Another' }))).status, 200);
   await env.STATE.put(`stop:${sig}:all`, '1');
   assert.equal((await sendIt(await mine({ title: 'Another' }))).body.error, 'stopped');
+  await call('POST', '/api/verify', { email: OWNER, turnstile: 't' });
   await call('POST', '/api/confirm', { email: OWNER, code: await code(env, OWNER, Date.now()) });
   assert.equal((await sendIt(await mine({ title: 'Another' }))).status, 200, 'confirming again undoes stop-all');
 });

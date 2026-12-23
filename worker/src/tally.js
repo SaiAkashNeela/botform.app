@@ -30,6 +30,12 @@ export class Tally {
     });
   }
 
+  /** Whether a row is there and still counts. */
+  has(label, now) {
+    this.ready();
+    return this.sql('SELECT 1 FROM counts WHERE label = ? AND until > ?', label, now).length > 0;
+  }
+
   /** '' to go ahead, 'repeat' when it already went out, 'busy' while another try is under way. */
   begin(id, now) {
     this.ready();
