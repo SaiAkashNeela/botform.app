@@ -61,6 +61,7 @@ Prices in US dollars.
 | Plus 1,000 responses, 3 users. Business 5 users | <https://www.typeform.com/pricing> | 2026-12-23 |
 | File uploads, payments and partial responses need a paid plan | <https://www.typeform.com/pricing> | 2026-12-23 |
 | At 100% of the limit, forms go private until the next month or an upgrade | <https://www.typeform.com/pricing> | 2026-12-23 |
+| Emails at 90% and 100% of the limit; paid plans can add responses, up to a maximum | <https://www.typeform.com/pricing> | 2026-12-23 |
 | Responses download as XLSX or CSV | <https://www.typeform.com/pricing> | 2026-12-23 |
 | Connects to HubSpot, Slack and Mailchimp | <https://www.typeform.com/connect> | 2026-12-23 |
 
@@ -84,9 +85,16 @@ Prices in US dollars.
 | Email Service keeps delivery data for 31 days, including from, to, subject and status. No message body is among the listed fields | <https://developers.cloudflare.com/email-service/observability/metrics-analytics/> | 2026-12-23 |
 | Email preview stores sent messages for about seven days while it is on. It is on by default for new domains and can be switched off for each domain | <https://developers.cloudflare.com/email-service/configuration/domains/> | 2026-12-23 |
 | Suppressed addresses: spam complaints and lasting hard bounces don’t expire, other hard bounces last seven days, soft bounces 24 hours by default | <https://developers.cloudflare.com/email-service/concepts/suppressions/> | 2026-12-23 |
+| Email Service has a daily sending limit for each account | <https://developers.cloudflare.com/email-service/platform/limits/> | 2026-12-23 |
 | The Turnstile script loads from `challenges.cloudflare.com` | <https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/> | 2026-12-23 |
 | Turnstile processes the IP address, TLS fingerprint, user agent, sitekey and origin to tell people from bots | <https://www.cloudflare.com/turnstile-privacy-policy/> | 2026-12-23 |
 | KV changes can take 60 seconds or more to show everywhere | <https://developers.cloudflare.com/kv/concepts/how-kv-works/> | 2026-12-23 |
+
+## PilotFox
+
+| Fact | Source | Checked |
+| --- | --- | --- |
+| What each event and replay holds. The part of an address after `#` isn’t sent, unless it’s a hash route. Replays are kept 30 days | <https://docs.pilotfox.app/docs/privacy/data-stored/> | 2026-12-23 |
 
 ## Standards and hosting
 
