@@ -59,6 +59,9 @@ const card = ({ title, face, color, says, reply, asks }) => page(CARD, `<body da
 
 const CARDS = {
   home: { title: 'Forms that feel like a chat', face: 'pip', color: 'viridian', says: 'Hi! What should I call you?', reply: 'Meera', asks: 'Lovely to meet you, Meera. Will you be joining us?' },
+  form: { title: 'A few quick questions', face: 'pip', color: 'viridian', says: 'Hi! Got a minute?', reply: 'Sure', asks: 'Great. One question at a time, then.' },
+  email: { title: 'Get form answers by email', face: 'lou', color: 'sea', says: 'Where should the answers go?', reply: 'My inbox', asks: 'Done. You get one email each time someone finishes.' },
+  webhook: { title: 'Send form answers to any app', face: 'fitz', color: 'cobalt', says: 'Where should the answers go?', reply: 'Notion, please', asks: 'Zapier, Make or n8n can take them there.' },
   sheets: { title: 'Send form answers to your Google Sheet', face: 'sage', color: 'moss', says: 'Where should the answers go?', reply: 'My own Sheet', asks: 'Good choice. One script to paste, and every answer is a row.' },
   typeform: { title: 'BotForm and Typeform, compared fairly', face: 'fitz', color: 'sea', says: 'Do you need payments or file uploads?', reply: 'No, just answers', asks: 'Then a free chat form might be all you need.' },
   'google-forms': { title: 'BotForm and Google Forms, compared fairly', face: 'lou', color: 'cobalt', says: 'Same Sheet at the end?', reply: 'Yes please', asks: 'Then you only have to pick how people answer.' },
