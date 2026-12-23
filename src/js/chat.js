@@ -366,7 +366,7 @@ export function createChat(root, form, options = {}) {
               give(n, e.currentTarget);
             },
             onpointerenter: () => light(n),
-            onfocus: () => light(n),
+            onfocus: (e) => { if (e.currentTarget.matches(':focus-visible')) light(n); },
           });
         });
         const light = (n) => { if (stars) items.forEach((el, i) => el.classList.toggle('on', i < n)); };
@@ -447,6 +447,8 @@ export function createChat(root, form, options = {}) {
     const mine = blocks.find((b) => b.id === question.id);
     paint(mine.me, question, value);
     mine.me.classList.toggle('skipped', !isAnswered(value));
+    pinned = true;
+    toEnd(true);
     if (!still()) mine.me.animate([{ transform: 'scale(.95)' }, { transform: 'none' }], { duration: 260, easing: EASE_SPRING });
     seat();
   }
@@ -469,8 +471,16 @@ export function createChat(root, form, options = {}) {
     if (root.dataset.stage === 'ask') mood('happy');
     root.dataset.stage = 'talk';
     setTimeout(() => { if (root.dataset.mood === 'happy' && root.dataset.stage !== 'done') mood('neutral'); }, 900);
-    for (const id of path) {
-      if (!await open(id, q(id).text || 'This question has no text yet.')) return;
+    // A change further up can alter the route. Answers that survive it come back at once instead of being asked again.
+    const last = path.findLastIndex((id) => Object.hasOwn(answers, id));
+    for (const [i, id] of path.entries()) {
+      const known = blocks.some((b) => b.id === id);
+      const was = instant;
+      instant ||= i <= last;
+      const said = await open(id, q(id).text || 'This question has no text yet.');
+      if (said && !known && i <= last && Object.hasOwn(answers, id)) blocks.at(-1).me = meBubble(q(id), answers[id]);
+      instant = was;
+      if (!said) return;
     }
     if (at === 'end') {
       await finish();
@@ -496,8 +506,10 @@ export function createChat(root, form, options = {}) {
     blocks.forEach((b) => b.me?.classList.toggle('current', b.id === id));
     mood('neutral');
     hush();
+    pinned = false;
     setDock();
     ask(q(id), answers[id] ?? undefined);
+    blocks.find((b) => b.id === id).me.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' });
   }
 
   function stopEditing() {
@@ -505,6 +517,8 @@ export function createChat(root, form, options = {}) {
     root.classList.remove('editing');
     blocks.forEach((b) => b.me?.classList.remove('current'));
     field.value = '';
+    pinned = true;
+    toEnd(true);
     setDock();
     proceed();
   }

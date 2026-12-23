@@ -52,6 +52,7 @@
 .dock .chip.tick::before { content: ""; flex: none; width: 16px; height: 16px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px currentColor; }
 .dock .chip.tick[aria-pressed="true"]::before { background: var(--paper); box-shadow: none; clip-path: polygon(8% 50%, 24% 34%, 42% 53%, 78% 14%, 94% 29%, 43% 84%); border-radius: 0; }
 .dock .chip.add { flex: 1 1 150px; max-width: 220px; border: 0; font-weight: 450; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-2); font-size: 1rem; }
+.dock .chip.add:focus { outline: 0; box-shadow: inset 0 0 0 2px var(--bot); }
 .dock .chip.add::placeholder { color: var(--ink-3); opacity: 1; }
 .dock .chips.pair { display: grid; grid-template-columns: 1fr 1fr; }
 .dock .pair .chip { text-align: center; min-height: 48px; }
