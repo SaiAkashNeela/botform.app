@@ -1,5 +1,6 @@
 // Asks checkemail.dev whether an address can receive email. It's our own open-source service: no key, nothing stored.
 // https://github.com/SaiAkashNeela/checkemail
+import { plainEmail } from './schema.js';
 
 /**
  * Why 65: every throwaway, misspelt or mail-less address scores 0, and the best score is 90. In between,
@@ -23,7 +24,7 @@ const known = new Map();
 
 /** Resolves to '' or a message. If the service is slow, busy or down, the address goes through: nobody gets stuck here. */
 export async function checkAddress(email, { fetcher = (...args) => fetch(...args), patience = PATIENCE } = {}) {
-  const address = email.trim().toLowerCase();
+  const address = plainEmail(email.trim().toLowerCase());
   if (known.has(address)) return known.get(address);
   try {
     const giveUp = new Promise((_, fail) => { setTimeout(fail, patience, new Error('slow')); });

@@ -1,4 +1,5 @@
 // Checks a set of answers with the same rules the chat used, and writes the email.
+import { plainEmail } from '../../src/js/schema.js';
 import { check, display, isAnswered, summary, walk } from '../../src/js/engine.js';
 
 export const MAX_ANSWERS = 20_000;
@@ -51,7 +52,7 @@ ${rows.map((row) => `<tr><th scope="row" dir="auto" style="${cell};width:32%;fon
 <p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#4a5c64">${reply ? `${escape(reply)}<br>` : ''}${escape(why)}<br>
 ${link ? `<a href="${escape(link)}" style="color:#007f54">Open the form</a> · ` : ''}<a href="${escape(stop)}" style="color:#007f54">Stop emails from this form</a></p>
 </div></body></html>`;
-  return { subject: `New answer: ${name}`, text, html, ...(asked ? { replyTo: answers[asked.id] } : {}) };
+  return { subject: `New answer: ${name}`, text, html, ...(asked ? { replyTo: plainEmail(answers[asked.id]) } : {}) };
 }
 
 export function codeEmail(code) {

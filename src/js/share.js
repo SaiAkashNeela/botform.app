@@ -5,7 +5,7 @@ import { copyFrom } from './copy.js';
 import { sampleAnswers } from './draft.js';
 import { allLinks, confirm, forgetProof, humanCheck, linkFor, proofFor, rememberHook, sendCode, shorten, unshorten } from './links.js';
 import { checkAddress } from './mailcheck.js';
-import { checkDestination, hookRoute, isSheet, normalize, problems } from './schema.js';
+import { checkDestination, hookRoute, isSheet, normalize, plainEmail, problems } from './schema.js';
 import { buildScript } from './script.js';
 import { send } from './send.js';
 
@@ -179,11 +179,12 @@ export function createShare(root, { get, setTo, setNotify, goTo }) {
       go.disabled = false;
       if (input.value.trim() !== email) return;
       if (bad) { field.tell(bad); input.focus(); return; }
-      choose('email', email);
+      const plain = plainEmail(email);
+      choose('email', plain);
       if (get().form.to.sig) again('#test');
       else {
-        drawn = { type: 'email', value: email };
-        post(email, go);
+        drawn = { type: 'email', value: plain };
+        post(plain, go);
       }
     } }, field);
     return [intro, form, human, said];

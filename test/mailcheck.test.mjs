@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checkAddress, THROWAWAY, UNREACHABLE, verdict } from '../src/js/mailcheck.js';
+import { plainEmail } from '../src/js/schema.js';
 
 // Replies from checkemail.dev, trimmed to what matters.
 const reply = (score, status, disposable = false) => ({ validations: { syntax: true, domain_exists: score > 0 || disposable, mx_records: score > 0 || disposable, is_disposable: disposable }, confidence: { score, status, is_role_based: false, alias_status: 'MAYBE_NOT_ALIAS' } });
@@ -31,4 +32,12 @@ test('nobody gets stuck when the service is down, busy, slow or confused', async
   const down = [says({ error: 'x' }, { status: 429 }), says({}, { status: 500 }), says({}), says(null), async () => new Response('<html>'), async () => { throw new TypeError('offline'); }, () => new Promise(() => {})];
   for (const [i, fetcher] of down.entries()) assert.equal(await checkAddress(`stuck${i}@example.com`, { fetcher, patience: 30 }), '');
   assert.equal(await checkAddress('stuck0@example.com', { fetcher: says(reply(0, 'DISPOSABLE', true)) }), THROWAWAY, 'a failure isn’t remembered');
+});
+
+test('an address on an international domain is asked about by its plain name', async () => {
+  const urls = [];
+  assert.equal(await checkAddress('jo@Müller.de', { fetcher: async (url) => { urls.push(url); return new Response(JSON.stringify(reply(90, 'LIKELY'))); } }), '');
+  assert.deepEqual(urls, ['https://checkemail.dev/validate?email=jo%40xn--mller-kva.de']);
+  assert.equal(plainEmail('jo@example.com'), 'jo@example.com');
+  assert.equal(plainEmail('jo@bad ü'), 'jo@bad ü');
 });

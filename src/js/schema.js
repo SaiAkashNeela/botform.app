@@ -113,6 +113,16 @@ const EMAIL = /^[^\s@<>()[\]\\,;:"]+@[^\s@.]+(?:\.[^\s@.]+)+$/u;
 
 export const isEmail = (value) => EMAIL.test(value) && value.length <= 254;
 
+/** The same address with its domain as mail servers know it: müller.de becomes xn--mller-kva.de. */
+export function plainEmail(email) {
+  const at = email.lastIndexOf('@');
+  try {
+    return /^[\x21-\x7e]*$/.test(email) ? email : email.slice(0, at + 1) + new URL(`http://${email.slice(at + 1)}`).hostname;
+  } catch {
+    return email;
+  }
+}
+
 // What the Worker signs once an address has been confirmed: 32 bytes as base64url. Email is only delivered with one.
 const SIG = /^[\w-]{43}$/;
 
