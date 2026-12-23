@@ -1,0 +1,90 @@
+{
+  "slug": "wedding-rsvp",
+  "order": 11,
+  "name": "Wedding RSVP",
+  "group": "Events",
+  "blurb": "Gentle and brief. Who’s coming, what they can’t eat, and a song.",
+  "title": "Free wedding RSVP form template | BotForm",
+  "desc": "A gentle wedding RSVP your guests can answer in a minute: who’s coming, what they can’t eat, a song for the dance floor and a few words for you.",
+  "h1": "Wedding RSVP form template",
+  "lede": "A small, kind chat for your guests. Those who can come tell you about food and favourite songs. Those who can’t are thanked, and can still leave a note.",
+  "notes": [
+    "A “no” never sees the food or music questions. It gets a warm line and space for a message.",
+    "Add your names, the date and the place to the hello. Guests like to know they’re in the right spot.",
+    "The song question is optional, but it’s the one people enjoy. Your DJ will thank you."
+  ],
+  "faq": [
+    [
+      "Can older relatives manage this?",
+      "Usually, yes. It’s one question at a time with big, plain choices, and there’s nothing to install or sign up for. You can also open the link yourself and fill it in for them."
+    ],
+    [
+      "Can we put the RSVP link on a printed invitation?",
+      "Yes. Settle the wording first, though: a BotForm form lives inside its link, so editing it later creates a new link and the printed one would still open the old version."
+    ],
+    [
+      "Who can see our guests’ replies?",
+      "Only the two of you and anyone you share your Google Sheet, Discord channel or inbox with. Replies never pass through a BotForm server."
+    ]
+  ],
+  "form": {
+    "v": 1,
+    "title": "Wedding RSVP",
+    "bot": { "name": "Sage", "face": "sage", "color": "rose" },
+    "hello": "Hello, I’m Sage. I’m gathering replies for the happy couple.\n\nThey’d love to know if you can be there.",
+    "bye": "Thank you, {Name}. I’ll see that they get this.",
+    "redirect": "",
+    "to": { "type": "none", "value": "" },
+    "qs": [
+      {
+        "id": "q1",
+        "type": "text",
+        "text": "May I take your name?",
+        "key": "Name",
+        "required": true,
+        "hint": "Your full name"
+      },
+      {
+        "id": "q2",
+        "type": "yesno",
+        "text": "Thank you, {Name}. Will you be there on the day?",
+        "key": "Coming",
+        "required": true,
+        "rules": [{ "op": "is", "value": "No", "to": "q6" }]
+      },
+      {
+        "id": "q3",
+        "type": "text",
+        "text": "They’ll be so pleased. Is anyone on your invitation coming with you?",
+        "key": "Coming with",
+        "required": false,
+        "hint": "Their names, or skip if it’s just you"
+      },
+      {
+        "id": "q4",
+        "type": "text",
+        "text": "Is there anything you can’t eat?",
+        "key": "Dietary needs",
+        "required": false,
+        "hint": "For everyone in your party"
+      },
+      {
+        "id": "q5",
+        "type": "text",
+        "text": "And which song would get you on the dance floor?",
+        "key": "Song",
+        "required": false,
+        "rules": [{ "op": "any", "to": "q7" }]
+      },
+      { "id": "q6", "type": "say", "text": "They’ll miss you, {Name}. Thank you for telling them." },
+      {
+        "id": "q7",
+        "type": "long",
+        "text": "Would you like to leave them a few words?",
+        "key": "Message",
+        "required": false,
+        "hint": "A wish, a memory, a piece of advice"
+      }
+    ]
+  }
+}

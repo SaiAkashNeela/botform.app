@@ -1,7 +1,0 @@
-# Every crawler is welcome here, AI or not.
-# This file was made with the form at https://botform.app/robots-txt-generator/
-
-User-agent: *
-Allow: /
-
-Sitemap: https://botform.app/sitemap.xml

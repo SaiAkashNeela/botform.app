@@ -1,0 +1,108 @@
+{
+  "slug": "event-rsvp",
+  "order": 2,
+  "name": "Event RSVP",
+  "group": "Events",
+  "blurb": "Yes, no, how many and what they eat. A “no” is finished in seconds.",
+  "title": "Free event RSVP form template | BotForm",
+  "desc": "An RSVP form that chats. Guests say if they’re coming, who with and what they can’t eat. Anyone who can’t make it skips the rest.",
+  "h1": "Event RSVP form template",
+  "lede": "Find out who’s coming, how many chairs to put out and what the kitchen should know, without chasing anyone or making a “no” feel awkward.",
+  "notes": [
+    "A “no” skips food, access and guest numbers, and still leaves room for a message to the host.",
+    "Guest names are only asked for when the party is bigger than one.",
+    "Put the date and place in the hello message, so nobody has to go looking for the invitation."
+  ],
+  "faq": [
+    [
+      "Can guests reply without an account?",
+      "Yes. They open the BotForm link, answer in the chat and they’re done. Neither you nor your guests need an account."
+    ],
+    [
+      "Is there a limit on the number of guests?",
+      "Not from BotForm, which is free and takes unlimited responses. If replies go to a Google Sheet, Google’s own quotas apply, and few parties will trouble them."
+    ],
+    [
+      "Can I add up the headcount?",
+      "Yes. Send replies to a Google Sheet and each question becomes a column, so one SUM over “Party size” gives you the number."
+    ]
+  ],
+  "form": {
+    "v": 1,
+    "title": "RSVP",
+    "bot": { "name": "Marlo", "face": "marlo", "color": "cobalt" },
+    "hello": "Hello, I’m Marlo, keeper of the guest list.\n\nThis takes about a minute. Less if you can’t make it.",
+    "bye": "All noted, {Name}. Thank you for letting us know.",
+    "redirect": "",
+    "to": { "type": "none", "value": "" },
+    "qs": [
+      {
+        "id": "q1",
+        "type": "text",
+        "text": "Who’s replying?",
+        "key": "Name",
+        "required": true,
+        "hint": "Your full name"
+      },
+      {
+        "id": "q2",
+        "type": "yesno",
+        "text": "Good to hear from you, {Name}. Can you make it?",
+        "key": "Coming",
+        "required": true,
+        "rules": [{ "op": "is", "value": "No", "to": "q8" }]
+      },
+      {
+        "id": "q3",
+        "type": "number",
+        "text": "Lovely. How many of you, counting yourself?",
+        "key": "Party size",
+        "required": true,
+        "min": 1,
+        "max": 20,
+        "rules": [{ "op": "lte", "value": "1", "to": "q5" }]
+      },
+      {
+        "id": "q4",
+        "type": "text",
+        "text": "{Party size} it is. Who are you bringing?",
+        "key": "Guest names",
+        "required": false,
+        "hint": "First names are fine"
+      },
+      {
+        "id": "q5",
+        "type": "multi",
+        "text": "If there’s food, what should the kitchen know?",
+        "key": "Dietary needs",
+        "required": false,
+        "options": ["Vegetarian", "Vegan", "Gluten-free", "Halal", "Kosher", "Nut-free"],
+        "other": true
+      },
+      {
+        "id": "q6",
+        "type": "text",
+        "text": "Would anything make it easier for you to be there?",
+        "key": "Access needs",
+        "required": false,
+        "hint": "Step-free entry, a seat near the door…"
+      },
+      {
+        "id": "q7",
+        "type": "email",
+        "text": "Where can we reach you if plans change?",
+        "key": "Email",
+        "required": true,
+        "rules": [{ "op": "any", "to": "q9" }]
+      },
+      { "id": "q8", "type": "say", "text": "Ah, you’ll be missed. Thank you for saying so." },
+      {
+        "id": "q9",
+        "type": "long",
+        "text": "Last thing. Anything you’d like to tell the host?",
+        "key": "Message",
+        "required": false
+      }
+    ]
+  }
+}

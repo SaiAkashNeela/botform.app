@@ -1,0 +1,99 @@
+{
+  "slug": "bug-report",
+  "order": 9,
+  "name": "Bug report",
+  "group": "Work",
+  "blurb": "Steps, expected result, how often and where. The report you’d write yourself.",
+  "title": "Free bug report form template | BotForm",
+  "desc": "A bug report form your users will finish. Asks for the steps, expected result, frequency and device, then sends it to a Google Sheet or Discord.",
+  "h1": "Bug report form template",
+  "lede": "Turns “it’s broken” into something you can reproduce. One calm question at a time: what happened, what should have, how often, and on what.",
+  "notes": [
+    "It runs straight through with no branches, so every report arrives with the same columns filled in.",
+    "The hello asks people to leave out passwords and private data. Please keep that line.",
+    "Send it to a Discord channel and reports turn up where your team already talks."
+  ],
+  "faq": [
+    [
+      "Can people attach screenshots?",
+      "BotForm has no file uploads, so the form asks for a link to a screenshot or recording instead. It’s optional, so people without one can skip it."
+    ],
+    [
+      "Can bug reports go to Discord?",
+      "Yes. Pick Discord as the destination and paste a webhook URL from your channel’s settings. Reports go there directly, without passing through a BotForm server."
+    ]
+  ],
+  "form": {
+    "v": 1,
+    "title": "Report a bug",
+    "bot": { "name": "Tal", "face": "tal", "color": "graphite" },
+    "hello": "Hello, I’m Tal. Let’s get this written down properly.\n\nPlease leave out passwords and anything private.",
+    "bye": "Thank you. That’s a clear report, and a good place to start looking.",
+    "redirect": "",
+    "to": { "type": "none", "value": "" },
+    "qs": [
+      {
+        "id": "q1",
+        "type": "text",
+        "text": "In one line, what’s going wrong?",
+        "key": "Summary",
+        "required": true,
+        "hint": "The export button does nothing"
+      },
+      {
+        "id": "q2",
+        "type": "long",
+        "text": "Noted. What did you do just before it happened?",
+        "key": "Steps",
+        "required": true,
+        "hint": "Step by step, as best you remember"
+      },
+      {
+        "id": "q3",
+        "type": "text",
+        "text": "And what should have happened instead?",
+        "key": "Expected",
+        "required": true
+      },
+      {
+        "id": "q4",
+        "type": "choice",
+        "text": "Does it happen every time?",
+        "key": "Frequency",
+        "required": true,
+        "options": ["Every time", "Now and then", "Just once so far"]
+      },
+      {
+        "id": "q5",
+        "type": "choice",
+        "text": "How much is it in your way?",
+        "key": "Impact",
+        "required": true,
+        "options": ["I’m stuck", "I can work around it", "It’s a small annoyance"]
+      },
+      {
+        "id": "q6",
+        "type": "text",
+        "text": "Understood. What device and browser or app version are you on?",
+        "key": "Device",
+        "required": false,
+        "hint": "A rough idea is fine"
+      },
+      {
+        "id": "q7",
+        "type": "url",
+        "text": "If you have a screenshot or recording, paste a link to it here.",
+        "key": "Screenshot link",
+        "required": false
+      },
+      {
+        "id": "q8",
+        "type": "email",
+        "text": "Last one. Where can we ask you a follow-up question?",
+        "key": "Email",
+        "required": false,
+        "hint": "Skip this if you’d rather not"
+      }
+    ]
+  }
+}

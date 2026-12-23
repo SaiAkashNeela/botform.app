@@ -1,0 +1,97 @@
+{
+  "slug": "workshop-registration",
+  "order": 8,
+  "name": "Workshop registration",
+  "group": "Events",
+  "blurb": "The register, plus what each person hopes to learn before they arrive.",
+  "title": "Free workshop registration form template | BotForm",
+  "desc": "A registration form for workshops and classes. Collects names, experience, what people hope to learn and invoice details, all in a chat.",
+  "h1": "Workshop registration form template",
+  "lede": "Get names on the register and find out who’s coming to learn what. Beginners get some reassurance, and only those who need an invoice are asked about one.",
+  "notes": [
+    "Complete beginners get a reassuring line. It’s the group most likely to talk themselves out of coming.",
+    "Read the “Hopes to learn” column the night before. It’s the best lesson plan you’ll get.",
+    "Running it for free? Delete the two invoice questions at the end."
+  ],
+  "faq": [
+    [
+      "Can I close registration when the workshop is full?",
+      "Not automatically. BotForm doesn’t count places, so keep an eye on your Google Sheet and take the link down when you’ve reached your number."
+    ],
+    [
+      "Does BotForm charge per registration?",
+      "No. BotForm is free, needs no account and doesn’t limit responses. If you send registrations to a Google Sheet, Google’s own quotas apply."
+    ]
+  ],
+  "form": {
+    "v": 1,
+    "title": "Workshop registration",
+    "bot": { "name": "Fitz", "face": "fitz", "color": "rose" },
+    "hello": "Hello, I’m Fitz. I look after the register.\n\nLet’s get you on it.",
+    "bye": "That’s your registration done, {Name}.\n\nAnything you need to know will go to {Email}.",
+    "redirect": "",
+    "to": { "type": "none", "value": "" },
+    "qs": [
+      {
+        "id": "q1",
+        "type": "text",
+        "text": "What name should I write down?",
+        "key": "Name",
+        "required": true
+      },
+      {
+        "id": "q2",
+        "type": "email",
+        "text": "Welcome, {Name}. Where should the details go?",
+        "key": "Email",
+        "required": true
+      },
+      {
+        "id": "q3",
+        "type": "choice",
+        "text": "How well do you know the subject already?",
+        "key": "Experience",
+        "required": true,
+        "options": ["Complete beginner", "I know a bit", "I know it well"],
+        "rules": [{ "op": "is", "value": "Complete beginner", "to": "q4" }, { "op": "any", "to": "q5" }]
+      },
+      {
+        "id": "q4",
+        "type": "say",
+        "text": "Good. Beginners ask the best questions.\n\nYou won’t be expected to know a thing."
+      },
+      {
+        "id": "q5",
+        "type": "long",
+        "text": "What would you like to walk out knowing?",
+        "key": "Hopes to learn",
+        "required": false,
+        "hint": "One thing is enough"
+      },
+      {
+        "id": "q6",
+        "type": "text",
+        "text": "Anything you can’t eat, or anything that would make the day easier?",
+        "key": "Needs",
+        "required": false,
+        "hint": "Skip this if you’re all set"
+      },
+      {
+        "id": "q7",
+        "type": "yesno",
+        "text": "Nearly there. Will you need an invoice?",
+        "key": "Needs invoice",
+        "required": true,
+        "rules": [{ "op": "is", "value": "No", "to": "end" }]
+      },
+      {
+        "id": "q8",
+        "type": "text",
+        "text": "No trouble. Who should it be made out to?",
+        "key": "Invoice to",
+        "required": true,
+        "hint": "Name or company, plus any reference"
+      }
+    ]
+  }
+}

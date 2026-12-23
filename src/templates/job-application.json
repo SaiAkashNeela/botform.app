@@ -1,0 +1,102 @@
+{
+  "slug": "job-application",
+  "order": 5,
+  "name": "Job application",
+  "group": "Work",
+  "blurb": "A respectful first step: the role, a CV link and one piece of good work.",
+  "title": "Free job application form template | BotForm",
+  "desc": "A job application form that treats people well. Collects the role, a CV link, relevant work and start date, straight into your Google Sheet.",
+  "h1": "Job application form template",
+  "lede": "A first step that respects people’s time. It asks for what you need to decide on a conversation, and leaves the rest for when you meet.",
+  "notes": [
+    "BotForm has no file uploads, so it asks for a link to a CV and reminds people to check it opens.",
+    "The closing message promises a human reader but no date. If you know your timeline, add it there.",
+    "It never asks for age, photo or salary history. You don’t need them to choose whom to meet."
+  ],
+  "faq": [
+    [
+      "Can applicants upload a CV?",
+      "No, BotForm doesn’t take file uploads. The form asks for a link instead, such as Google Drive, Dropbox or LinkedIn, and reminds applicants to make it viewable."
+    ],
+    [
+      "Where are applications stored?",
+      "Only where you send them: your own Google Sheet, Discord channel or email. They don’t pass through a BotForm server, so looking after them is in your hands."
+    ],
+    [
+      "Can I use one form for several roles?",
+      "Yes. The form asks which role the person is applying for. To offer a fixed list, change that question to “Pick one” and add your open roles."
+    ]
+  ],
+  "form": {
+    "v": 1,
+    "title": "Job application",
+    "bot": { "name": "Tuck", "face": "tuck", "color": "graphite" },
+    "hello": "Hello, and thank you for applying. I’m Tuck.\n\nI’ll take your details for the hiring team. Have a link to your CV handy if you can.",
+    "bye": "Thank you, {Name}. Your application is complete.\n\nNext, a person on the hiring team will read it. Any reply will come to {Email}.",
+    "redirect": "",
+    "to": { "type": "none", "value": "" },
+    "qs": [
+      {
+        "id": "q1",
+        "type": "text",
+        "text": "Let’s start with your full name.",
+        "key": "Name",
+        "required": true
+      },
+      {
+        "id": "q2",
+        "type": "email",
+        "text": "Good to meet you, {Name}. Which email should we use for you?",
+        "key": "Email",
+        "required": true
+      },
+      {
+        "id": "q3",
+        "type": "text",
+        "text": "Which role are you applying for?",
+        "key": "Role",
+        "required": true
+      },
+      {
+        "id": "q4",
+        "type": "url",
+        "text": "Thank you. Could you paste a link to your CV or profile?\n\nDo check that anyone with the link can open it.",
+        "key": "CV link",
+        "required": true,
+        "hint": "Google Drive, Dropbox, LinkedIn, your own site…"
+      },
+      {
+        "id": "q5",
+        "type": "long",
+        "text": "Now the interesting part. What have you done that you’d most like us to know about?",
+        "key": "Relevant work",
+        "required": true,
+        "hint": "One good example is plenty"
+      },
+      {
+        "id": "q6",
+        "type": "choice",
+        "text": "Thank you, that’s helpful. When could you start?",
+        "key": "Can start",
+        "required": true,
+        "options": ["Straight away", "After my notice period", "I’m not sure yet"],
+        "rules": [{ "op": "is", "value": "After my notice period", "to": "q7" }, { "op": "any", "to": "q8" }]
+      },
+      {
+        "id": "q7",
+        "type": "text",
+        "text": "Understood. How long is your notice?",
+        "key": "Notice period",
+        "required": true
+      },
+      {
+        "id": "q8",
+        "type": "long",
+        "text": "Last one. If we meet, would anything help you do your best?",
+        "key": "Adjustments",
+        "required": false,
+        "hint": "Step-free access, questions in advance…"
+      }
+    ]
+  }
+}

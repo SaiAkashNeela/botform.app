@@ -1,0 +1,50 @@
+<!--
+path: /google-forms-alternative/
+title: A chat-style Google Forms alternative | BotForm
+desc: Google Forms is free and hard to beat. BotForm turns the form into a friendly chat and still fills your Google Sheet. See which one suits your form.
+-->
+<article class="doc">
+<h1>A Google Forms alternative that feels like a chat</h1>
+<p class="lede">Google Forms is free, dependable and probably already in your account. BotForm is for when you want the form to feel like a conversation, with the answers still landing in a Google Sheet.</p>
+<p class="acts"><a class="btn primary" href="/build/">Make your form</a> <a class="btn" href="/templates/">See templates</a></p>
+<div class="tw"><table class="cmp">
+<caption>BotForm and Google Forms side by side</caption>
+<thead><tr><th scope="col">What</th><th scope="col">BotForm</th><th scope="col">Google Forms</th></tr></thead>
+<tbody>
+<tr><th scope="row">Price</th><td>Free</td><td>Free for personal use</td></tr>
+<tr><th scope="row">Feels like</th><td>A chat with a bot</td><td>A page of questions</td></tr>
+<tr><th scope="row">Account to build</th><td>None</td><td>Google account</td></tr>
+<tr><th scope="row">Responses</th><td>No BotForm limit</td><td>500,000 per form</td></tr>
+<tr><th scope="row">Google Sheets</th><td>Paste a small script</td><td>Built in</td></tr>
+<tr><th scope="row">Logic</th><td>Jump to a question</td><td>Jump to a section</td></tr>
+<tr><th scope="row">File uploads</th><td>No</td><td>Yes, with sign-in</td></tr>
+<tr><th scope="row">Editing together</th><td>No</td><td>Yes</td></tr>
+</tbody>
+</table></div>
+<p class="note">From Google’s pages on <a href="https://www.google.com/intx/en/forms/about/">price</a>, <a href="https://support.google.com/docs/answer/139706?hl=en">responses and limits</a>, <a href="https://support.google.com/docs/answer/141062?hl=en">logic</a>, <a href="https://support.google.com/docs/answer/7322334?hl=en">file uploads</a> and <a href="https://support.google.com/docs/answer/2917111?hl=en">collaborators</a>. Checked 23 December 2026.</p>
+<h2>Pick Google Forms if…</h2>
+<ul>
+<li>You want the quickest route to a Sheet. Linking one takes a couple of clicks and no script.</li>
+<li>You’re marking a quiz. It has answer keys, points and feedback.</li>
+<li>You need file uploads, built-in charts or colleagues editing with you.</li>
+<li>You’ll want to fix a question after the link has gone out.</li>
+</ul>
+<h2>Pick BotForm if…</h2>
+<ul>
+<li>The form is part of the welcome: an RSVP, an enquiry, a sign-up, a bit of feedback.</li>
+<li>You want one question at a time, from a bot with a name and a face.</li>
+<li>You’d like answers in a Discord channel or an email draft instead of a Sheet.</li>
+<li>You want to build without signing in. You’ll only need a Google account if you connect a Sheet.</li>
+</ul>
+<h2>How to switch</h2>
+<ol>
+<li>Keep your old form and its Sheet. Nothing needs deleting.</li>
+<li><a href="/build/">Build the chat version</a> or start from a <a href="/templates/">template</a>. There is no importer, so you’ll copy the questions across.</li>
+<li><a href="/guides/google-sheets/">Connect a new Google Sheet</a>, send a test answer, then share the link.</li>
+</ol>
+<h2>Questions</h2>
+<details class="q"><summary>Can BotForm save answers to Google Sheets?</summary><div><p>Yes. You paste a small Apps Script into your own Sheet and give BotForm its web address. Answers then go straight from the respondent’s browser to your Sheet, without passing through a BotForm server.</p></div></details>
+<details class="q"><summary>Is there a response limit on Google Forms?</summary><div><p>Yes, a high one. Google’s help page says each form can receive up to 500,000 responses and hold 1 GB of data, not counting uploaded files. It also says responses may stop syncing to Sheets above 100,000.</p></div></details>
+<details class="q"><summary>Does BotForm avoid Google’s limits?</summary><div><p>No. BotForm adds no response limit of its own, but a connected Sheet still runs on Google’s Apps Script and Sheets quotas. For a very large survey, Google Forms is the safer choice.</p></div></details>
+<details class="q"><summary>Can I edit a BotForm after sharing it?</summary><div><p>Not behind the same link. The whole form is stored in the link itself, so an edited form gets a new link, and anyone with the old link still sees the old version.</p></div></details>
+</article>

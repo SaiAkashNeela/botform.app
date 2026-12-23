@@ -1,0 +1,93 @@
+{
+  "slug": "volunteer-sign-up",
+  "order": 14,
+  "name": "Volunteer sign-up",
+  "group": "Work",
+  "blurb": "What people can do, when they’re free, and who can drive.",
+  "title": "Free volunteer sign-up form template | BotForm",
+  "desc": "A friendly volunteer sign-up form. Finds out what people would like to do, when they’re free and what they’re good at, in your own Google Sheet.",
+  "h1": "Volunteer sign-up form template",
+  "lede": "Catch people while they’re keen. It asks what they’d enjoy doing and when they’re free, then leaves the paperwork for later.",
+  "notes": [
+    "Only people who tick “Driving” are asked about a vehicle.",
+    "It asks for nothing you’d need to lock away. Do any background checks later, through the proper channel.",
+    "Change the jobs to your own, but keep “Whatever’s needed”. Those are your best people."
+  ],
+  "faq": [
+    [
+      "Can volunteers sign up on a phone?",
+      "Yes. The form is a chat that opens from a link in the phone’s browser. There’s no app to install and no account to make."
+    ],
+    [
+      "Is BotForm free for charities and community groups?",
+      "It’s free for everyone, with no account and no limit on responses. If you collect sign-ups in a Google Sheet, Google’s own quotas apply."
+    ]
+  ],
+  "form": {
+    "v": 1,
+    "title": "Volunteer sign-up",
+    "bot": { "name": "Fern", "face": "sage", "color": "moss" },
+    "hello": "Hello, I’m Fern. Thank you for thinking of helping.\n\nTell me what suits you, and we’ll go from there.",
+    "bye": "Thank you, {Name}. That’s a help already.\n\nWhat happens next will come to {Email}.",
+    "redirect": "",
+    "to": { "type": "none", "value": "" },
+    "qs": [
+      { "id": "q1", "type": "text", "text": "What’s your name?", "key": "Name", "required": true },
+      {
+        "id": "q2",
+        "type": "email",
+        "text": "Good to have you, {Name}. Which email is best?",
+        "key": "Email",
+        "required": true
+      },
+      {
+        "id": "q3",
+        "type": "multi",
+        "text": "What would you be happy to do?",
+        "key": "Can help with",
+        "required": true,
+        "hint": "Pick as many as you like",
+        "options": [
+          "Welcoming people",
+          "Setting up and clearing away",
+          "Driving",
+          "Behind the scenes",
+          "Whatever’s needed"
+        ],
+        "other": true,
+        "rules": [{ "op": "is", "value": "Driving", "to": "q4" }, { "op": "any", "to": "q5" }]
+      },
+      {
+        "id": "q4",
+        "type": "yesno",
+        "text": "A driver, excellent. Do you have a vehicle you could use?",
+        "key": "Own vehicle",
+        "required": true
+      },
+      {
+        "id": "q5",
+        "type": "multi",
+        "text": "And when are you usually free?",
+        "key": "Free",
+        "required": true,
+        "options": ["Weekday daytimes", "Weekday evenings", "Weekends", "It varies"]
+      },
+      {
+        "id": "q6",
+        "type": "text",
+        "text": "Is there anything you’re good at that we should know about?",
+        "key": "Skills",
+        "required": false,
+        "hint": "First aid, baking, staying calm…"
+      },
+      {
+        "id": "q7",
+        "type": "text",
+        "text": "Last one. Would anything make helping out easier for you?",
+        "key": "Support",
+        "required": false,
+        "hint": "A seat, a lift, a friend alongside…"
+      }
+    ]
+  }
+}

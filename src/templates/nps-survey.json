@@ -1,0 +1,90 @@
+{
+  "slug": "nps-survey",
+  "order": 4,
+  "name": "NPS survey",
+  "group": "Feedback",
+  "blurb": "One score from 0 to 10, then a different “why” for each kind of answer.",
+  "title": "Free NPS survey template | BotForm",
+  "desc": "A Net Promoter Score survey in a chat. Below 7 asks what went wrong, 9 or 10 asks what they loved, and the scores land in your own Google Sheet.",
+  "h1": "NPS survey template",
+  "lede": "The standard 0 to 10 question, followed by the one that matters. Critics, fence-sitters and fans each get their own “why”.",
+  "notes": [
+    "The question uses the usual NPS wording, so your score can be compared with others.",
+    "Each group’s reasons get their own column: what went wrong, what was missing, what they loved.",
+    "Keep it this short. Every extra question costs you replies, usually from the people in the middle."
+  ],
+  "faq": [
+    [
+      "How do I work out the NPS from the answers?",
+      "Take the percentage who scored 9 or 10, then subtract the percentage who scored 0 to 6. With answers in a Google Sheet, two COUNTIF formulas will do it."
+    ],
+    [
+      "How many people can answer?",
+      "As many as you like. BotForm is free and sets no limit on responses. If you collect them in a Google Sheet, Google’s own quotas apply."
+    ],
+    [
+      "Do I need an account to run this survey?",
+      "No. Open the template in BotForm, choose where answers should go and share the link. There’s nothing to sign up for."
+    ]
+  ],
+  "form": {
+    "v": 1,
+    "title": "A quick score",
+    "bot": { "name": "Lou", "face": "lou", "color": "sea" },
+    "hello": "Hi, I’m Lou. I’ve one number to ask for, and a quick why.",
+    "bye": "That’s all I needed, {Name}. Thank you.",
+    "redirect": "",
+    "to": { "type": "none", "value": "" },
+    "qs": [
+      {
+        "id": "q1",
+        "type": "nps",
+        "text": "How likely are you to recommend us to a friend or colleague?",
+        "key": "Score",
+        "required": true,
+        "low": "Not at all likely",
+        "high": "Extremely likely",
+        "rules": [{ "op": "gte", "value": "9", "to": "q4" }, { "op": "gte", "value": "7", "to": "q3" }]
+      },
+      {
+        "id": "q2",
+        "type": "long",
+        "text": "That’s fair, and I’m glad you said so. What went wrong?",
+        "key": "What went wrong",
+        "required": false,
+        "rules": [{ "op": "any", "to": "q5" }]
+      },
+      {
+        "id": "q3",
+        "type": "long",
+        "text": "{Score} is respectable. What would have made it a 10?",
+        "key": "What was missing",
+        "required": false,
+        "rules": [{ "op": "any", "to": "q5" }]
+      },
+      {
+        "id": "q4",
+        "type": "long",
+        "text": "A {Score}. You’ve made someone’s day. What did you love?",
+        "key": "What they loved",
+        "required": false
+      },
+      {
+        "id": "q5",
+        "type": "yesno",
+        "text": "May we get in touch about your answer?",
+        "key": "Can contact",
+        "required": true,
+        "rules": [{ "op": "is", "value": "No", "to": "end" }]
+      },
+      { "id": "q6", "type": "text", "text": "Thank you. What’s your name?", "key": "Name", "required": true },
+      {
+        "id": "q7",
+        "type": "email",
+        "text": "And the best email for you, {Name}?",
+        "key": "Email",
+        "required": true
+      }
+    ]
+  }
+}

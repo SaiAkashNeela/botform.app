@@ -1,0 +1,108 @@
+{
+  "slug": "quiz",
+  "order": 13,
+  "name": "Quiz",
+  "group": "Events",
+  "blurb": "Five questions, with a kind explanation whenever someone slips up.",
+  "title": "Free online quiz template | BotForm",
+  "desc": "A five-question general knowledge quiz that runs as a chat. Wrong answers get a kind explanation. Swap in your own questions and share the link.",
+  "h1": "Quiz template",
+  "lede": "Five general knowledge questions from a host with good manners. Get one right and it moves on. Get one wrong and you learn something.",
+  "notes": [
+    "Each right answer jumps past its explanation. Wrong ones get it, then join the next question.",
+    "When you change a question, change its jump rule to the new right answer as well.",
+    "Three choices are enough. A fourth is usually filler, and people can tell."
+  ],
+  "faq": [
+    [
+      "Does the quiz keep score?",
+      "Not by itself. BotForm sends each answer to its own column, so if you use a Google Sheet, a short formula can mark them and add up the total."
+    ],
+    [
+      "Can players find the answers?",
+      "A determined one could. A BotForm form travels inside its link, explanations included. That’s fine for fun or practice, but don’t use it for a graded exam."
+    ],
+    [
+      "How many people can play?",
+      "As many as you like. BotForm is free, needs no account and sets no limit on responses. If results go to a Google Sheet, Google’s own quotas apply."
+    ]
+  ],
+  "form": {
+    "v": 1,
+    "title": "Five quick questions",
+    "bot": { "name": "Moxie", "face": "lou", "color": "ochre" },
+    "hello": "Welcome. I’m Moxie, your host.\n\nFive questions. If I move on without a word, you got it right.",
+    "bye": "And that’s the quiz, {Name}. Thanks for playing.",
+    "redirect": "",
+    "to": { "type": "none", "value": "" },
+    "qs": [
+      { "id": "q1", "type": "text", "text": "Who’s playing?", "key": "Name", "required": true },
+      {
+        "id": "q2",
+        "type": "choice",
+        "text": "Good luck, {Name}. Which planet is closest to the Sun?",
+        "key": "Closest planet",
+        "required": true,
+        "options": ["Venus", "Mercury", "Mars"],
+        "rules": [{ "op": "is", "value": "Mercury", "to": "q4" }]
+      },
+      {
+        "id": "q3",
+        "type": "say",
+        "text": "{Closest planet} is a fair guess, but it’s Mercury.\n\nIt gets round the Sun in just 88 days."
+      },
+      {
+        "id": "q4",
+        "type": "choice",
+        "text": "What’s the chemical symbol for gold?",
+        "key": "Symbol for gold",
+        "required": true,
+        "options": ["Ag", "Go", "Au"],
+        "rules": [{ "op": "is", "value": "Au", "to": "q6" }]
+      },
+      {
+        "id": "q5",
+        "type": "say",
+        "text": "It’s Au, from “aurum”, the Latin for gold.\n\nAg is silver. Go is a board game."
+      },
+      {
+        "id": "q6",
+        "type": "choice",
+        "text": "Which ocean is the largest?",
+        "key": "Largest ocean",
+        "required": true,
+        "options": ["Pacific", "Atlantic", "Indian"],
+        "rules": [{ "op": "is", "value": "Pacific", "to": "q8" }]
+      },
+      {
+        "id": "q7",
+        "type": "say",
+        "text": "The {Largest ocean} is big, but the Pacific is bigger.\n\nIt covers more of the Earth than all the land put together."
+      },
+      {
+        "id": "q8",
+        "type": "choice",
+        "text": "Who wrote “Frankenstein”?",
+        "key": "Frankenstein author",
+        "required": true,
+        "options": ["Bram Stoker", "Mary Shelley", "Jane Austen"],
+        "rules": [{ "op": "is", "value": "Mary Shelley", "to": "q10" }]
+      },
+      {
+        "id": "q9",
+        "type": "say",
+        "text": "That was Mary Shelley.\n\nShe was 20 when it was published, which is annoying for the rest of us."
+      },
+      {
+        "id": "q10",
+        "type": "number",
+        "text": "I saved my favourite for last. How many hearts does an octopus have?",
+        "key": "Octopus hearts",
+        "required": true,
+        "min": 0,
+        "rules": [{ "op": "is", "value": "3", "to": "end" }]
+      },
+      { "id": "q11", "type": "say", "text": "It’s three. Two for the gills, and one for everything else." }
+    ]
+  }
+}

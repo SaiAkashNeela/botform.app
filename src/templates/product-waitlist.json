@@ -1,0 +1,88 @@
+{
+  "slug": "product-waitlist",
+  "order": 10,
+  "name": "Product waitlist",
+  "group": "Business",
+  "blurb": "An email address, plus the reason they want it. Finds your testers too.",
+  "title": "Free waitlist form template | BotForm",
+  "desc": "A waitlist form that learns something. Collects emails, what people hope for, what they use today and who’d test an early version.",
+  "h1": "Product waitlist form template",
+  "lede": "An email address tells you someone’s curious. Two more questions tell you why, and which of them would put up with an early version.",
+  "notes": [
+    "The email comes first. If someone wanders off after that, you’ll want to have asked for the right thing.",
+    "Only people willing to test are asked how much time they have.",
+    "“Uses today” is your real competition, and it’s often a spreadsheet. Read that column first."
+  ],
+  "faq": [
+    [
+      "Will BotForm email my waitlist for me?",
+      "No. BotForm collects the addresses and sends them to your own Google Sheet, Discord channel or email. When you launch, write to people with whatever you normally use."
+    ],
+    [
+      "Is there a cap on sign-ups?",
+      "BotForm doesn’t set one, and it’s free. If your list lives in a Google Sheet, Google’s own quotas apply."
+    ],
+    [
+      "Can I share the link on social media?",
+      "Yes. The form is a single link that opens in any modern browser, so you can post it, put it in your bio or send it in a message."
+    ]
+  ],
+  "form": {
+    "v": 1,
+    "title": "Join the waitlist",
+    "bot": { "name": "Juno", "face": "pip", "color": "cobalt" },
+    "hello": "Hi, I’m Juno. You’re early, which I respect.\n\nA few quick questions and you’re on the list.",
+    "bye": "You’re on the list, {Name}.\n\nWhen there’s news, it’ll go to {Email}.",
+    "redirect": "",
+    "to": { "type": "none", "value": "" },
+    "qs": [
+      {
+        "id": "q1",
+        "type": "email",
+        "text": "Where should we write when it’s ready?",
+        "key": "Email",
+        "required": true
+      },
+      {
+        "id": "q2",
+        "type": "text",
+        "text": "Got it. And who’s that?",
+        "key": "Name",
+        "required": true,
+        "hint": "Your name"
+      },
+      {
+        "id": "q3",
+        "type": "text",
+        "text": "Hello, {Name}. What are you hoping it’ll do for you?",
+        "key": "Hoping for",
+        "required": false,
+        "hint": "The one thing you’d want it to get right"
+      },
+      {
+        "id": "q4",
+        "type": "text",
+        "text": "And how do you manage without it at the moment?",
+        "key": "Uses today",
+        "required": false,
+        "hint": "A spreadsheet, a rival, sheer willpower…"
+      },
+      {
+        "id": "q5",
+        "type": "yesno",
+        "text": "Would you try an early version, rough edges and all?",
+        "key": "Early tester",
+        "required": true,
+        "rules": [{ "op": "is", "value": "No", "to": "end" }]
+      },
+      {
+        "id": "q6",
+        "type": "choice",
+        "text": "Brave. How much time could you give it each week?",
+        "key": "Testing time",
+        "required": true,
+        "options": ["A few minutes", "An hour or so", "As long as it takes"]
+      }
+    ]
+  }
+}

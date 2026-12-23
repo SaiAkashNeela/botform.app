@@ -1,0 +1,54 @@
+/* Bot faces (js/faces.js). data-mood on the svg or any ancestor picks the
+   expression; the nearest one wins because moods travel as custom properties. */
+[data-mood] {
+  --f-n: 0; --f-t: 0; --f-h: 0; --f-o: 0;
+  --f-hop: none; --f-gaze: none; --f-sway: none; --f-tune: none;
+}
+[data-mood="neutral"] { --f-n: 1; --f-gaze: f-glance 11s; }
+[data-mood="typing"] { --f-t: 1; --f-gaze: f-think 2.6s; --f-sway: f-sway 1.3s; --f-tune: f-tune 1.7s; }
+[data-mood="happy"] { --f-h: 1; --f-hop: f-hop 450ms; }
+[data-mood="oops"] { --f-o: 1; }
+
+.face { display: block; overflow: visible; --f-blink: 5.2s; }
+.face[data-face="lou"], .face[data-face="rye"] { --f-blink: 6.7s; }
+.face[data-face="wren"], .face[data-face="chai"] { --f-blink: 4.6s; }
+.face[data-face="tal"], .face[data-face="marlo"] { --f-blink: 7.3s; }
+.face[data-face="sage"], .face[data-face="fitz"] { --f-blink: 5.9s; }
+
+.f-head { fill: var(--bot, oklch(0.53 0.12 165)); stroke: var(--bot, oklch(0.53 0.12 165)); }
+.f-deep { fill: var(--bot-deep, oklch(0.41 0.1 165)); stroke: var(--bot-deep, oklch(0.41 0.1 165)); }
+.f-lite { fill: var(--bot-lite, oklch(0.985 0.005 180)); stroke: var(--bot-lite, oklch(0.985 0.005 180)); }
+.f-ink { fill: oklch(0.23 0.025 230); stroke: oklch(0.23 0.025 230); }
+.f-spark { fill: oklch(0.83 0.15 82); stroke: oklch(0.83 0.15 82); }
+.f-line { fill: none; }
+
+.face g, .face [class*=" f-"] {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transition: opacity 140ms ease-out, transform 140ms ease-out;
+}
+.f-rest { opacity: var(--f-n, 1); }
+.f-hum { opacity: var(--f-t, 0); }
+.f-grin, .f-glad, .f-rays { opacity: var(--f-h, 0); }
+.f-oops, .f-brow { opacity: var(--f-o, 0); }
+.f-open { opacity: calc(1 - var(--f-h, 0)); animation: f-blink var(--f-blink) var(--blink-delay, 0s) infinite; }
+.f-grin, .f-glad { transform: scale(calc(.7 + .3 * var(--f-h, 0))); }
+.f-look { transform: translate(calc(var(--f-t, 0) * 2.4px), calc(var(--f-t, 0) * -2.6px)); }
+.f-tilt { transform: translateY(calc(var(--f-o, 0) * 1.2px)) rotate(calc(var(--f-o, 0) * 14deg)) scaleY(calc(1 - .38 * var(--f-o, 0))); }
+.f-bulb { transform: scale(calc(1 + .25 * var(--f-h, 0))); }
+.f-pop { transform: translateY(calc(var(--f-h, 0) * -3px)); }
+.f-eyes { animation: var(--f-gaze, f-glance 11s) var(--blink-delay, 0s) ease-in-out infinite; }
+.face .f-needle { animation: var(--f-tune, none) ease-in-out infinite alternate; }
+.face .f-wag { transform-origin: 50% 100%; animation: var(--f-sway, none) ease-in-out infinite alternate; }
+.face .f-all { transform-origin: 50% 100%; animation: var(--f-hop, none) ease-out; }
+
+@keyframes f-blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(.08); } }
+@keyframes f-glance { 0%, 62%, 74%, 100% { transform: none; } 65%, 71% { transform: translateX(-1.8px); } }
+@keyframes f-think { 0%, 20%, 100% { transform: none; } 50%, 75% { transform: translateX(-4.6px); } }
+@keyframes f-sway { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+@keyframes f-tune { to { transform: translateX(-20px); } }
+@keyframes f-hop { 25% { transform: scale(1.03, .95); } 55% { transform: translateY(-5px) scale(.98, 1.03); } 85% { transform: scale(1.02, .98); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .face *, .face { animation: none !important; transition: none !important; }
+}

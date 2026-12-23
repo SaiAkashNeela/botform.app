@@ -1,0 +1,98 @@
+{
+  "slug": "order-enquiry",
+  "order": 7,
+  "name": "Order enquiry",
+  "group": "Business",
+  "blurb": "New orders and existing ones, sorted into the right questions.",
+  "title": "Free order enquiry form template | BotForm",
+  "desc": "An order enquiry form that asks the right things: what, how many and by when for new orders, or the order number for existing ones.",
+  "h1": "Order enquiry form template",
+  "lede": "For bakers, makers and small shops. New orders get asked what, how many and by when. Existing ones get asked for a number and a question.",
+  "notes": [
+    "The first choice splits the chat, so nobody with an existing order is asked what they’d like to buy.",
+    "It takes no payment and says nothing is ordered yet, which keeps you free to quote or say no.",
+    "If you sell a fixed range, change “What would you like?” to a “Pick several” list."
+  ],
+  "faq": [
+    [
+      "Can customers pay through this form?",
+      "No. BotForm doesn’t take payments, and you should never ask for card details in it. Use it to agree the order, then send your usual invoice or payment link."
+    ],
+    [
+      "Can customers send a photo of what they want?",
+      "Not as a file, because BotForm has no uploads. They can paste a link to a picture in their order details, or you can add a “Link” question for it."
+    ],
+    [
+      "Can I get enquiries in Discord?",
+      "Yes. Choose Discord as the destination and paste a webhook URL from your channel’s settings. BotForm sends answers there directly, with no server of its own in between."
+    ]
+  ],
+  "form": {
+    "v": 1,
+    "title": "Order enquiry",
+    "bot": { "name": "Rye", "face": "rye", "color": "ochre" },
+    "hello": "Hi, I’m Rye. Orders are my department.\n\nThis is only an enquiry. Nothing’s settled until you’ve heard from us.",
+    "bye": "All written down, {Name}. Thank you.\n\nThe reply will go to {Email}.",
+    "redirect": "",
+    "to": { "type": "none", "value": "" },
+    "qs": [
+      { "id": "q1", "type": "text", "text": "First, who am I talking to?", "key": "Name", "required": true },
+      {
+        "id": "q2",
+        "type": "choice",
+        "text": "Hello, {Name}. Is this a new order, or one you’ve already placed?",
+        "key": "Enquiry",
+        "required": true,
+        "options": ["A new order", "One I’ve already placed"],
+        "rules": [{ "op": "is", "value": "One I’ve already placed", "to": "q6" }]
+      },
+      {
+        "id": "q3",
+        "type": "long",
+        "text": "My favourite kind. What would you like?",
+        "key": "Order details",
+        "required": true,
+        "hint": "Size, colour, flavour, whatever matters"
+      },
+      {
+        "id": "q4",
+        "type": "number",
+        "text": "Good choice. How many?",
+        "key": "Quantity",
+        "required": true,
+        "min": 1
+      },
+      {
+        "id": "q5",
+        "type": "date",
+        "text": "Is there a day you need it by?",
+        "key": "Needed by",
+        "required": false,
+        "hint": "Skip this if there’s no rush",
+        "rules": [{ "op": "any", "to": "q8" }]
+      },
+      {
+        "id": "q6",
+        "type": "text",
+        "text": "Let’s look into it. Do you have the order number?",
+        "key": "Order number",
+        "required": false,
+        "hint": "Skip it if it’s not to hand"
+      },
+      {
+        "id": "q7",
+        "type": "long",
+        "text": "And what would you like to know, or change?",
+        "key": "Order question",
+        "required": true
+      },
+      {
+        "id": "q8",
+        "type": "email",
+        "text": "Right. Where should the reply go?",
+        "key": "Email",
+        "required": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "slug": "lead-qualifier",
+  "order": 12,
+  "name": "Lead qualifier",
+  "group": "Business",
+  "blurb": "The questions from a good first call, without the call.",
+  "title": "Free lead qualification form template | BotForm",
+  "desc": "Qualify leads in a short chat. Asks about need, timing, budget and who decides, and goes easy on anyone who’s only having a look.",
+  "h1": "Lead qualifier form template",
+  "lede": "Know who’s ready before you pick up the phone. It asks about need, timing, budget and who decides, and doesn’t press people who are only looking.",
+  "notes": [
+    "Anyone “just exploring” skips budget and sign-off. Pressing them early is how you lose them.",
+    "Budget is asked as ready or not, with no figures. Add your own price bands if they’d save you calls.",
+    "Sort your Sheet by “Timing” and ring the top of the list first."
+  ],
+  "faq": [
+    [
+      "Can I send leads to my CRM?",
+      "Not directly. BotForm sends answers to a Google Sheet, a Discord channel or email. Many CRMs can import from a Google Sheet, so that’s usually the easiest route."
+    ],
+    [
+      "Is it free for business use?",
+      "Yes. BotForm is free, needs no account and doesn’t limit responses. If leads go into a Google Sheet, Google’s own quotas apply."
+    ],
+    [
+      "Can I score leads automatically?",
+      "BotForm doesn’t score them. With answers in a Google Sheet, each question has its own column, so a formula on “Timing” and “Budget” can rank them for you."
+    ]
+  ],
+  "form": {
+    "v": 1,
+    "title": "Tell us about your project",
+    "bot": { "name": "Hollis", "face": "wren", "color": "viridian" },
+    "hello": "Hello, I’m Hollis. I ask what a good first call would ask.\n\nI’m just quicker about it.",
+    "bye": "Thank you, {Name}. That may have saved us both a meeting.\n\nYou’ll hear from a person next, at {Email}.",
+    "redirect": "",
+    "to": { "type": "none", "value": "" },
+    "qs": [
+      { "id": "q1", "type": "text", "text": "Who am I speaking to?", "key": "Name", "required": true },
+      {
+        "id": "q2",
+        "type": "text",
+        "text": "Good to meet you, {Name}. Which company are you with?",
+        "key": "Company",
+        "required": false,
+        "hint": "Skip this if it’s just you"
+      },
+      {
+        "id": "q3",
+        "type": "long",
+        "text": "What are you hoping to get done?",
+        "key": "Need",
+        "required": true,
+        "hint": "A sentence or two is plenty"
+      },
+      {
+        "id": "q4",
+        "type": "choice",
+        "text": "That gives me the picture. When do you need it?",
+        "key": "Timing",
+        "required": true,
+        "options": ["As soon as possible", "In the next few months", "Just exploring"],
+        "rules": [{ "op": "is", "value": "Just exploring", "to": "q7" }]
+      },
+      {
+        "id": "q5",
+        "type": "choice",
+        "text": "Is there a budget set aside?",
+        "key": "Budget",
+        "required": true,
+        "options": ["Yes, it’s agreed", "Roughly", "Not yet"]
+      },
+      {
+        "id": "q6",
+        "type": "choice",
+        "text": "Good to know. And who has the final say?",
+        "key": "Who decides",
+        "required": true,
+        "options": ["I do", "I share the decision", "Someone else"],
+        "rules": [{ "op": "any", "to": "q8" }]
+      },
+      { "id": "q7", "type": "say", "text": "Then I’ll skip the budget talk. Have a good look round." },
+      {
+        "id": "q8",
+        "type": "email",
+        "text": "Where’s the best place to write to you?",
+        "key": "Email",
+        "required": true
+      },
+      {
+        "id": "q9",
+        "type": "url",
+        "text": "Last one. Is there a website we should look at first?",
+        "key": "Website",
+        "required": false
+      }
+    ]
+  }
+}

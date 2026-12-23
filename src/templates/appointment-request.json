@@ -1,0 +1,98 @@
+{
+  "slug": "appointment-request",
+  "order": 6,
+  "name": "Appointment request",
+  "group": "Business",
+  "blurb": "A preferred day, a second choice and a number to confirm on.",
+  "title": "Free appointment request form template | BotForm",
+  "desc": "Let people ask for an appointment in a short chat: what it’s for, the day they’d like, a second choice and a number to confirm on.",
+  "h1": "Appointment request form template",
+  "lede": "For anyone who books by hand. It gathers a day, a time and a fallback in one go, so you can confirm with a single message.",
+  "notes": [
+    "It says twice that this is a request, not a booking. BotForm doesn’t read your calendar.",
+    "Only first-time visitors are asked how they found you. Regulars skip it.",
+    "Asking for a second choice up front saves most of the back and forth."
+  ],
+  "faq": [
+    [
+      "Does this book straight into my calendar?",
+      "No. BotForm collects the request and sends it to your Google Sheet, Discord or email. You check your diary and confirm with the person yourself."
+    ],
+    [
+      "Is it suitable for clinics and therapists?",
+      "It’s fine for arranging a time. The form asks only for the type of appointment and tells people to leave private details out. Keep medical questions for your own secure system."
+    ]
+  ],
+  "form": {
+    "v": 1,
+    "title": "Request an appointment",
+    "bot": { "name": "Wren", "face": "wren", "color": "moss" },
+    "hello": "Hello, I’m Wren. Let’s find you a time.\n\nThis is a request, so nothing’s fixed until you hear back.",
+    "bye": "Thank you, {Name}. Your request is in.\n\nIt becomes a booking once someone confirms it with you.",
+    "redirect": "",
+    "to": { "type": "none", "value": "" },
+    "qs": [
+      {
+        "id": "q1",
+        "type": "text",
+        "text": "What name shall I put it under?",
+        "key": "Name",
+        "required": true
+      },
+      {
+        "id": "q2",
+        "type": "yesno",
+        "text": "Thank you, {Name}. Is this your first time with us?",
+        "key": "First visit",
+        "required": true,
+        "rules": [{ "op": "is", "value": "No", "to": "q4" }]
+      },
+      {
+        "id": "q3",
+        "type": "text",
+        "text": "Then welcome. How did you find us?",
+        "key": "Found us through",
+        "required": false,
+        "hint": "A friend, a search, walking past…"
+      },
+      {
+        "id": "q4",
+        "type": "text",
+        "text": "What sort of appointment do you need?",
+        "key": "Appointment type",
+        "required": true,
+        "hint": "Just the type. No private details, please"
+      },
+      {
+        "id": "q5",
+        "type": "date",
+        "text": "Which day would suit you best?",
+        "key": "Preferred date",
+        "required": true
+      },
+      {
+        "id": "q6",
+        "type": "multi",
+        "text": "Let’s try for {Preferred date}. What times could you do?",
+        "key": "Times",
+        "required": true,
+        "options": ["Early morning", "Late morning", "Afternoon", "Evening"]
+      },
+      {
+        "id": "q7",
+        "type": "text",
+        "text": "And if that day’s full?",
+        "key": "Second choice",
+        "required": false,
+        "hint": "Another date, or “any Tuesday”"
+      },
+      {
+        "id": "q8",
+        "type": "phone",
+        "text": "Good plan. Which number should we confirm on?",
+        "key": "Phone",
+        "required": true
+      }
+    ]
+  }
+}

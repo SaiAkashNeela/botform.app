@@ -1,0 +1,96 @@
+{
+  "slug": "customer-feedback",
+  "order": 3,
+  "name": "Customer feedback",
+  "group": "Feedback",
+  "blurb": "Asks happy customers what worked and unhappy ones what didn’t.",
+  "title": "Free customer feedback form template | BotForm",
+  "desc": "A customer feedback form that listens. Low ratings get asked what went wrong, high ones what went right. Answers go to your own Google Sheet.",
+  "h1": "Customer feedback form template",
+  "lede": "One rating, then the right follow-up. People who had a poor time get to say why, and people who had a good one tell you what to keep doing.",
+  "notes": [
+    "Three or below asks what held things back. Four and five ask what you got right.",
+    "Name and email come last, and only from people who want a reply. Anonymous feedback is more honest.",
+    "Swap the “got right” choices for the things you’re actually working on, so the answers are useful."
+  ],
+  "faq": [
+    [
+      "Can customers stay anonymous?",
+      "Yes. This template only asks for a name and email when someone says they’d like a reply. Everyone else finishes without giving either."
+    ],
+    [
+      "Who can see the feedback?",
+      "You, and whoever you share your Google Sheet, Discord channel or inbox with. Answers go straight there and never pass through a BotForm server."
+    ]
+  ],
+  "form": {
+    "v": 1,
+    "title": "How did we do?",
+    "bot": { "name": "Chai", "face": "chai", "color": "clay" },
+    "hello": "Hi, I’m Chai. I’d like to know how we did.\n\nHonest beats polite, so say what you think.",
+    "bye": "Thanks, {Name}. That’s far more use to us than silence.",
+    "redirect": "",
+    "to": { "type": "none", "value": "" },
+    "qs": [
+      {
+        "id": "q1",
+        "type": "rating",
+        "text": "How was it, overall?",
+        "key": "Rating",
+        "required": true,
+        "max": 5,
+        "low": "Poor",
+        "high": "Excellent",
+        "rules": [{ "op": "lte", "value": "3", "to": "q3" }]
+      },
+      {
+        "id": "q2",
+        "type": "multi",
+        "text": "Good to hear. What did we get right?",
+        "key": "Went well",
+        "required": false,
+        "options": ["Quality", "Speed", "Friendliness", "Value for money", "Easy to deal with"],
+        "other": true,
+        "rules": [{ "op": "any", "to": "q4" }]
+      },
+      {
+        "id": "q3",
+        "type": "long",
+        "text": "Thank you for being straight with me. What held it back?",
+        "key": "Held it back",
+        "required": true
+      },
+      {
+        "id": "q4",
+        "type": "long",
+        "text": "If you could change one thing, what would it be?",
+        "key": "One change",
+        "required": false,
+        "hint": "Small things count"
+      },
+      {
+        "id": "q5",
+        "type": "yesno",
+        "text": "Would you like someone to reply to you about this?",
+        "key": "Wants a reply",
+        "required": true,
+        "rules": [{ "op": "is", "value": "No", "to": "end" }]
+      },
+      {
+        "id": "q6",
+        "type": "text",
+        "text": "Of course. Who should they reply to?",
+        "key": "Name",
+        "required": true,
+        "hint": "Your name"
+      },
+      {
+        "id": "q7",
+        "type": "email",
+        "text": "And where should they write, {Name}?",
+        "key": "Email",
+        "required": true
+      }
+    ]
+  }
+}

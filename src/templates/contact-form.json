@@ -1,0 +1,99 @@
+{
+  "slug": "contact-form",
+  "order": 1,
+  "name": "Contact form",
+  "group": "Business",
+  "blurb": "Takes the message, then asks how each person would like to hear back.",
+  "title": "Free contact form template | BotForm",
+  "desc": "A contact form that runs as a short chat. It takes the message, asks how to reply, and sends it all to your Google Sheet, Discord or email.",
+  "h1": "Contact form template",
+  "lede": "A front desk for your website. It finds out who’s writing and why, takes the message, and only asks for the contact detail it needs.",
+  "notes": [
+    "It asks for an email or a phone number, never both. People finish more often when you ask for less.",
+    "Someone reporting a problem gets a kind word first. Everyone else goes straight to their message.",
+    "Rename the topics to match what people really write to you about. Four or five is plenty."
+  ],
+  "faq": [
+    [
+      "Is this contact form really free?",
+      "Yes. BotForm is free, needs no account and sets no limit on responses. If you send answers to a Google Sheet, Google’s own quotas apply."
+    ],
+    [
+      "Where do the messages go?",
+      "To the place you choose: your own Google Sheet, a Discord channel or your email. They never pass through a BotForm server, because there isn’t one holding answers."
+    ],
+    [
+      "Can I change the form after sharing it?",
+      "Yes, but a BotForm form lives inside its link, so editing it creates a new link. Swap the new one in wherever you shared the old one."
+    ]
+  ],
+  "form": {
+    "v": 1,
+    "title": "Get in touch",
+    "bot": { "name": "Pip", "face": "pip", "color": "viridian" },
+    "hello": "Hi, I’m Pip. I take the messages here.\n\nA few quick questions and I’ll pass yours along.",
+    "bye": "That’s everything, {Name}. Thank you.\n\nIf you asked for a reply, it’ll come from a person, not from me.",
+    "redirect": "",
+    "to": { "type": "none", "value": "" },
+    "qs": [
+      { "id": "q1", "type": "text", "text": "What’s your name?", "key": "Name", "required": true },
+      {
+        "id": "q2",
+        "type": "choice",
+        "text": "Nice to meet you, {Name}. What’s this about?",
+        "key": "Topic",
+        "required": true,
+        "options": ["A question", "Working together", "A problem", "Something else"],
+        "rules": [{ "op": "is", "value": "A problem", "to": "q3" }, { "op": "any", "to": "q4" }]
+      },
+      {
+        "id": "q3",
+        "type": "say",
+        "text": "I’m sorry to hear that.\n\nThe more you can tell me, the easier it is to put right."
+      },
+      {
+        "id": "q4",
+        "type": "long",
+        "text": "Go ahead, I’m listening.",
+        "key": "Message",
+        "required": true,
+        "hint": "As long or as short as you like"
+      },
+      {
+        "id": "q5",
+        "type": "choice",
+        "text": "Got all that. How should we get back to you?",
+        "key": "Reply by",
+        "required": true,
+        "options": ["Email", "Phone", "No reply needed"],
+        "rules": [
+          { "op": "is", "value": "Email", "to": "q8" },
+          { "op": "is", "value": "No reply needed", "to": "end" }
+        ]
+      },
+      {
+        "id": "q6",
+        "type": "phone",
+        "text": "Happy to ring. What’s the number?",
+        "key": "Phone",
+        "required": true
+      },
+      {
+        "id": "q7",
+        "type": "text",
+        "text": "And when’s a good time to catch you?",
+        "key": "Best time",
+        "required": false,
+        "hint": "Weekday mornings, after six…",
+        "rules": [{ "op": "any", "to": "end" }]
+      },
+      {
+        "id": "q8",
+        "type": "email",
+        "text": "Email it is. What’s the address?",
+        "key": "Email",
+        "required": true
+      }
+    ]
+  }
+}
