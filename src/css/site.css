@@ -158,7 +158,9 @@ button, input, select, textarea { font: inherit; color: inherit; margin: 0; }
 .in, .sel, .ta { width: 100%; min-width: 0; min-height: var(--tap); padding: 0 10px; border: 1px solid var(--edge); border-radius: var(--r); background: var(--sheet); font-size: var(--t-sm); }
 .in.m, .ta.m, .sel.m { font-family: var(--mono); font-size: 0.82rem; }
 .ta { display: block; padding-block: 7px; line-height: 1.45; resize: vertical; }
-.in::placeholder, .ta::placeholder { color: var(--muted); opacity: 0.85; }
+/* Typed values are mono; hints are sans and say "e.g.", so a hint never passes for a value */
+.in::placeholder, .ta::placeholder { color: var(--muted); opacity: 1; font-family: var(--sans); }
+.in:placeholder-shown { text-overflow: ellipsis; }
 .in:focus-visible, .sel:focus-visible, .ta:focus-visible { outline-offset: -1px; border-color: var(--accent); }
 .in[aria-invalid="true"], .ta[aria-invalid="true"] { border-color: var(--bad); }
 .sel { appearance: none; padding-right: 26px; background: var(--sheet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23566' stroke-width='1.5'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 9px center; cursor: pointer; }

@@ -58,7 +58,7 @@ function change() { render(); st.save(); }
 function ruleRow(rule, remove, i) {
   return h('div', { className: 'line' },
     bound(rule, 'type', { tag: 'select', className: 'sel', label: `Rule ${i + 1} type`, options: [['disallow', 'Disallow'], ['allow', 'Allow']], change }),
-    bound(rule, 'path', { label: `Rule ${i + 1} path`, placeholder: '/private/', change }), remove);
+    bound(rule, 'path', { label: `Rule ${i + 1} path`, placeholder: 'e.g. /private/', change }), remove);
 }
 
 function groupRow(group, remove, i) {
@@ -66,7 +66,7 @@ function groupRow(group, remove, i) {
   repeat(rules, group.rules, { row: ruleRow, blank: () => ({ type: 'disallow', path: '' }), addLabel: 'Add rule', itemLabel: 'rule', change });
   const delay = bound(group, 'delay', { label: `Crawl-delay for group ${i + 1}, in seconds`, className: 'in m num', inputmode: 'numeric', placeholder: 'none', change });
   return h('div', { className: 'grp' },
-    h('div', { className: 'line' }, h('span', { className: 'pre key' }, 'User-agent'), bound(group, 'agents', { label: `User-agents of group ${i + 1}, comma separated`, placeholder: '* or Googlebot, Bingbot', change }), remove),
+    h('div', { className: 'line' }, h('span', { className: 'pre key' }, 'User-agent'), bound(group, 'agents', { label: `User-agents of group ${i + 1}, comma separated`, placeholder: 'e.g. Googlebot, Bingbot', change }), remove),
     rules,
     h('label', { className: 'line' }, h('span', { className: 'pre key' }, 'Crawl-delay'), delay, h('span', { className: 'hint' }, 'seconds, optional')));
 }
@@ -113,7 +113,7 @@ function paint() {
   sync();
   paintBots();
   repeat($('#groups'), state.groups, { row: groupRow, blank: () => ({ agents: '', rules: [{ type: 'disallow', path: '' }], delay: '' }), addLabel: 'Add group', itemLabel: 'group', change });
-  repeatText($('#sitemaps'), state.sitemaps, { label: 'Sitemap URL', addLabel: 'Add sitemap', placeholder: 'https://example.com/sitemap.xml', inputmode: 'url', change });
+  repeatText($('#sitemaps'), state.sitemaps, { label: 'Sitemap URL', addLabel: 'Add sitemap', placeholder: 'e.g. https://example.com/sitemap.xml', inputmode: 'url', change });
   render();
 }
 

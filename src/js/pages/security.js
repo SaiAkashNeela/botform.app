@@ -52,7 +52,7 @@ function paint() {
   sync();
   ed.value = st.state.paste;
   for (const [key, [label, placeholder]] of Object.entries(LISTS)) {
-    repeatText($(`#${key}`), st.state[key], { label, placeholder, addLabel: 'Add another', inputmode: key === 'contact' ? 'email' : 'url', change });
+    repeatText($(`#${key}`), st.state[key], { label, placeholder: `e.g. ${placeholder}`, addLabel: 'Add another', inputmode: key === 'contact' ? 'email' : 'url', change });
   }
   if (Object.keys(LISTS).slice(3).some((k) => st.state[k].some(Boolean)) || st.state.bounty) $('#more').open = true;
   render();

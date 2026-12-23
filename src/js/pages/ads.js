@@ -45,7 +45,7 @@ function change() { render(); st.save(); }
 function rowOf(r, remove, i) {
   const n = i + 1;
   return h('div', { className: 'ad' },
-    bound(r, 'domain', { label: `Seller ${n} ad system domain`, placeholder: 'adsystem.com', inputmode: 'url', change }),
+    bound(r, 'domain', { label: `Seller ${n} ad system domain`, placeholder: 'e.g. adsystem.com', inputmode: 'url', change }),
     bound(r, 'account', { label: `Seller ${n} account ID`, placeholder: 'Account ID', change }),
     bound(r, 'rel', { tag: 'select', className: 'sel', label: `Seller ${n} relationship`, options: [['DIRECT', 'DIRECT'], ['RESELLER', 'RESELLER']], change }),
     bound(r, 'cert', { label: `Seller ${n} certification ID, optional`, placeholder: 'Cert ID, optional', change }),
@@ -53,8 +53,8 @@ function rowOf(r, remove, i) {
 }
 const HINT = { OWNERDOMAIN: 'example.com', MANAGERDOMAIN: 'manager.com, FR', INVENTORYPARTNERDOMAIN: 'partner.com', SUBDOMAIN: 'blog.example.com', CONTACT: 'https://example.com/contact' };
 function varOf(v, remove, i) {
-  const value = bound(v, 'value', { label: `Variable ${i + 1} value`, placeholder: HINT[v.name], change });
-  const name = bound(v, 'name', { tag: 'select', className: 'sel m', label: `Variable ${i + 1}`, options: Object.keys(VARIABLES).map((k) => [k, k]), change: () => { value.placeholder = HINT[v.name]; change(); } });
+  const value = bound(v, 'value', { label: `Variable ${i + 1} value`, placeholder: `e.g. ${HINT[v.name]}`, change });
+  const name = bound(v, 'name', { tag: 'select', className: 'sel m', label: `Variable ${i + 1}`, options: Object.keys(VARIABLES).map((k) => [k, k]), change: () => { value.placeholder = `e.g. ${HINT[v.name]}`; change(); } });
   return h('div', { className: 'line' }, name, value, remove);
 }
 function paint() {

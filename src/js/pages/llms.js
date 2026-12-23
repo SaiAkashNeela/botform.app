@@ -52,7 +52,7 @@ function change() { render(); st.save(); }
 function linkRow(item, remove, i) {
   return h('div', { className: 'lnk' },
     bound(item, 'name', { label: `Link ${i + 1} name`, className: 'in', placeholder: 'Page name', autocapitalize: 'on', change }),
-    bound(item, 'url', { label: `Link ${i + 1} URL`, placeholder: 'https://example.com/page.md', inputmode: 'url', change }),
+    bound(item, 'url', { label: `Link ${i + 1} URL`, placeholder: 'e.g. https://example.com/page.md', inputmode: 'url', change }),
     bound(item, 'notes', { label: `Link ${i + 1} notes`, className: 'in', placeholder: 'Notes, optional', autocapitalize: 'on', change }),
     remove);
 }

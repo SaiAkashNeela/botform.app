@@ -13,11 +13,11 @@
 <div class="tool">
 <div class="tool-h"><div><h1>robots.txt tester</h1><p>Paste a file, enter a URL, and see who gets in and which line decides.</p></div>{{acts}}</div>
 <div class="form tester">
-<div class="row"><label for="url">URL or path</label><input class="in m" id="url" name="url" data-k="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="/page"></div>
+<div class="row"><label for="url">URL or path</label><input class="in m" id="url" name="url" data-k="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. /page"></div>
 <div class="row" role="group" aria-label="Crawlers to test"><span class="lab">Test as</span><div class="stack"><div class="seg join">
 <label><input type="radio" name="who" data-k="who" value="ai"><span>All {{crawlerCount}} AI crawlers</span></label>
 <label><input type="radio" name="who" data-k="who" value="custom"><span>Names I type</span></label>
-</div><div id="custom" hidden><input class="in m" name="custom" data-k="custom" aria-label="Crawler names, comma separated" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Googlebot, Bingbot"></div></div></div>
+</div><div id="custom" hidden><input class="in m" name="custom" data-k="custom" aria-label="Crawler names, comma separated" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. Googlebot, Bingbot"></div></div></div>
 <div class="edbox">{{editor {"id":"file","label":"robots.txt contents","placeholder":"Paste your robots.txt here"}}}</div>
 <ul class="issues" id="lint" aria-label="Problems in the file"></ul>
 </div>
