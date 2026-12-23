@@ -48,7 +48,7 @@ There is no linter, type checker or CI. Before you hand over a change, `node bui
 
 ## Secrets
 
-The Worker needs `TOKEN_SECRET` and `TURNSTILE_SECRET`. For local work, copy `worker/.dev.vars.example` to `worker/.dev.vars`, which git ignores. Never commit real values. Changing the live `TOKEN_SECRET` breaks email for every form already shared.
+The Worker needs `TOKEN_SECRET` and `TURNSTILE_SECRET`. For local work, copy `worker/.dev.vars.example` to `.dev.vars` beside it, which git ignores. Never commit real values. Changing the live `TOKEN_SECRET` breaks email for every form already shared.
 
 ## Gotchas
 
