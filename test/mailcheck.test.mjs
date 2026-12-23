@@ -41,3 +41,9 @@ test('an address on an international domain is asked about by its plain name', a
   assert.equal(plainEmail('jo@example.com'), 'jo@example.com');
   assert.equal(plainEmail('jo@bad ü'), 'jo@bad ü');
 });
+
+test('a slip in a well-known domain gets a suggestion, without asking anyone', async () => {
+  const fetcher = async () => assert.fail('asked');
+  assert.equal(await checkAddress('Me@gamil.com', { fetcher }), 'Did you mean me@gmail.com?');
+  assert.equal(await checkAddress('me@yahoo.con', { fetcher }), 'Did you mean me@yahoo.com?');
+});

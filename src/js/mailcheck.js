@@ -20,11 +20,19 @@ export function verdict(result) {
   return typeof score === 'number' && score < MIN_SCORE ? UNREACHABLE : '';
 }
 
+// Slips that never reach the person: domains nobody means. Kept short and exact, because guessing would accuse real ones.
+const SLIPS = {
+  'gmial.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmail.con': 'gmail.com',
+  'hotmial.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'yaho.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com',
+};
+
 const known = new Map();
 
 /** Resolves to '' or a message. If the service is slow, busy or down, the address goes through: nobody gets stuck here. */
 export async function checkAddress(email, { fetcher = (...args) => fetch(...args), patience = PATIENCE } = {}) {
   const address = plainEmail(email.trim().toLowerCase());
+  const [name, domain] = address.split('@');
+  if (Object.hasOwn(SLIPS, domain)) return `Did you mean ${name}@${SLIPS[domain]}?`;
   if (known.has(address)) return known.get(address);
   try {
     const giveUp = new Promise((_, fail) => { setTimeout(fail, patience, new Error('slow')); });
