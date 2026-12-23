@@ -10,6 +10,11 @@ const stage = document.querySelector('#chat');
 const framed = window.self !== window.top;
 let unsent = false;
 
+// A short link's page arrives with its form inside, as text that only this script needs. Taken off the page at once,
+// so a recording of the visit doesn't hold the form's data, where a Sheet's address would be in it.
+const { id, state: given } = body.dataset;
+delete body.dataset.state;
+
 body.classList.toggle('embed', framed);
 
 // Phones shrink the visual viewport, not the page, when the keyboard opens. Follow it.
@@ -39,8 +44,8 @@ function lost(message) {
 }
 
 async function start() {
-  // A short link's page arrives with its form inside. A long link carries it after the #.
-  const { id, state = stateFrom(location.href) } = body.dataset;
+  // A long link carries its form after the #.
+  const state = given ?? stateFrom(location.href);
   const source = id ? { id } : { payload: state };
   let form;
   try {
